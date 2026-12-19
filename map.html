@@ -741,6 +741,7 @@
     <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
     <script src="https://unpkg.com/swiper/swiper-bundle.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="tree-data.js"></script>
 
     <script>
       window.toggleUserDrawer = function (forceState) {
@@ -763,11 +764,14 @@
       });
 
       $(function () {
-        const userMap = L.map('userMapContainer', { maxZoom: 21 }).setView([16.741911, 100.194251], 18);
+        const userMap = L.map('userMapContainer', {
+          maxZoom: 22,
+          closePopupOnClick: false
+        }).setView([16.741911, 100.194251], 18);
 
         L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
           attribution: '&copy; OpenStreetMap contributors',
-          maxZoom: 50,
+          maxZoom: 22,
           maxNativeZoom: 19
         }).addTo(userMap);
 
@@ -996,7 +1000,7 @@
                   <button type="button" onclick="copyCoords('${coords}')" class="btn btn-sm btn-outline-secondary" style="font-size:11px;padding:3px 8px;">คัดลอกพิกัด</button>
                 </div>
               </div>
-            `)
+            `, { autoPan: false, closeOnClick: false, autoClose: false })
             .openPopup();
 
           userPinnedMarker.on('dragend', function (ev) {
@@ -1078,6 +1082,44 @@
         const treeLayerGroup = L.layerGroup().addTo(userMap);
         const INDIVIDUAL_TREE_ZOOM = 20;
 
+        // Detached Persistent Popup (ไม่ผูกติดกับ Marker)
+        const persistentPopup = L.popup({
+          autoPan: false,
+          closeOnClick: false,
+          autoClose: false,
+          closeButton: true,
+          maxWidth: 300,
+          offset: [0, -28]
+        });
+
+        function openPersistentTreePopup(tree, treeId, popupContent) {
+          persistentPopup
+            .setLatLng([tree.latitude, tree.longitude])
+            .setContent(popupContent)
+            .openOn(userMap);
+
+          if (tree && tree.latitude && tree.longitude) {
+            window.drawRouteToTree(tree.name, tree.latitude, tree.longitude, false);
+          }
+
+          setTimeout(() => {
+            const swiperEl = document.querySelector(`#swiper-${treeId}`);
+            if (swiperEl) {
+              new Swiper(swiperEl, {
+                loop: false,
+                pagination: {
+                  el: swiperEl.querySelector('.swiper-pagination'),
+                  clickable: true
+                },
+                nested: true,
+                observer: true,
+                observeParents: true
+              });
+            }
+            renderBellCurveChart(treeId);
+          }, 50);
+        }
+
         const ZONE_PALETTE = {
           A1: '#16a34a', A2: '#0d9488', A3: '#2563eb', A4: '#7c3aed',
           A5: '#db2777', A6: '#ea580c', A7: '#ca8a04', A8: '#0891b2',
@@ -1116,17 +1158,6 @@
           userMap.fitBounds(L.latLngBounds(matches.map(m => [m.tree.latitude, m.tree.longitude])).pad(0.25), { maxZoom: 20 });
         };
 
-        function bindPopupSwiperAndChart(marker, treeId, tree) {
-          marker.on('popupopen', function () {
-            if (tree && tree.latitude && tree.longitude) window.drawRouteToTree(tree.name, tree.latitude, tree.longitude, false);
-            new Swiper(`#swiper-${treeId}`, {
-              loop: false, pagination: { el: '.swiper-pagination', clickable: true },
-              nested: true, observer: true, observeParents: true
-            });
-            renderBellCurveChart(treeId);
-          });
-        }
-
         function renderZoomAwareMarkers() {
           treeLayerGroup.clearLayers();
           mapMarkers = {};
@@ -1138,8 +1169,11 @@
           if (currentZoom >= INDIVIDUAL_TREE_ZOOM) {
             if (zoomHint) zoomHint.innerHTML = '<span style="color:#16a34a;font-weight:600;">โหมดไอคอนต้นไม้เดี่ยว (คลิกดูรายละเอียดได้)</span>';
             treeRecordsWithPopup.forEach(({ tree, treeId, popupContent, selectedIcon }) => {
-              const marker = L.marker([tree.latitude, tree.longitude], { icon: selectedIcon }).addTo(treeLayerGroup).bindPopup(popupContent);
-              bindPopupSwiperAndChart(marker, treeId, tree);
+              const marker = L.marker([tree.latitude, tree.longitude], { icon: selectedIcon }).addTo(treeLayerGroup);
+              marker.on('click', function (e) {
+                L.DomEvent.stopPropagation(e);
+                openPersistentTreePopup(tree, treeId, popupContent);
+              });
               const k = tree.name.trim().toLowerCase();
               if (!mapMarkers[k]) mapMarkers[k] = marker;
             });
@@ -1186,8 +1220,21 @@
           });
         }
 
-        userMap.options.maxZoom = 22;
-        userMap.on('zoomend moveend', () => { if (treeRecordsWithPopup.length > 0) { renderZoomAwareMarkers(); applyMarkerBlinkClass(); } });
+        let lastZoom = userMap.getZoom();
+
+        userMap.on('moveend', function () {
+          const zoomBadge = document.getElementById('zoomLevelBadge');
+          if (zoomBadge) zoomBadge.textContent = `Z${userMap.getZoom()}`;
+        });
+
+        userMap.on('zoomend', function () {
+          const nowZoom = userMap.getZoom();
+          if (treeRecordsWithPopup.length > 0 && nowZoom !== lastZoom) {
+            lastZoom = nowZoom;
+            renderZoomAwareMarkers();
+            applyMarkerBlinkClass();
+          }
+        });
 
         async function loadCsvTreesFromIndex() {
           try {
@@ -1233,7 +1280,7 @@
             return;
           }
           listEl.innerHTML = trees.map(t => {
-            const id = t._id || t.id || t.localId || '';
+            const id = t._id || t.id || t.localId || t.tagNumber || '';
             const zone = getZoneKey(t);
             const tag = t.tagNumber || '';
             const isActive = sidebarSelectedId && String(sidebarSelectedId) === String(id);
@@ -1292,14 +1339,9 @@
         async function loadSystemData() {
           try {
             let savedTrees = [];
-            const parsedIndexTrees = await loadCsvTreesFromIndex();
-            const csvTreesData = Array.isArray(parsedIndexTrees) && parsedIndexTrees.length > 0
-              ? parsedIndexTrees
-              : [
-                  {"id": "csv-A1001", "tagNumber": "A1001", "zone": "A1", "name": "ชมพู่มะเหมี่ยว", "sciName": "Syzygium malaccense", "family": "Myrtaceae", "latitude": 16.741797, "longitude": 100.194405, "source": "csv"},
-                  {"id": "csv-A1002", "tagNumber": "A1002", "zone": "A1", "name": "ประดู่บ้าน", "sciName": "Pterocarpus indicus", "family": "Fabaceae", "latitude": 16.741939, "longitude": 100.194435, "source": "csv"},
-                  {"id": "csv-A1024", "tagNumber": "A1024", "zone": "A1", "name": "กันเกรา", "sciName": "Cyrtophyllum fragrans", "family": "Gentianaceae", "latitude": 16.741641, "longitude": 100.194475, "source": "csv"}
-                ];
+            const csvTreesData = Array.isArray(window.SCIENTRY_TREES) && window.SCIENTRY_TREES.length > 0
+              ? window.SCIENTRY_TREES
+              : (await loadCsvTreesFromIndex() || []);
 
             savedTrees = savedTrees.concat(csvTreesData.map(t => ({
               ...t, latitude: parseFloat(t.latitude), longitude: parseFloat(t.longitude), isProofApproved: false
@@ -1326,7 +1368,7 @@
             populateSidebarFilters(savedTrees);
             renderSidebarList(savedTrees);
 
-            savedTrees.forEach(tree => {
+            savedTrees.forEach((tree, idx) => {
               if (!tree.latitude || !tree.longitude) return;
               const leafInfo = tree.leaf || '-';
               const flowerInfo = tree.flower || '-';
@@ -1339,7 +1381,7 @@
                 ? `${thaiMonths[tree.bloomStart - 1]} - ${thaiMonths[tree.bloomEnd - 1]}`
                 : '-';
 
-              const treeId = tree._id || tree.id || tree.localId || `local-${Math.random().toString(36).substr(2, 9)}`;
+              const treeId = tree._id || tree.id || tree.localId || tree.tagNumber || `local-${idx}`;
               const shareUrl = encodeURIComponent(window.location.href);
               const selectedIcon = tree.isProofApproved ? sproutTreeIcon : defaultTreeIcon;
               const imageCandidates = getTreeImageCandidates(tree);
@@ -1400,7 +1442,7 @@
           const canvasElement = document.getElementById(`chart-${treeId}`);
           if (!canvasElement) return;
           const ctx = canvasElement.getContext('2d');
-          const treeData = globalTreesData.find(t => (t._id === treeId || t.id === treeId || t.localId === treeId));
+          const treeData = globalTreesData.find(t => (t._id === treeId || t.id === treeId || t.localId === treeId || t.tagNumber === treeId));
           let startMonth = (treeData && treeData.bloomStart) ? parseInt(treeData.bloomStart) : 3;
           let endMonth = (treeData && treeData.bloomEnd) ? parseInt(treeData.bloomEnd) : 5;
           if (endMonth < startMonth) endMonth += 12;
@@ -1493,30 +1535,15 @@
 
           userMap.setView([targetLat, targetLng], INDIVIDUAL_TREE_ZOOM);
 
-          const matchedTree = globalTreesData.find(t =>
-            String(t.name || '').trim().toLowerCase() === String(name || '').trim().toLowerCase()
+          const targetKey = String(name || '').trim().toLowerCase();
+          const matchedRecord = treeRecordsWithPopup.find(r =>
+            String(r.tree.name || '').trim().toLowerCase() === targetKey
           );
-          showSelectedTreeCallout(matchedTree || { name }, targetLat, targetLng);
+          showSelectedTreeCallout(matchedRecord ? matchedRecord.tree : { name }, targetLat, targetLng);
 
-          const openPopupNow = () => {
-            const targetKey = String(name || '').trim().toLowerCase();
-            const marker = mapMarkers[targetKey];
-            if (marker && typeof marker.getPopup === 'function' && marker.getPopup()) {
-              marker.openPopup();
-              return true;
-            }
-            return false;
-          };
-
-          if (!openPopupNow()) {
+          if (matchedRecord) {
             setTimeout(() => {
-              if (!openPopupNow()) {
-                const displayName = String(name || '').startsWith('ต้น') ? name : `ต้น${name}`;
-                L.popup({ offset: [0, -28] })
-                  .setLatLng([targetLat, targetLng])
-                  .setContent(`<div style="padding:10px 12px;font-family:'Sarabun',sans-serif;"><b>${displayName}</b><br><span style="font-size:11px;color:#4b5563;">พิกัด: ${targetLat.toFixed(6)}, ${targetLng.toFixed(6)}</span></div>`)
-                  .openOn(userMap);
-              }
+              openPersistentTreePopup(matchedRecord.tree, matchedRecord.treeId, matchedRecord.popupContent);
             }, 260);
           }
         };
@@ -1629,3 +1656,4 @@
     </script>
   </body>
 </html>
+```[cite: 4, 6]
