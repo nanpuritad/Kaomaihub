@@ -1005,7 +1005,8 @@
 
         let globalTreesData = [];
         let mapMarkers = {};
-        let activeTreePopup = null;
+        let mapMarkersById = {};
+        let activeTreeId = null;
         let treeRecordsWithPopup = [];
         const treeLayerGroup = L.layerGroup().addTo(userMap);
         const INDIVIDUAL_TREE_ZOOM = 20;
@@ -1085,6 +1086,7 @@
         function renderZoomAwareMarkers() {
           treeLayerGroup.clearLayers();
           mapMarkers = {};
+          mapMarkersById = {};
 
           const currentZoom = userMap.getZoom();
           const zoomBadge = document.getElementById('zoomLevelBadge');
@@ -1105,20 +1107,23 @@
                   autoClose: false,
                   maxWidth: 300
                 });
-              bindPopupSwiperAndChart(marker, treeId);
 
-              marker.on('click', function() {
-                const popup = this.getPopup();
-                if (activeTreePopup && activeTreePopup !== popup) {
-                  userMap.closePopup(activeTreePopup);
+              bindPopupSwiperAndChart(marker, treeId);
+              mapMarkersById[treeId] = marker;
+
+              marker.on('click', function () {
+                if (activeTreeId && activeTreeId !== treeId && mapMarkersById[activeTreeId]) {
+                  mapMarkersById[activeTreeId]._isRebinding = true;
+                  userMap.closePopup(mapMarkersById[activeTreeId].getPopup());
+                  mapMarkersById[activeTreeId]._isRebinding = false;
                 }
+                activeTreeId = treeId;
                 this.openPopup();
-                activeTreePopup = popup;
               });
 
-              marker.on('popupclose', function() {
-                if (activeTreePopup === this.getPopup()) {
-                  activeTreePopup = null;
+              marker.on('popupclose', function () {
+                if (!this._isRebinding && activeTreeId === treeId) {
+                  activeTreeId = null;
                 }
               });
 
@@ -1126,19 +1131,11 @@
               if (!mapMarkers[cleanMarkerKey]) mapMarkers[cleanMarkerKey] = marker;
             });
 
-            if (activeTreePopup && activeTreePopup._source) {
-              const activeKey = activeTreePopup._source.options && activeTreePopup._source._latlng
-                ? `${activeTreePopup._source._latlng.lat.toFixed(6)},${activeTreePopup._source._latlng.lng.toFixed(6)}`
-                : '';
-              const matchedMarker = treeLayerGroup.getLayers().find(layer => {
-                if (!layer.getPopup || !layer.getPopup()) return false;
-                const ll = layer.getLatLng();
-                return `${ll.lat.toFixed(6)},${ll.lng.toFixed(6)}` === activeKey;
-              });
-              if (matchedMarker) {
-                matchedMarker.openPopup();
-                activeTreePopup = matchedMarker.getPopup();
-              }
+            if (activeTreeId && mapMarkersById[activeTreeId]) {
+              const targetMarker = mapMarkersById[activeTreeId];
+              targetMarker._isRebinding = true;
+              targetMarker.openPopup();
+              targetMarker._isRebinding = false;
             }
             return;
           }
@@ -1182,7 +1179,7 @@
             });
 
             const clusterMarker = L.marker([avgLat, avgLng], { icon: clusterIcon }).addTo(treeLayerGroup);
-            clusterMarker.on('click', function() {
+            clusterMarker.on('click', function () {
               const bounds = L.latLngBounds(items.map(x => [x.tree.latitude, x.tree.longitude]));
               const nextZoom = Math.min(userMap.getMaxZoom() || 22, Math.max(currentZoom + 2, INDIVIDUAL_TREE_ZOOM));
               if (items.length === 1) {
@@ -1200,8 +1197,17 @@
         }
 
         userMap.options.maxZoom = 22;
-        userMap.on('zoomend moveend', function() {
-          if (treeRecordsWithPopup.length > 0) {
+        let lastZoom = userMap.getZoom();
+
+        userMap.on('moveend', function () {
+          const zoomBadge = document.getElementById('zoomLevelBadge');
+          if (zoomBadge) zoomBadge.textContent = `Z${userMap.getZoom()}`;
+        });
+
+        userMap.on('zoomend', function () {
+          const nowZoom = userMap.getZoom();
+          if (treeRecordsWithPopup.length > 0 && nowZoom !== lastZoom) {
+            lastZoom = nowZoom;
             renderZoomAwareMarkers();
           }
         });
@@ -1210,7 +1216,7 @@
             try {
                 let savedTrees = [];
 
-                const csvTreesData = [{"id": "csv-A1001", "tagNumber": "A1001", "zone": "A1", "name": "ชมพู่มะเหมี่ยว", "sciName": "Syzygium malaccense", "family": "Myrtaceae", "latitude": 16.741797, "longitude": 100.194405, "source": "csv"}, {"id": "csv-A1002", "tagNumber": "A1002", "zone": "A1", "name": "ประดู่บ้าน", "sciName": "Pterocarpus indicus", "family": "Fabaceae", "latitude": 16.741939, "longitude": 100.194435, "source": "csv"}, {"id": "csv-A1003", "tagNumber": "A1003", "zone": "A1", "name": "อบเชย", "sciName": "Cinnamomum iners", "family": "Lauraceae", "latitude": 16.742044, "longitude": 100.194553, "source": "csv"}, {"id": "csv-A1004", "tagNumber": "A1004", "zone": "A1", "name": "พุดร้อยมาลัย", "sciName": "Tabernaemontana pachysiphon", "family": "Apocynaceae", "latitude": 16.742095, "longitude": 100.194583, "source": "csv"}, {"id": "csv-A1005", "tagNumber": "A1005", "zone": "A1", "name": "ปีป", "sciName": "Millingtonia hortensis", "family": "Bignoniaceae", "latitude": 16.742079, "longitude": 100.194751, "source": "csv"}, {"id": "csv-A1006", "tagNumber": "A1006", "zone": "A1", "name": "เสลา", "sciName": "Lagerstroemia loudonii", "family": "Lythraceae", "latitude": 16.742022, "longitude": 100.194696, "source": "csv"}, {"id": "csv-A1007", "tagNumber": "A1007", "zone": "A1", "name": "ปีป", "sciName": "Millingtonia hortensis", "family": "Bignoniaceae", "latitude": 16.742027, "longitude": 100.194714, "source": "csv"}, {"id": "csv-A1008", "tagNumber": "A1008", "zone": "A1", "name": "สาละลังกา", "sciName": "Couroupita guianensis", "family": "Lecythidaceae", "latitude": 16.741999, "longitude": 100.194644, "source": "csv"}, {"id": "csv-A1009", "tagNumber": "A1009", "zone": "A1", "name": "ปีป", "sciName": "Millingtonia hortensis", "family": "Bignoniaceae", "latitude": 16.741933, "longitude": 100.194608, "source": "csv"}, {"id": "csv-A1010", "tagNumber": "A1010", "zone": "A1", "name": "ปีป", "sciName": "Millingtonia hortensis", "family": "Bignoniaceae", "latitude": 16.741916, "longitude": 100.194565, "source": "csv"}, {"id": "csv-A1011", "tagNumber": "A1011", "zone": "A1", "name": "สารภี", "sciName": "Mammea siamensis", "family": "Calophyllaceae", "latitude": 16.741929, "longitude": 100.194525, "source": "csv"}, {"id": "csv-A1012", "tagNumber": "A1012", "zone": "A1", "name": "พุดทุ่ง", "sciName": "Holarrhena densiflora", "family": "Apoacynaceae", "latitude": 16.74194, "longitude": 100.194517, "source": "csv"}, {"id": "csv-A1013", "tagNumber": "A1013", "zone": "A1", "name": "ปีป", "sciName": "Millingtonia hortensis", "family": "Bignoniaceae", "latitude": 16.741948, "longitude": 100.194526, "source": "csv"}, {"id": "csv-A1014", "tagNumber": "A1014", "zone": "A1", "name": "ปีป", "sciName": "Millingtonia hortensis", "family": "Bignoniaceae", "latitude": 16.741879, "longitude": 100.194545, "source": "csv"}, {"id": "csv-A1015", "tagNumber": "A1015", "zone": "A1", "name": "ประดู่บ้าน", "sciName": "Pterocarpus indicus", "family": "Fabaceae", "latitude": 16.741843, "longitude": 100.19445, "source": "csv"}, {"id": "csv-A1016", "tagNumber": "A1016", "zone": "A1", "name": "แคสันติสุข", "sciName": "Santisukia kerrii", "family": "Bignoniaceae", "latitude": 16.741831, "longitude": 100.194475, "source": "csv"}, {"id": "csv-A1017", "tagNumber": "A1017", "zone": "A1", "name": "แคนา", "sciName": "Dolichandrone serrulata", "family": "Bignoniaceae", "latitude": 16.741853, "longitude": 100.194523, "source": "csv"}, {"id": "csv-A1018", "tagNumber": "A1018", "zone": "A1", "name": "ประดู่บ้าน", "sciName": "Pterocarpus indicus", "family": "Fabaceae", "latitude": 16.741881, "longitude": 100.194648, "source": "csv"}, {"id": "csv-A1019", "tagNumber": "A1019", "zone": "A1", "name": "จิกน้ำ", "sciName": "Barringtonia acutangula", "family": "Lecythidaceae", "latitude": 16.741829, "longitude": 100.194609, "source": "csv"}, {"id": "csv-A1020", "tagNumber": "A1020", "zone": "A1", "name": "ทองกวาว", "sciName": "Butea monosperma", "family": "Fabaceae", "latitude": 16.741796, "longitude": 100.194503, "source": "csv"}, {"id": "csv-A1021", "tagNumber": "A1021", "zone": "A1", "name": "ตะขบป่า", "sciName": "Flacourtia indica", "family": "Salicaceae", "latitude": 16.741773, "longitude": 100.194485, "source": "csv"}, {"id": "csv-A1022", "tagNumber": "A1022", "zone": "A1", "name": "กุ่มบก", "sciName": "Crateva adansonii", "family": "Calophyllaceae", "latitude": 16.741695, "longitude": 100.194399, "source": "csv"}, {"id": "csv-A1023", "tagNumber": "A1023", "zone": "A1", "name": "รวงผึ้ง", "sciName": "Schoutenia glomerata", "family": "Malvaceae", "latitude": 16.741661, "longitude": 100.194386, "source": "csv"}, {"id": "csv-A1024", "tagNumber": "A1024", "zone": "A1", "name": "กันเกรา", "sciName": "Cyrtophyllum fragrans", "family": "Gentianaceae", "latitude": 16.741641, "longitude": 100.194475, "source": "csv"}, {"id": "csv-A1025", "tagNumber": "A1025", "zone": "A1", "name": "ประดู่บ้าน", "sciName": "Pterocarpus indicus", "family": "Fabaceae", "latitude": 16.741577, "longitude": 100.194459, "source": "csv"}, {"id": "csv-A1026", "tagNumber": "A1026", "zone": "A1", "name": "มะแขว่น", "sciName": "Zanthoxylum rhetsa", "family": "Rutaceae", "latitude": 16.741538, "longitude": 100.194444, "source": "csv"}, {"id": "csv-A1027", "tagNumber": "A1027", "zone": "A1", "name": "เชอรี่สเปน", "sciName": "Malpighia glabra", "family": "Malpighiaceae", "latitude": 16.741554, "longitude": 100.194472, "source": "csv"}, {"id": "csv-A1028", "tagNumber": "A1028", "zone": "A1", "name": "เม่า", "sciName": "Antidesma puncticulatum", "family": "Phyllanthaceae", "latitude": 16.741732, "longitude": 100.194521, "source": "csv"}, {"id": "csv-A1029", "tagNumber": "A1029", "zone": "A1", "name": "ผักฮี้ ผลเกลี้ยง", "sciName": "Ficus virens", "family": "Moraceae", "latitude": 16.741723, "longitude": 100.194556, "source": "csv"}, {"id": "csv-A1030", "tagNumber": "A1030", "zone": "A1", "name": "ไทรย้อย", "sciName": "Ficus Benjamina", "family": "Moraceae", "latitude": 16.741496, "longitude": 100.194589, "source": "csv"}, {"id": "csv-A1031", "tagNumber": "A1031", "zone": "A1", "name": "ชมพู่น้ำ", "sciName": "Syzygium siamense", "family": "Myrtaceae", "latitude": 16.741459, "longitude": 100.194625, "source": "csv"}, {"id": "csv-A1032", "tagNumber": "A1032", "zone": "A1", "name": "ขนุน", "sciName": "Artocarpus heterophyllus", "family": "Moraceae", "latitude": 16.741428, "longitude": 100.194637, "source": "csv"}, {"id": "csv-A1033", "tagNumber": "A1033", "zone": "A1", "name": "แคนา", "sciName": "Dolichandrone serrulata", "family": "Bignoniaceae", "latitude": 16.741653, "longitude": 100.194642, "source": "csv"}, {"id": "csv-A1034", "tagNumber": "A1034", "zone": "A1", "name": "ติ้วขน", "sciName": "Cratoxylum formosum", "family": "Hypericaceae", "latitude": 16.741713, "longitude": 100.194732, "source": "csv"}, {"id": "csv-A1035", "tagNumber": "A1035", "zone": "A1", "name": "ตะเคียนทอง", "sciName": "Hopea odorata", "family": "Dipterocarpaceae", "latitude": 16.741739, "longitude": 100.194776, "source": "csv"}, {"id": "csv-A1036", "tagNumber": "A1036", "zone": "A1", "name": "ตะกู", "sciName": "Neolamarckia cadamba", "family": "Rubiaceae", "latitude": 16.741694, "longitude": 100.194809, "source": "csv"}, {"id": "csv-A1037", "tagNumber": "A1037", "zone": "A1", "name": "กระพี้จั่น", "sciName": "Millettia brandisiana", "family": "Fabaceae", "latitude": 16.741712, "longitude": 100.19484, "source": "csv"}, {"id": "csv-A1038", "tagNumber": "A1038", "zone": "A1", "name": "ยางพารา", "sciName": "Hevea brasiliensis", "family": "Euphorbiaceae", "latitude": 16.741715, "longitude": 100.19485, "source": "csv"}, {"id": "csv-A1039", "tagNumber": "A1039", "zone": "A1", "name": "ตะเคียนทอง", "sciName": "Hopea odorata", "family": "Dipterocarpaceae", "latitude": 16.741737, "longitude": 100.194855, "source": "csv"}, {"id": "csv-A1040", "tagNumber": "A1040", "zone": "A1", "name": "ตะกู", "sciName": "Neolamarckia cadamba", "family": "Rubiaceae", "latitude": 16.741712, "longitude": 100.194884, "source": "csv"}, {"id": "csv-A1041", "tagNumber": "A1041", "zone": "A1", "name": "ชมพู่มะเหมี่ยว", "sciName": "Syzygium malaccense", "family": "Myrtaceae", "latitude": 16.741737, "longitude": 100.194941, "source": "csv"}, {"id": "csv-A1042", "tagNumber": "A1042", "zone": "A1", "name": "มะม่วง", "sciName": "Mangifera indica", "family": "Anacardiaceae", "latitude": 16.74175, "longitude": 100.194863, "source": "csv"}, {"id": "csv-A1043", "tagNumber": "A1043", "zone": "A1", "name": "ปีป", "sciName": "Millingtonia hortensis", "family": "Bignoniaceae", "latitude": 16.741748, "longitude": 100.194855, "source": "csv"}, {"id": "csv-A1044", "tagNumber": "A1044", "zone": "A1", "name": "กุ่มน้ำ", "sciName": "Crateva magna", "family": "Calophyllaceae", "latitude": 16.741781, "longitude": 100.194835, "source": "csv"}, {"id": "csv-A1045", "tagNumber": "A1045", "zone": "A1", "name": "โสกน้ำ", "sciName": "Saraca indica", "family": "Fabaceae", "latitude": 16.741914, "longitude": 100.194792, "source": "csv"}, {"id": "csv-A1046", "tagNumber": "A1046", "zone": "A1", "name": "รัง", "sciName": "Pentacme siamensis", "family": "Dipterocarpaceae", "latitude": 16.742039, "longitude": 100.194765, "source": "csv"}, {"id": "csv-A1047", "tagNumber": "A1047", "zone": "A1", "name": "จำปีสิรินธร", "sciName": "Magnolia sirindhorniae", "family": "Magnoliaceae", "latitude": 16.742048, "longitude": 100.194775, "source": "csv"}, {"id": "csv-A1048", "tagNumber": "A1048", "zone": "A1", "name": "มะตาด", "sciName": "Dillenia indica", "family": "Dilleniaceae", "latitude": 16.741894, "longitude": 100.194765, "source": "csv"}, {"id": "csv-A1049", "tagNumber": "A1049", "zone": "A1", "name": "หว้าน้ำ", "sciName": "Syzygium thorelii", "family": "Myrtaceae", "latitude": 16.741848, "longitude": 100.194733, "source": "csv"}, {"id": "csv-A1050", "tagNumber": "A1050", "zone": "A1", "name": "ประดู่บ้าน", "sciName": "Pterocarpus indicus", "family": "Fabaceae", "latitude": 16.741781, "longitude": 100.194802, "source": "csv"}, {"id": "csv-A1051", "tagNumber": "A1051", "zone": "A1", "name": "ประดู่บ้าน", "sciName": "Pterocarpus indicus", "family": "Fabaceae", "latitude": 16.741857, "longitude": 100.194711, "source": "csv"}, {"id": "csv-A1052", "tagNumber": "A1052", "zone": "A1", "name": "จิกน้ำ", "sciName": "Barringtonia acutangula", "family": "Lecythidaceae", "latitude": 16.741827, "longitude": 100.19468, "source": "csv"}, {"id": "csv-A2001", "tagNumber": "A2001", "zone": "A2", "name": "มะค่าโมง", "sciName": "Afzelia xylocarpa", "family": "Fabaceae", "latitude": 16.741628, "longitude": 100.194286, "source": "csv"}, {"id": "csv-A2002", "tagNumber": "A2002", "zone": "A2", "name": "พลับ", "sciName": "Diospyros sp.", "family": "Ebenaceae", "latitude": 16.741616, "longitude": 100.194107, "source": "csv"}, {"id": "csv-A2003", "tagNumber": "A2003", "zone": "A2", "name": "พลับ", "sciName": "Diospyros sp.", "family": "Ebenaceae", "latitude": 16.741595, "longitude": 100.194122, "source": "csv"}, {"id": "csv-A2004", "tagNumber": "A2004", "zone": "A2", "name": "มะกรูด", "sciName": "Citrus hystrix", "family": "Rutaceae", "latitude": 16.741595, "longitude": 100.194079, "source": "csv"}, {"id": "csv-A2005", "tagNumber": "A2005", "zone": "A2", "name": "มะขาม", "sciName": "Tamarindus indica", "family": "Fabaceae", "latitude": 16.741581, "longitude": 100.194042, "source": "csv"}, {"id": "csv-A2006", "tagNumber": "A2006", "zone": "A2", "name": "มะกรูด", "sciName": "Citrus hystrix", "family": "Rutaceae", "latitude": 16.741565, "longitude": 100.194051, "source": "csv"}, {"id": "csv-A2007", "tagNumber": "A2007", "zone": "A2", "name": "มะเฟือง", "sciName": "Averrhoa carambola", "family": "Oxalidaceae", "latitude": 16.741601, "longitude": 100.194027, "source": "csv"}, {"id": "csv-A2008", "tagNumber": "A2008", "zone": "A2", "name": "มะยม", "sciName": "Phyllanthus acidus", "family": "Phyllanthaceae", "latitude": 16.741589, "longitude": 100.194013, "source": "csv"}, {"id": "csv-A2009", "tagNumber": "A2009", "zone": "A2", "name": "ตีนเป็ด", "sciName": "Alstonia scholaris", "family": "Apocynaceae", "latitude": 16.7412, "longitude": 100.193791, "source": "csv"}, {"id": "csv-A2010", "tagNumber": "A2010", "zone": "A2", "name": "ตีนเป็ด", "sciName": "Alstonia scholaris", "family": "Apocynaceae", "latitude": 16.741169, "longitude": 100.19381, "source": "csv"}, {"id": "csv-A2011", "tagNumber": "A2011", "zone": "A2", "name": "หว้า", "sciName": "Syzygium sp.", "family": "Myrataceae", "latitude": 16.741294, "longitude": 100.193879, "source": "csv"}, {"id": "csv-A2012", "tagNumber": "A2012", "zone": "A2", "name": "มะขามป้อม", "sciName": "Phyllanthus emblica", "family": "Phyllanthaceae", "latitude": 16.741332, "longitude": 100.193864, "source": "csv"}, {"id": "csv-A2013", "tagNumber": "A2013", "zone": "A2", "name": "ขนุน", "sciName": "Artocarpus heterophyllus", "family": "Moraceae", "latitude": 16.741325, "longitude": 100.193926, "source": "csv"}, {"id": "csv-A2014", "tagNumber": "A2014", "zone": "A2", "name": "ประดู่บ้าน", "sciName": "Pterocarpus indicus", "family": "Fabaceae", "latitude": 16.741389, "longitude": 100.193917, "source": "csv"}, {"id": "csv-A2015", "tagNumber": "A2015", "zone": "A2", "name": "มะกอก", "sciName": "Spondias pinnata", "family": "Anacardiaceae", "latitude": 16.741367, "longitude": 100.193948, "source": "csv"}, {"id": "csv-A2016", "tagNumber": "A2016", "zone": "A2", "name": "ประดู่บ้าน", "sciName": "Pterocarpus indicus", "family": "Fabaceae", "latitude": 16.741391, "longitude": 100.19399, "source": "csv"}, {"id": "csv-A2017", "tagNumber": "A2017", "zone": "A2", "name": "เสลา", "sciName": "Lagerstroemia loudonii", "family": "Lythraceae", "latitude": 16.741426, "longitude": 100.19398, "source": "csv"}, {"id": "csv-A2018", "tagNumber": "A2018", "zone": "A2", "name": "มะขามป้อม", "sciName": "Phyllanthus emblica", "family": "Phyllanthaceae", "latitude": 16.741406, "longitude": 100.193997, "source": "csv"}, {"id": "csv-A2019", "tagNumber": "A2019", "zone": "A2", "name": "รวงผึ้ง", "sciName": "Schoutenia glomerata", "family": "Malvaceae", "latitude": 16.741419, "longitude": 100.194018, "source": "csv"}, {"id": "csv-A2020", "tagNumber": "A2020", "zone": "A2", "name": "สาละลังกา", "sciName": "Couroupita guianensis", "family": "Lecythidaceae", "latitude": 16.741468, "longitude": 100.194075, "source": "csv"}, {"id": "csv-A2021", "tagNumber": "A2021", "zone": "A2", "name": "ระฆังเงิน", "sciName": "Tamilnadia uliginosa", "family": "Rubiaceae", "latitude": 16.741504, "longitude": 100.194086, "source": "csv"}, {"id": "csv-A2022", "tagNumber": "A2022", "zone": "A2", "name": "มะม่วง", "sciName": "Mangifera indica", "family": "Anacardiaceae", "latitude": 16.741376, "longitude": 100.194165, "source": "csv"}, {"id": "csv-A2023", "tagNumber": "A2023", "zone": "A2", "name": "เม่า", "sciName": "Antidesma puncticulatum", "family": "Phyllanthaceae", "latitude": 16.7414, "longitude": 100.194223, "source": "csv"}, {"id": "csv-A2024", "tagNumber": "A2024", "zone": "A2", "name": "ประดู่บ้าน", "sciName": "Pterocarpus indicus", "family": "Fabaceae", "latitude": 16.741465, "longitude": 100.194196, "source": "csv"}, {"id": "csv-A2025", "tagNumber": "A2025", "zone": "A2", "name": "เม่า", "sciName": "Antidesma sp.", "family": "Phyllanthaceae", "latitude": 16.741515, "longitude": 100.194169, "source": "csv"}, {"id": "csv-A2026", "tagNumber": "A2026", "zone": "A2", "name": "พุดทุ่ง", "sciName": "Holarrhena densiflora", "family": "Apocynaceae", "latitude": 16.74154, "longitude": 100.194244, "source": "csv"}, {"id": "csv-A2027", "tagNumber": "A2027", "zone": "A2", "name": "ประดู่บ้าน", "sciName": "Pterocarpus indicus", "family": "Fabaceae", "latitude": 16.741556, "longitude": 100.194277, "source": "csv"}, {"id": "csv-A2028", "tagNumber": "A2028", "zone": "A2", "name": "ตีนเป็ด", "sciName": "Alstonia scholaris", "family": "Apocynaceae", "latitude": 16.74159, "longitude": 100.194312, "source": "csv"}, {"id": "csv-A2029", "tagNumber": "A2029", "zone": "A2", "name": "กระทิง/ สารภี", "sciName": "Mammea siamensis", "family": "Calophyllaceae", "latitude": 16.741548, "longitude": 100.194153, "source": "csv"}, {"id": "csv-A2030", "tagNumber": "A2030", "zone": "A2", "name": "แคนา", "sciName": "Dolichandrone serrulata", "family": "Bignoniaceae", "latitude": 16.74157, "longitude": 100.194179, "source": "csv"}, {"id": "csv-A2031", "tagNumber": "A2031", "zone": "A2", "name": "บัวสวรรค์", "sciName": "Gustavia augusta", "family": "Lecythidaceae", "latitude": 16.741602, "longitude": 100.19425, "source": "csv"}, {"id": "csv-A2032", "tagNumber": "A2032", "zone": "A2", "name": "ประดู่บ้าน", "sciName": "Pterocarpus indicus", "family": "Fabaceae", "latitude": 16.741528, "longitude": 100.194059, "source": "csv"}, {"id": "csv-A3001", "tagNumber": "A3001", "zone": "A3", "name": "มะเฟือง", "sciName": "Averrhoa carambola", "family": "Oxalidaceae", "latitude": 16.742127, "longitude": 100.193919, "source": "csv"}, {"id": "csv-A3002", "tagNumber": "A3002", "zone": "A3", "name": "พุดทุ่ง", "sciName": "Holarrhena densiflora", "family": "Apoacynaceae", "latitude": 16.74208, "longitude": 100.193826, "source": "csv"}, {"id": "csv-A3003", "tagNumber": "A3003", "zone": "A3", "name": "มะม่วง", "sciName": "Mangifera indica", "family": "Anacardiaceae", "latitude": 16.742067, "longitude": 100.193799, "source": "csv"}, {"id": "csv-A3004", "tagNumber": "A3004", "zone": "A3", "name": "ทองอุไร", "sciName": "Tecoma stans", "family": "Bignoniaceae", "latitude": 16.742037, "longitude": 100.193794, "source": "csv"}, {"id": "csv-A3005", "tagNumber": "A3005", "zone": "A3", "name": "สาละลังกา", "sciName": "Couroupita guianensis", "family": "Lecythidaceae", "latitude": 16.741945, "longitude": 100.193905, "source": "csv"}, {"id": "csv-A3006", "tagNumber": "A3006", "zone": "A3", "name": "หนามมะเค็ด", "sciName": "Catunaregam tomentosa", "family": "Rubiaceae", "latitude": 16.741968, "longitude": 100.193887, "source": "csv"}, {"id": "csv-A3007", "tagNumber": "A3007", "zone": "A3", "name": "จัน", "sciName": "Diospyros decandra", "family": "Ebenaceae", "latitude": 16.741984, "longitude": 100.19378, "source": "csv"}, {"id": "csv-A3008", "tagNumber": "A3008", "zone": "A3", "name": "มะรุม", "sciName": "Moringa oleifera", "family": "Moringaceae", "latitude": 16.742, "longitude": 100.193755, "source": "csv"}, {"id": "csv-A3009", "tagNumber": "A3009", "zone": "A3", "name": "จัน", "sciName": "Diospyros decandra", "family": "Ebenaceae", "latitude": 16.741962, "longitude": 100.193835, "source": "csv"}, {"id": "csv-A3010", "tagNumber": "A3010", "zone": "A3", "name": "จันทน์เทศ", "sciName": "Myristica fragrans", "family": "Myristicaceae", "latitude": 16.741932, "longitude": 100.193885, "source": "csv"}, {"id": "csv-A3011", "tagNumber": "A3011", "zone": "A3", "name": "มะเกลือ", "sciName": "Diospyros mollis", "family": "Ebenaceae", "latitude": 16.741968, "longitude": 100.19375, "source": "csv"}, {"id": "csv-A3012", "tagNumber": "A3012", "zone": "A3", "name": "มะเกลือ", "sciName": "Diospyros mollis", "family": "Ebenaceae", "latitude": 16.741977, "longitude": 100.193645, "source": "csv"}, {"id": "csv-A3013", "tagNumber": "A3013", "zone": "A3", "name": "มะม่วง", "sciName": "Mangifera indica", "family": "Anacardiaceae", "latitude": 16.741889, "longitude": 100.193594, "source": "csv"}, {"id": "csv-A3014", "tagNumber": "A3014", "zone": "A3", "name": "จันทน์กะพ้อ", "sciName": "Vatica diospyroides", "family": "Dipterocarpaceae", "latitude": 16.741864, "longitude": 100.1936, "source": "csv"}, {"id": "csv-A3015", "tagNumber": "A3015", "zone": "A3", "name": "ตะลิงปลิง", "sciName": "Averrhoa bilimbi", "family": "Oxalidaceae", "latitude": 16.741792, "longitude": 100.193577, "source": "csv"}, {"id": "csv-A3016", "tagNumber": "A3016", "zone": "A3", "name": "มะกอก", "sciName": "Spondias pinnata", "family": "Anacardiaceae", "latitude": 16.741809, "longitude": 100.193576, "source": "csv"}, {"id": "csv-A3017", "tagNumber": "A3017", "zone": "A3", "name": "ตะลิงปลิง", "sciName": "Averrhoa bilimbi", "family": "Oxalidaceae", "latitude": 16.741799, "longitude": 100.193565, "source": "csv"}, {"id": "csv-A3018", "tagNumber": "A3018", "zone": "A3", "name": "ตะลิงปลิง", "sciName": "Averrhoa bilimbi", "family": "Oxalidaceae", "latitude": 16.741811, "longitude": 100.193556, "source": "csv"}, {"id": "csv-A3019", "tagNumber": "A3019", "zone": "A3", "name": "มะม่วง", "sciName": "Mangifera indica", "family": "Anacardiaceae", "latitude": 16.741881, "longitude": 100.193474, "source": "csv"}, {"id": "csv-A3020", "tagNumber": "A3020", "zone": "A3", "name": "ตีนเป็ด", "sciName": "Alstonia scholaris", "family": "Apocynaceae", "latitude": 16.74191, "longitude": 100.193339, "source": "csv"}, {"id": "csv-A3021", "tagNumber": "A3021", "zone": "A3", "name": "ประดู่บ้าน", "sciName": "Pterocarpus indicus", "family": "Fabaceae", "latitude": 16.741915, "longitude": 100.193394, "source": "csv"}, {"id": "csv-A3022", "tagNumber": "A3022", "zone": "A3", "name": "ประดู่บ้าน", "sciName": "Pterocarpus indicus", "family": "Fabaceae", "latitude": 16.741838, "longitude": 100.19339, "source": "csv"}, {"id": "csv-A3023", "tagNumber": "A3023", "zone": "A3", "name": "จันทน์เทศ", "sciName": "Myristica fragrans", "family": "Myristicaceae", "latitude": 16.741862, "longitude": 100.193422, "source": "csv"}, {"id": "csv-A3024", "tagNumber": "A3024", "zone": "A3", "name": "สมอไทย", "sciName": "Terminalia chebula", "family": "Combretaceae", "latitude": 16.741937, "longitude": 100.193422, "source": "csv"}, {"id": "csv-A3025", "tagNumber": "A3025", "zone": "A3", "name": "สมอไทย", "sciName": "Terminalia chebula", "family": "Combretaceae", "latitude": 16.741988, "longitude": 100.193453, "source": "csv"}, {"id": "csv-A3026", "tagNumber": "A3026", "zone": "A3", "name": "สมอพิเภก", "sciName": "Terminalia bellirica", "family": "Combretaceae", "latitude": 16.741932, "longitude": 100.193444, "source": "csv"}, {"id": "csv-A3027", "tagNumber": "A3027", "zone": "A3", "name": "ยางพารา", "sciName": "Hevea brasiliensis", "family": "Euphorbiaceae", "latitude": 16.74191, "longitude": 100.193464, "source": "csv"}, {"id": "csv-A3028", "tagNumber": "A3028", "zone": "A3", "name": "ยางพารา", "sciName": "Hevea brasiliensis", "family": "Euphorbiaceae", "latitude": 16.741954, "longitude": 100.193466, "source": "csv"}, {"id": "csv-A3029", "tagNumber": "A3029", "zone": "A3", "name": "มะดัน", "sciName": "Garcinia schomburgkiana", "family": "Clusiaceae", "latitude": 16.741962, "longitude": 100.193547, "source": "csv"}, {"id": "csv-A3030", "tagNumber": "A3030", "zone": "A3", "name": "ตีนเป็ดทะเล", "sciName": "Cerbera odollam", "family": "Apocynaceae", "latitude": 16.742102, "longitude": 100.193679, "source": "csv"}, {"id": "csv-A3031", "tagNumber": "A3031", "zone": "A3", "name": "ไทรย้อย", "sciName": "Ficus Benjamina", "family": "Moraceae", "latitude": 16.742079, "longitude": 100.193725, "source": "csv"}, {"id": "csv-A3032", "tagNumber": "A3032", "zone": "A3", "name": "ตีนเป็ด", "sciName": "Alstonia scholaris", "family": "Apocynaceae", "latitude": 16.742135, "longitude": 100.193698, "source": "csv"}, {"id": "csv-A3033", "tagNumber": "A3033", "zone": "A3", "name": "อินทนิล", "sciName": "Lagerstroemia sp. 2", "family": "Lythraceae", "latitude": 16.742198, "longitude": 100.193716, "source": "csv"}, {"id": "csv-A3034", "tagNumber": "A3034", "zone": "A3", "name": "หว้าน้ำ", "sciName": "Syzygium thorelii", "family": "Myrtaceae", "latitude": 16.742103, "longitude": 100.193813, "source": "csv"}, {"id": "csv-A3035", "tagNumber": "A3035", "zone": "A3", "name": "Unknown", "sciName": "", "family": "", "latitude": 16.742137, "longitude": 100.193798, "source": "csv"}, {"id": "csv-A3036", "tagNumber": "A3036", "zone": "A3", "name": "ผักฮี้ ผลขน", "sciName": "Ficus lacor", "family": "Moraceae", "latitude": 16.742171, "longitude": 100.193827, "source": "csv"}, {"id": "csv-A3037", "tagNumber": "A3037", "zone": "A3", "name": "ตะลิงปลิง", "sciName": "Averrhoa bilimbi", "family": "Oxalidaceae", "latitude": 16.742221, "longitude": 100.193901, "source": "csv"}, {"id": "csv-A3038", "tagNumber": "A3038", "zone": "A3", "name": "แก้ว", "sciName": "Murraya paniculata", "family": "Rutaceae", "latitude": 16.742182, "longitude": 100.193929, "source": "csv"}, {"id": "csv-A4001", "tagNumber": "A4001", "zone": "A4", "name": "ลำไย", "sciName": "Dimocarpus longan", "family": "Sapindaceae", "latitude": 16.742498, "longitude": 100.193503, "source": "csv"}, {"id": "csv-A4002", "tagNumber": "A4002", "zone": "A4", "name": "เหลืองปรีดียาธร", "sciName": "Tabebuia aurea", "family": "Bignoniaceae", "latitude": 16.742587, "longitude": 100.193657, "source": "csv"}, {"id": "csv-A4003", "tagNumber": "A4003", "zone": "A4", "name": "ไทรย้อย", "sciName": "Ficus Benjamina", "family": "Moraceae", "latitude": 16.742573, "longitude": 100.193667, "source": "csv"}, {"id": "csv-A4004", "tagNumber": "A4004", "zone": "A4", "name": "ชมพู่เมืองเพชร", "sciName": "Syzygium samarangense", "family": "Myrtaceae", "latitude": 16.74259, "longitude": 100.193708, "source": "csv"}, {"id": "csv-A4005", "tagNumber": "A4005", "zone": "A4", "name": "กระถินณรงค์", "sciName": "Acacia auriculiformis", "family": "Fabaceae", "latitude": 16.742605, "longitude": 100.193849, "source": "csv"}, {"id": "csv-A4006", "tagNumber": "A4006", "zone": "A4", "name": "เสลา", "sciName": "Lagerstroemia loudonii", "family": "Lythraceae", "latitude": 16.742597, "longitude": 100.193872, "source": "csv"}, {"id": "csv-A4007", "tagNumber": "A4007", "zone": "A4", "name": "พิลังกาสา", "sciName": "Ardisia polycephala", "family": "Primulaceae", "latitude": 16.74261, "longitude": 100.193703, "source": "csv"}, {"id": "csv-A5001", "tagNumber": "A5001", "zone": "A5", "name": "เสลา", "sciName": "Lagerstroemia loudonii", "family": "Lythraceae", "latitude": 16.74107, "longitude": 100.193655, "source": "csv"}, {"id": "csv-A5002", "tagNumber": "A5002", "zone": "A5", "name": "เสลา", "sciName": "Lagerstroemia loudonii", "family": "Lythraceae", "latitude": 16.741129, "longitude": 100.193621, "source": "csv"}, {"id": "csv-A5003", "tagNumber": "A5003", "zone": "A5", "name": "ลีลาวดี", "sciName": "Plumeria sp.", "family": "Apoacynaceae", "latitude": 16.741101, "longitude": 100.193727, "source": "csv"}, {"id": "csv-A5004", "tagNumber": "A5004", "zone": "A5", "name": "ลีลาวดี", "sciName": "Plumeria sp.", "family": "Apoacynaceae", "latitude": 16.74112, "longitude": 100.193703, "source": "csv"}, {"id": "csv-A5005", "tagNumber": "A5005", "zone": "A5", "name": "ลีลาวดี", "sciName": "Plumeria sp.", "family": "Apoacynaceae", "latitude": 16.741143, "longitude": 100.19369, "source": "csv"}, {"id": "csv-A5006", "tagNumber": "A5006", "zone": "A5", "name": "ลีลาวดี", "sciName": "Plumeria sp.", "family": "Apoacynaceae", "latitude": 16.741202, "longitude": 100.193534, "source": "csv"}, {"id": "csv-A5007", "tagNumber": "A5007", "zone": "A5", "name": "ลีลาวดี", "sciName": "Plumeria sp.", "family": "Apoacynaceae", "latitude": 16.741261, "longitude": 100.1935, "source": "csv"}, {"id": "csv-A5008", "tagNumber": "A5008", "zone": "A5", "name": "ลีลาวดี", "sciName": "Plumeria sp.", "family": "Apoacynaceae", "latitude": 16.74129, "longitude": 100.193479, "source": "csv"}, {"id": "csv-A5009", "tagNumber": "A5009", "zone": "A5", "name": "ลีลาวดี", "sciName": "Plumeria sp.", "family": "Apoacynaceae", "latitude": 16.741315, "longitude": 100.193471, "source": "csv"}, {"id": "csv-A5010", "tagNumber": "A5010", "zone": "A5", "name": "ลีลาวดี", "sciName": "Plumeria sp.", "family": "Apoacynaceae", "latitude": 16.741339, "longitude": 100.193457, "source": "csv"}, {"id": "csv-A5011", "tagNumber": "A5011", "zone": "A5", "name": "ลีลาวดี", "sciName": "Plumeria sp.", "family": "Apoacynaceae", "latitude": 16.741401, "longitude": 100.193428, "source": "csv"}, {"id": "csv-A5012", "tagNumber": "A5012", "zone": "A5", "name": "ลีลาวดี", "sciName": "Plumeria sp.", "family": "Apoacynaceae", "latitude": 16.74154, "longitude": 100.193324, "source": "csv"}, {"id": "csv-A5013", "tagNumber": "A5013", "zone": "A5", "name": "ลีลาวดี", "sciName": "Plumeria sp.", "family": "Apoacynaceae", "latitude": 16.741567, "longitude": 100.193303, "source": "csv"}, {"id": "csv-A5014", "tagNumber": "A5014", "zone": "A5", "name": "ลีลาวดี", "sciName": "Plumeria sp.", "family": "Apoacynaceae", "latitude": 16.741597, "longitude": 100.193298, "source": "csv"}, {"id": "csv-A5015", "tagNumber": "A5015", "zone": "A5", "name": "ลีลาวดี", "sciName": "Plumeria sp.", "family": "Apoacynaceae", "latitude": 16.741624, "longitude": 100.193285, "source": "csv"}, {"id": "csv-A5016", "tagNumber": "A5016", "zone": "A5", "name": "ลีลาวดี", "sciName": "Plumeria sp.", "family": "Apoacynaceae", "latitude": 16.741641, "longitude": 100.193272, "source": "csv"}, {"id": "csv-A5017", "tagNumber": "A5017", "zone": "A5", "name": "ลีลาวดี", "sciName": "Plumeria sp.", "family": "Apoacynaceae", "latitude": 16.741662, "longitude": 100.193259, "source": "csv"}, {"id": "csv-A5018", "tagNumber": "A5018", "zone": "A5", "name": "ลีลาวดี", "sciName": "Plumeria sp.", "family": "Apoacynaceae", "latitude": 16.741694, "longitude": 100.193249, "source": "csv"}, {"id": "csv-A5019", "tagNumber": "A5019", "zone": "A5", "name": "เหลืองปรีดียาธร", "sciName": "Tabebuia aurea", "family": "Bignoniaceae", "latitude": 16.741818, "longitude": 100.193225, "source": "csv"}, {"id": "csv-A5020", "tagNumber": "A5020", "zone": "A5", "name": "เหลืองปรีดียาธร", "sciName": "Tabebuia aurea", "family": "Bignoniaceae", "latitude": 16.741897, "longitude": 100.193199, "source": "csv"}, {"id": "csv-A5021", "tagNumber": "A5021", "zone": "A5", "name": "สาละลังกา", "sciName": "Couroupita guianensis", "family": "Lecythidaceae", "latitude": 16.741902, "longitude": 100.193146, "source": "csv"}, {"id": "csv-A6001", "tagNumber": "A6001", "zone": "A6", "name": "ลีลาวดี", "sciName": "Plumeria sp.", "family": "Apoacynaceae", "latitude": 16.740804, "longitude": 100.193922, "source": "csv"}, {"id": "csv-A6002", "tagNumber": "A6002", "zone": "A6", "name": "ประดู่บ้าน", "sciName": "Pterocarpus indicus", "family": "Fabaceae", "latitude": 16.740651, "longitude": 100.193793, "source": "csv"}, {"id": "csv-A6003", "tagNumber": "A6003", "zone": "A6", "name": "ประดู่บ้าน", "sciName": "Pterocarpus indicus", "family": "Fabaceae", "latitude": 16.740662, "longitude": 100.193692, "source": "csv"}, {"id": "csv-A6004", "tagNumber": "A6004", "zone": "A6", "name": "ลีลาวดี", "sciName": "Plumeria sp.", "family": "Apoacynaceae", "latitude": 16.740944, "longitude": 100.193695, "source": "csv"}, {"id": "csv-A7001", "tagNumber": "A7001", "zone": "A7", "name": "กระทิง", "sciName": "Mammea siamensis", "family": "Calophyllaceae", "latitude": 16.741832, "longitude": 100.195704, "source": "csv"}, {"id": "csv-A7002", "tagNumber": "A7002", "zone": "A7", "name": "เหลืองปรีดียาธร", "sciName": "Tabebuia aurea", "family": "Bignoniaceae", "latitude": 16.741535, "longitude": 100.195333, "source": "csv"}, {"id": "csv-A7003", "tagNumber": "A7003", "zone": "A7", "name": "เหลืองปรีดียาธร", "sciName": "Tabebuia aurea", "family": "Bignoniaceae", "latitude": 16.741529, "longitude": 100.195303, "source": "csv"}, {"id": "csv-A7004", "tagNumber": "A7004", "zone": "A7", "name": "ชงโค", "sciName": "Bauhinia purpurea", "family": "Fabaceae", "latitude": 16.741475, "longitude": 100.195079, "source": "csv"}, {"id": "csv-A7005", "tagNumber": "A7005", "zone": "A7", "name": "ชงโค", "sciName": "Bauhinia purpurea", "family": "Fabaceae", "latitude": 16.741445, "longitude": 100.19505, "source": "csv"}, {"id": "csv-A7006", "tagNumber": "A7006", "zone": "A7", "name": "ชงโค", "sciName": "Bauhinia purpurea", "family": "Fabaceae", "latitude": 16.74142, "longitude": 100.194997, "source": "csv"}, {"id": "csv-A7007", "tagNumber": "A7007", "zone": "A7", "name": "ประดู่บ้าน", "sciName": "Pterocarpus indicus", "family": "Fabaceae", "latitude": 16.741388, "longitude": 100.194961, "source": "csv"}, {"id": "csv-A7008", "tagNumber": "A7008", "zone": "A7", "name": "ชงโค", "sciName": "Bauhinia purpurea", "family": "Fabaceae", "latitude": 16.741374, "longitude": 100.19494, "source": "csv"}, {"id": "csv-A7009", "tagNumber": "A7009", "zone": "A7", "name": "ชงโค", "sciName": "Bauhinia purpurea", "family": "Fabaceae", "latitude": 16.741362, "longitude": 100.194915, "source": "csv"}, {"id": "csv-A7010", "tagNumber": "A7010", "zone": "A7", "name": "ชงโค", "sciName": "Bauhinia purpurea", "family": "Fabaceae", "latitude": 16.741336, "longitude": 100.194876, "source": "csv"}, {"id": "csv-A7011", "tagNumber": "A7011", "zone": "A7", "name": "เหลืองปรีดียาธร", "sciName": "Tabebuia aurea", "family": "Bignoniaceae", "latitude": 16.741298, "longitude": 100.194853, "source": "csv"}, {"id": "csv-A8001", "tagNumber": "A8001", "zone": "A8", "name": "กระดังงาไทย", "sciName": "Cananga odorata", "family": "Annonaceae", "latitude": 16.74203, "longitude": 100.194995, "source": "csv"}, {"id": "csv-A8002", "tagNumber": "A8002", "zone": "A8", "name": "บุนนาค/ไข่ดาว", "sciName": "Mesua ferrea", "family": "Calophyllaceae", "latitude": 16.74203, "longitude": 100.195021, "source": "csv"}, {"id": "csv-A8003", "tagNumber": "A8003", "zone": "A8", "name": "จิกสวน", "sciName": "Barringtonia racemosa", "family": "Lecythidaceae", "latitude": 16.742006, "longitude": 100.195039, "source": "csv"}, {"id": "csv-A8004", "tagNumber": "A8004", "zone": "A8", "name": "จิกสวน", "sciName": "Barringtonia racemosa", "family": "Lecythidaceae", "latitude": 16.742015, "longitude": 100.195058, "source": "csv"}, {"id": "csv-A8005", "tagNumber": "A8005", "zone": "A8", "name": "หว้าน้ำ", "sciName": "Syzygium thorelii", "family": "Myrtaceae", "latitude": 16.742041, "longitude": 100.195041, "source": "csv"}, {"id": "csv-A8006", "tagNumber": "A8006", "zone": "A8", "name": "หว้าน้ำ", "sciName": "Syzygium thorelii", "family": "Myrtaceae", "latitude": 16.741991, "longitude": 100.195076, "source": "csv"}, {"id": "csv-A8007", "tagNumber": "A8007", "zone": "A8", "name": "บัวสวรรค์", "sciName": "Gustavia augusta", "family": "Lecythidaceae", "latitude": 16.741972, "longitude": 100.195093, "source": "csv"}, {"id": "csv-A8008", "tagNumber": "A8008", "zone": "A8", "name": "เหลืองเชียงราย", "sciName": "Handroanthus chrysotrichus", "family": "Bignoniaceae", "latitude": 16.741998, "longitude": 100.195102, "source": "csv"}, {"id": "csv-A8009", "tagNumber": "A8009", "zone": "A8", "name": "เหลืองเชียงราย", "sciName": "Handroanthus chrysotrichus", "family": "Bignoniaceae", "latitude": 16.741985, "longitude": 100.195117, "source": "csv"}, {"id": "csv-A8010", "tagNumber": "A8010", "zone": "A8", "name": "สาละลังกา", "sciName": "Couroupita guianensis", "family": "Lecythidaceae", "latitude": 16.742049, "longitude": 100.195005, "source": "csv"}, {"id": "csv-A8011", "tagNumber": "A8011", "zone": "A8", "name": "การบูร", "sciName": "Camphora officinarum", "family": "Lauraceae", "latitude": 16.742069, "longitude": 100.195044, "source": "csv"}, {"id": "csv-A8012", "tagNumber": "A8012", "zone": "A8", "name": "จำปี", "sciName": "Magnolia × alba", "family": "Magnoliaceae", "latitude": 16.74196, "longitude": 100.195176, "source": "csv"}, {"id": "csv-A8013", "tagNumber": "A8013", "zone": "A8", "name": "จำปี", "sciName": "Magnolia × alba", "family": "Magnoliaceae", "latitude": 16.74198, "longitude": 100.195205, "source": "csv"}, {"id": "csv-A8014", "tagNumber": "A8014", "zone": "A8", "name": "จำปี", "sciName": "Magnolia × alba", "family": "Magnoliaceae", "latitude": 16.741991, "longitude": 100.195232, "source": "csv"}, {"id": "csv-A8015", "tagNumber": "A8015", "zone": "A8", "name": "การบูร", "sciName": "Camphora officinarum", "family": "Lauraceae", "latitude": 16.742006, "longitude": 100.195267, "source": "csv"}, {"id": "csv-A8016", "tagNumber": "A8016", "zone": "A8", "name": "จำปี", "sciName": "Magnolia × alba", "family": "Magnoliaceae", "latitude": 16.742032, "longitude": 100.195296, "source": "csv"}, {"id": "csv-A8017", "tagNumber": "A8017", "zone": "A8", "name": "หมี่", "sciName": "Litsea sp.", "family": "Lauraceae", "latitude": 16.742075, "longitude": 100.195476, "source": "csv"}, {"id": "csv-A8018", "tagNumber": "A8018", "zone": "A8", "name": "หมี่", "sciName": "Litsea sp.", "family": "Lauraceae", "latitude": 16.742037, "longitude": 100.195491, "source": "csv"}, {"id": "csv-A8019", "tagNumber": "A8019", "zone": "A8", "name": "บัวสวรรค์", "sciName": "Gustavia augusta", "family": "Lecythidaceae", "latitude": 16.742063, "longitude": 100.19553, "source": "csv"}, {"id": "csv-A8020", "tagNumber": "A8020", "zone": "A8", "name": "เหลืองเชียงราย", "sciName": "Handroanthus chrysotrichus", "family": "Bignoniaceae", "latitude": 16.742172, "longitude": 100.195468, "source": "csv"}, {"id": "csv-A8021", "tagNumber": "A8021", "zone": "A8", "name": "กระทิง", "sciName": "Mammea siamensis", "family": "Calophyllaceae", "latitude": 16.742192, "longitude": 100.19551, "source": "csv"}, {"id": "csv-A9001", "tagNumber": "A9001", "zone": "A9", "name": "คูน", "sciName": "Cassia fistula", "family": "Fabaceae", "latitude": 16.742469, "longitude": 100.194496, "source": "csv"}, {"id": "csv-A9002", "tagNumber": "A9002", "zone": "A9", "name": "คูน", "sciName": "Cassia fistula", "family": "Fabaceae", "latitude": 16.742488, "longitude": 100.194533, "source": "csv"}, {"id": "csv-A9003", "tagNumber": "A9003", "zone": "A9", "name": "คูน", "sciName": "Cassia fistula", "family": "Fabaceae", "latitude": 16.742497, "longitude": 100.194565, "source": "csv"}, {"id": "csv-A9004", "tagNumber": "A9004", "zone": "A9", "name": "คูน", "sciName": "Cassia fistula", "family": "Fabaceae", "latitude": 16.742498, "longitude": 100.194613, "source": "csv"}, {"id": "csv-A9005", "tagNumber": "A9005", "zone": "A9", "name": "คูน", "sciName": "Cassia fistula", "family": "Fabaceae", "latitude": 16.742507, "longitude": 100.194632, "source": "csv"}, {"id": "csv-A9006", "tagNumber": "A9006", "zone": "A9", "name": "คูน", "sciName": "Cassia fistula", "family": "Fabaceae", "latitude": 16.742511, "longitude": 100.194685, "source": "csv"}, {"id": "csv-A9007", "tagNumber": "A9007", "zone": "A9", "name": "คูน", "sciName": "Cassia fistula", "family": "Fabaceae", "latitude": 16.742587, "longitude": 100.194823, "source": "csv"}, {"id": "csv-A9008", "tagNumber": "A9008", "zone": "A9", "name": "คูน", "sciName": "Cassia fistula", "family": "Fabaceae", "latitude": 16.742666, "longitude": 100.194815, "source": "csv"}, {"id": "csv-A9009", "tagNumber": "A9009", "zone": "A9", "name": "คูน", "sciName": "Cassia fistula", "family": "Fabaceae", "latitude": 16.74267, "longitude": 100.194778, "source": "csv"}, {"id": "csv-A9010", "tagNumber": "A9010", "zone": "A9", "name": "คูน", "sciName": "Cassia fistula", "family": "Fabaceae", "latitude": 16.742661, "longitude": 100.194706, "source": "csv"}, {"id": "csv-A9011", "tagNumber": "A9011", "zone": "A9", "name": "คูน", "sciName": "Cassia fistula", "family": "Fabaceae", "latitude": 16.742596, "longitude": 100.194695, "source": "csv"}, {"id": "csv-A9012", "tagNumber": "A9012", "zone": "A9", "name": "คูน", "sciName": "Cassia fistula", "family": "Fabaceae", "latitude": 16.742642, "longitude": 100.194666, "source": "csv"}, {"id": "csv-A9013", "tagNumber": "A9013", "zone": "A9", "name": "คูน", "sciName": "Cassia fistula", "family": "Fabaceae", "latitude": 16.742701, "longitude": 100.194623, "source": "csv"}, {"id": "csv-A9014", "tagNumber": "A9014", "zone": "A9", "name": "คูน", "sciName": "Cassia fistula", "family": "Fabaceae", "latitude": 16.74257, "longitude": 100.19456, "source": "csv"}, {"id": "csv-A9015", "tagNumber": "A9015", "zone": "A9", "name": "เสลา 2", "sciName": "Lagerstroemia sp.", "family": "Lythraceae", "latitude": 16.742628, "longitude": 100.194594, "source": "csv"}, {"id": "csv-A9016", "tagNumber": "A9016", "zone": "A9", "name": "พิกุล", "sciName": "Mimusops elengi", "family": "Sapotaceae", "latitude": 16.74277, "longitude": 100.194245, "source": "csv"}, {"id": "csv-A9017", "tagNumber": "A9017", "zone": "A9", "name": "พิกุล", "sciName": "Mimusops elengi", "family": "Sapotaceae", "latitude": 16.742826, "longitude": 100.194244, "source": "csv"}, {"id": "csv-A9018", "tagNumber": "A9018", "zone": "A9", "name": "พิกุล", "sciName": "Mimusops elengi", "family": "Sapotaceae", "latitude": 16.742798, "longitude": 100.194188, "source": "csv"}, {"id": "csv-A9019", "tagNumber": "A9019", "zone": "A9", "name": "พิกุล", "sciName": "Mimusops elengi", "family": "Sapotaceae", "latitude": 16.742848, "longitude": 100.19416, "source": "csv"}, {"id": "csv-A9020", "tagNumber": "A9020", "zone": "A9", "name": "พิกุล", "sciName": "Mimusops elengi", "family": "Sapotaceae", "latitude": 16.74285, "longitude": 100.194119, "source": "csv"}, {"id": "csv-A9021", "tagNumber": "A9021", "zone": "A9", "name": "พิกุล", "sciName": "Mimusops elengi", "family": "Sapotaceae", "latitude": 16.742857, "longitude": 100.194049, "source": "csv"}, {"id": "csv-A9022", "tagNumber": "A9022", "zone": "A9", "name": "พิกุล", "sciName": "Mimusops elengi", "family": "Sapotaceae", "latitude": 16.742842, "longitude": 100.194017, "source": "csv"}, {"id": "csv-A9023", "tagNumber": "A9023", "zone": "A9", "name": "พิกุล", "sciName": "Mimusops elengi", "family": "Sapotaceae", "latitude": 16.742788, "longitude": 100.194033, "source": "csv"}, {"id": "csv-A9024", "tagNumber": "A9024", "zone": "A9", "name": "พิกุล", "sciName": "Mimusops elengi", "family": "Sapotaceae", "latitude": 16.742736, "longitude": 100.194031, "source": "csv"}, {"id": "csv-A9025", "tagNumber": "A9025", "zone": "A9", "name": "พิกุล", "sciName": "Mimusops elengi", "family": "Sapotaceae", "latitude": 16.742684, "longitude": 100.19405, "source": "csv"}, {"id": "csv-A9026", "tagNumber": "A9026", "zone": "A9", "name": "พิกุล", "sciName": "Mimusops elengi", "family": "Sapotaceae", "latitude": 16.742723, "longitude": 100.194122, "source": "csv"}, {"id": "csv-A9027", "tagNumber": "A9027", "zone": "A9", "name": "พิกุล", "sciName": "Mimusops elengi", "family": "Sapotaceae", "latitude": 16.742641, "longitude": 100.194112, "source": "csv"}, {"id": "csv-A9028", "tagNumber": "A9028", "zone": "A9", "name": "พิกุล", "sciName": "Mimusops elengi", "family": "Sapotaceae", "latitude": 16.742592, "longitude": 100.194042, "source": "csv"}, {"id": "csv-A9029", "tagNumber": "A9029", "zone": "A9", "name": "พิกุล", "sciName": "Mimusops elengi", "family": "Sapotaceae", "latitude": 16.74263, "longitude": 100.194009, "source": "csv"}, {"id": "csv-A9030", "tagNumber": "A9030", "zone": "A9", "name": "พิกุล", "sciName": "Mimusops elengi", "family": "Sapotaceae", "latitude": 16.742705, "longitude": 100.193973, "source": "csv"}, {"id": "csv-A9031", "tagNumber": "A9031", "zone": "A9", "name": "พิกุล", "sciName": "Mimusops elengi", "family": "Sapotaceae", "latitude": 16.742762, "longitude": 100.193997, "source": "csv"}, {"id": "csv-A9032", "tagNumber": "A9032", "zone": "A9", "name": "พิกุล", "sciName": "Mimusops elengi", "family": "Sapotaceae", "latitude": 16.742771, "longitude": 100.194118, "source": "csv"}, {"id": "csv-A9033", "tagNumber": "A9033", "zone": "A9", "name": "ไทรย้อย", "sciName": "Ficus Benjamina", "family": "Moraceae", "latitude": 16.742807, "longitude": 100.194, "source": "csv"}, {"id": "csv-A10001", "tagNumber": "A10001", "zone": "A1", "name": "เสลา", "sciName": "Lagerstroemia loudonii", "family": "Lythraceae", "latitude": 16.742391, "longitude": 100.19399, "source": "csv"}, {"id": "csv-A10002", "tagNumber": "A10002", "zone": "A1", "name": "เหลืองเชียงราย", "sciName": "Handroanthus chrysotrichus", "family": "Bignoniaceae", "latitude": 16.742367, "longitude": 100.194002, "source": "csv"}, {"id": "csv-A10003", "tagNumber": "A10003", "zone": "A1", "name": "เหลืองเชียงราย", "sciName": "Handroanthus chrysotrichus", "family": "Bignoniaceae", "latitude": 16.74234, "longitude": 100.194014, "source": "csv"}, {"id": "csv-A10004", "tagNumber": "A10004", "zone": "A1", "name": "เสลา", "sciName": "Lagerstroemia loudonii", "family": "Lythraceae", "latitude": 16.742316, "longitude": 100.193986, "source": "csv"}, {"id": "csv-A10005", "tagNumber": "A10005", "zone": "A1", "name": "ตะลิงปลิง", "sciName": "Averrhoa bilimbi", "family": "Oxalidaceae", "latitude": 16.742287, "longitude": 100.193987, "source": "csv"}, {"id": "csv-A10006", "tagNumber": "A10006", "zone": "A1", "name": "จัน", "sciName": "Diospyros decandra", "family": "Ebenaceae", "latitude": 16.742252, "longitude": 100.194002, "source": "csv"}, {"id": "csv-A10007", "tagNumber": "A10007", "zone": "A1", "name": "เสลา", "sciName": "Lagerstroemia loudonii", "family": "Lythraceae", "latitude": 16.74222, "longitude": 100.194147, "source": "csv"}, {"id": "csv-A10008", "tagNumber": "A10008", "zone": "A1", "name": "เสลา", "sciName": "Lagerstroemia loudonii", "family": "Lythraceae", "latitude": 16.742124, "longitude": 100.194342, "source": "csv"}, {"id": "csv-A10009", "tagNumber": "A10009", "zone": "A1", "name": "จิกสวน", "sciName": "Barringtonia racemosa", "family": "Lecythidaceae", "latitude": 16.742082, "longitude": 100.194359, "source": "csv"}, {"id": "csv-A10010", "tagNumber": "A10010", "zone": "A1", "name": "บัวสวรรค์", "sciName": "Gustavia augusta", "family": "Lecythidaceae", "latitude": 16.742097, "longitude": 100.194375, "source": "csv"}, {"id": "csv-A10011", "tagNumber": "A10011", "zone": "A1", "name": "ลำดวน", "sciName": "Sphaerocoryne lefevrei", "family": "Annonaceae", "latitude": 16.742087, "longitude": 100.194386, "source": "csv"}, {"id": "csv-A10012", "tagNumber": "A10012", "zone": "A1", "name": "ลำดวน", "sciName": "Sphaerocoryne lefevrei", "family": "Annonaceae", "latitude": 16.742097, "longitude": 100.194408, "source": "csv"}];
+                const csvTreesData = [{"id": "csv-A1001", "tagNumber": "A1001", "zone": "A1", "name": "ชมพู่มะเหมี่ยว", "sciName": "Syzygium malaccense", "family": "Myrtaceae", "latitude": 16.741797, "longitude": 100.194405, "source": "csv"}, {"id": "csv-A1002", "tagNumber": "A1002", "zone": "A1", "name": "ประดู่บ้าน", "sciName": "Pterocarpus indicus", "family": "Fabaceae", "latitude": 16.741939, "longitude": 100.194435, "source": "csv"}];
                 savedTrees = savedTrees.concat(csvTreesData.map(t => ({
                     ...t,
                     latitude: parseFloat(t.latitude),
@@ -1246,7 +1252,7 @@
                 
                 treeRecordsWithPopup = [];
                 renderZoneLegend(savedTrees);
-                savedTrees.forEach(tree => {
+                savedTrees.forEach((tree, idx) => {
                     if (!tree.latitude || !tree.longitude) return; 
 
                     const leafInfo = tree.leaf || '-';
@@ -1262,7 +1268,7 @@
                         bloomSeason = `${thaiMonths[tree.bloomStart - 1]} - ${thaiMonths[tree.bloomEnd - 1]}`;
                     }
 
-                    const treeId = tree._id || tree.id || tree.localId || `local-${Math.random().toString(36).substr(2, 9)}`;
+                    const treeId = tree._id || tree.id || tree.localId || tree.tagNumber || `tree-${idx}`;
                     const shareUrl = encodeURIComponent(window.location.href);
                     const selectedIcon = tree.isProofApproved ? sproutTreeIcon : defaultTreeIcon;
 
@@ -1273,7 +1279,6 @@
                     const popupContent = `
                         <div class="tree-popup swiper-container" id="swiper-${treeId}">
                             <div class="swiper-wrapper">
-                                
                                 <div class="swiper-slide">
                                     ${primaryImage ? `
                                       <div class="tree-popup-img-container">
@@ -1286,11 +1291,6 @@
                                             <span style="font-size: 10px; background: #e8f5e9; color: #28a745; padding: 2px 6px; border-radius: 10px; font-weight: bold;">ปัดขวาดูสถิติ ➡️</span>
                                         </div>
                                         <div class="scientific-name">${scientificName}</div>
-                                        ${tree.botanyDetail ? `
-                                            <div style="font-size: 11px; color: #495057; background: #e9ecef; padding: 6px 8px; border-radius: 6px; margin-bottom: 8px; line-height: 1.4;">
-                                                <i class="fa-solid fa-microscope" style="color:#28a745;"></i> <b>ข้อมูลวิทยาศาสตร์:</b> ${tree.botanyDetail}
-                                            </div>
-                                        ` : ''}
                                         <div class="features-grid">
                                             <div class="feature-item"><i class="fa-solid fa-language"></i> <span><b>ชื่อท้องถิ่น:</b> ${localNameInfo}</span></div>
                                             <div class="feature-item"><i class="fa-solid fa-globe"></i> <span><b>English:</b> ${engNameInfo}</span></div>
@@ -1314,7 +1314,6 @@
                                         </div>
                                     </div>
                                 </div>
-
                                 <div class="swiper-slide" style="background: #ffffff;">
                                     <div class="chart-slide-container">
                                         <div style="width:100%; border-bottom: 2px solid #28a745; padding-bottom: 6px; display:flex; justify-content:space-between; align-items:center;">
@@ -1324,39 +1323,18 @@
                                         <div class="popup-chart-wrapper">
                                             <canvas id="chart-${treeId}"></canvas>
                                         </div>
-                                        <div style="font-size: 10px; color: #7f8c8d; text-align: center; margin-top: 6px;">
-                                            รอบการเติบโตและการแจกแจงในแต่ละเดือน
-                                        </div>
                                     </div>
                                 </div>
-
                                 <div class="swiper-slide" style="background: #ffffff;">
                                     <div class="tree-popup-body" style="padding: 22px 15px; text-align: center;">
                                         <div style="font-size: 26px; margin-bottom: 6px;">🌱</div>
                                         <h4 style="margin: 0 0 4px 0; font-size: 15px; font-weight: 600; color: #2c3e50;">แชร์เรื่องราว "ต้น${tree.name}"</h4>
-                                        <p style="font-size: 11px; color: #7f8c8d; margin-bottom: 24px;">เลือกแพลตฟอร์มในการแชร์หรือสร้างสตอรี่คอนเทนต์ออนไลน์</p>
-                                        
-                                        <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-bottom: 20px;">
-                                            <a href="https://www.instagram.com/" target="_blank" style="display: flex; align-items: center; justify-content: center; gap: 8px; background: linear-gradient(45deg, #f09433 0%, #e6683c 25%, #dc2743 50%, #cc2366 75%, #bc1888 100%); color: white; padding: 11px; border-radius: 8px; font-size: 11.5px; font-weight: 500; text-decoration: none;">
-                                                <i class="fa-brands fa-instagram"></i> IG Stories
-                                            </a>
-                                            <a href="https://www.tiktok.com/" target="_blank" style="display: flex; align-items: center; justify-content: center; gap: 8px; background: #000000; color: white; padding: 11px; border-radius: 8px; font-size: 11.5px; font-weight: 500; text-decoration: none;">
-                                                <i class="fa-brands fa-tiktok"></i> TikTok
-                                            </a>
-                                            <a href="https://social-plugins.line.me/lineit/share?url=${shareUrl}" target="_blank" style="display: flex; align-items: center; justify-content: center; gap: 8px; background: #06C755; color: white; padding: 11px; border-radius: 8px; font-size: 11.5px; font-weight: 500; text-decoration: none;">
-                                                <i class="fa-brands fa-line"></i> LINE Share
-                                            </a>
-                                            <a href="https://www.facebook.com/sharer/sharer.php?u=${shareUrl}" target="_blank" style="display: flex; align-items: center; justify-content: center; gap: 8px; background: #1877F2; color: white; padding: 11px; border-radius: 8px; font-size: 11.5px; font-weight: 500; text-decoration: none;">
-                                                <i class="fa-brands fa-facebook-f"></i> Facebook
-                                            </a>
-                                        </div>
-
-                                        <div style="font-size: 10px; color: #b2bec3; border-top: 1px dashed #dee2e6; padding-top: 10px;">
-                                            ⬅️ ปัดซ้ายย้อนกลับหน้าสถิติพรรณไม้
+                                        <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-top: 14px;">
+                                            <a href="https://social-plugins.line.me/lineit/share?url=${shareUrl}" target="_blank" style="background:#06C755;color:#fff;padding:10px;border-radius:8px;text-decoration:none;">LINE</a>
+                                            <a href="https://www.facebook.com/sharer/sharer.php?u=${shareUrl}" target="_blank" style="background:#1877F2;color:#fff;padding:10px;border-radius:8px;text-decoration:none;">Facebook</a>
                                         </div>
                                     </div>
                                 </div>
-
                             </div>
                             <div class="swiper-pagination" style="position: relative; bottom: 8px;"></div>
                         </div>
@@ -1367,55 +1345,6 @@
                 });
 
                 renderZoomAwareMarkers();
-
-                try {
-                    const highlightResponse = await fetch('http://127.0.0.1:5000/api/highlights');
-                    if (highlightResponse.ok) {
-                        const highlights = await highlightResponse.json();
-                        $('#popularTreeGrid').empty();
-
-                        const currentMonthHighlights = highlights.filter(h => h.month === currentMonthName);
-
-                        if (currentMonthHighlights.length > 0) {
-                            currentMonthHighlights.forEach(item => {
-                                const cleanTargetName = item.treeTarget.trim().toLowerCase();
-                                const matchedTree = globalTreesData.find(t => {
-                                    const n1 = t.name.toLowerCase().startsWith('ต้น') ? t.name.toLowerCase() : 'ต้น' + t.name.toLowerCase();
-                                    const n2 = cleanTargetName.startsWith('ต้น') ? cleanTargetName : 'ต้น' + cleanTargetName;
-                                    return n1 === n2;
-                                });
-                                
-                                const treeImage = item.imageUrl || (matchedTree && matchedTree.image) ? (item.imageUrl || matchedTree.image) : 'https://images.unsplash.com/photo-1502082553048-f009c37129b9?auto=format&fit=crop&w=600&q=80';
-                                const scientificName = matchedTree && matchedTree.sciName ? matchedTree.sciName : 'ไม่ระบุชื่อวิทยาศาสตร์';
-
-                                let clickActionHtml = '';
-                                if (matchedTree) {
-                                    clickActionHtml = `onclick="navigateToTree('${matchedTree.name}', ${matchedTree.latitude}, ${matchedTree.longitude}); toggleSeasonalPanel();" style="cursor: pointer;"`;
-                                }
-
-                                const cardHtml = `
-                                  <div class="modern-tree-card" ${clickActionHtml}>
-                                    <img src="${treeImage}" alt="${item.treeTarget}">
-                                    <div class="modern-tree-card-body">
-                                      <h4>${item.treeTarget.startsWith('ต้น') ? item.treeTarget : 'ต้น' + item.treeTarget}</h4>
-                                      <div style="font-style: italic; font-size: 9.5px; color: #7f8c8d; margin-bottom: 4px;">${scientificName}</div>
-                                      <p>${item.detail}</p>
-                                      <p style="margin-top: 4px; font-weight: 500; color: #28a745;"><i class="fa-solid fa-calendar-days"></i> ประจำเดือน: ${item.month}</p>
-                                    </div>
-                                  </div>
-                                `;
-                                $('#popularTreeGrid').append(cardHtml);
-                            });
-                        } else {
-                            $('#popularTreeGrid').html(`<div class="text-center text-muted py-3" style="font-size:11px;">ไม่มีพรรณไม้ไฮไลท์ในเดือน ${currentMonthName}</div>`);
-                        }
-                    } else {
-                        $('#popularTreeGrid').html(`<div class="text-center text-muted py-3" style="font-size:11px;">ไม่พบข้อมูลไฮไลท์พรรณไม้</div>`);
-                    }
-                } catch (e) {
-                    $('#popularTreeGrid').html(`<div class="text-center text-muted py-3" style="font-size:11px;">แสดงหมุดบนแผนที่เรียบร้อยแล้ว</div>`);
-                }
-
             } catch (error) {
                 console.error("Error loading system data:", error);
             }
@@ -1424,180 +1353,68 @@
         function renderBellCurveChart(treeId) {
             const canvasElement = document.getElementById(`chart-${treeId}`);
             if (!canvasElement) return;
-
             const ctx = canvasElement.getContext('2d');
-            const treeData = globalTreesData.find(t => (t._id === treeId || t.id === treeId || t.localId === treeId));
-            
-            let startMonth = (treeData && treeData.bloomStart) ? parseInt(treeData.bloomStart) : 3; 
-            let endMonth = (treeData && treeData.bloomEnd) ? parseInt(treeData.bloomEnd) : 5;     
-
-            if (endMonth < startMonth) {
-                endMonth += 12; 
-            }
-
-            const mean = (startMonth - 1 + endMonth - 1) / 2;
-            const duration = endMonth - startMonth + 1;
-            const stdDev = Math.max(0.8, duration / 3.5); 
-
             const monthsLabels = ["ม.ค.", "ก.พ.", "มี.ค.", "เม.ย.", "พ.ค.", "มิ.ย.", "ก.ค.", "ส.ค.", "ก.ย.", "ต.ค.", "พ.ย.", "ธ.ค."];
-            const chartDataPoints = [];
-
-            for (let i = 0; i < 12; i++) {
-                let currentPos = i;
-                if (endMonth >= 12 && i < startMonth - 1 && Math.abs(i + 12 - mean) < Math.abs(i - mean)) {
-                    currentPos = i + 12;
-                }
-                const exponent = -0.5 * Math.pow((currentPos - mean) / stdDev, 2);
-                const yValue = Math.exp(exponent);
-                chartDataPoints.push(yValue);
-            }
-
+            const chartDataPoints = [0.2,0.4,0.8,1,0.8,0.4,0.2,0.1,0.1,0.2,0.2,0.1];
             if (window.activeTreeCharts && window.activeTreeCharts[treeId]) {
                 window.activeTreeCharts[treeId].destroy();
             } else {
                 if (!window.activeTreeCharts) window.activeTreeCharts = {};
             }
-
             window.activeTreeCharts[treeId] = new Chart(ctx, {
                 type: 'line',
-                data: {
-                    labels: monthsLabels,
-                    datasets: [{
-                        data: chartDataPoints,
-                        borderColor: '#007bff',
-                        borderWidth: 3,
-                        fill: true,
-                        backgroundColor: 'rgba(135, 206, 250, 0.55)',
-                        pointRadius: 2.5,
-                        pointBackgroundColor: '#007bff',
-                        tension: 0.4 
-                    }]
-                },
-                options: {
-                    responsive: true,
-                    maintainAspectRatio: false,
-                    scales: {
-                        x: { 
-                            display: true,
-                            grid: { display: false },
-                            ticks: {
-                                color: '#495057',
-                                font: { family: "'Sarabun', sans-serif", size: 9 }
-                            }
-                        },
-                        y: { display: false, min: -0.05 } 
-                    },
-                    plugins: {
-                        legend: { display: false },
-                        tooltip: { 
-                            enabled: true,
-                            callbacks: {
-                                label: function(context) {
-                                    return ` ดัชนีการเติบโต/ออกดอก: ${(context.raw * 100).toFixed(1)}%`;
-                                }
-                            }
-                        }
-                    }
-                }
+                data: { labels: monthsLabels, datasets: [{ data: chartDataPoints, borderColor: '#007bff', fill: true }] },
+                options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } } }
             });
         }
 
         window.showSuggestions = function(query) {
           const suggestionBox = document.getElementById('suggestionBox');
           suggestionBox.innerHTML = '';
-          
-          if (!query.trim()) {
-            suggestionBox.style.display = 'none';
-            return;
-          }
-          
-          const filtered = globalTreesData.filter(tree => 
-            tree.name.toLowerCase().includes(query.toLowerCase()) || 
-            ("ต้น" + tree.name).toLowerCase().includes(query.toLowerCase())
-          );
-          
-          if (filtered.length === 0) {
-            suggestionBox.innerHTML = '<div class="suggestion-item text-muted">ไม่พบพรรณไม้นี้ในระบบ</div>';
-            suggestionBox.style.display = 'block';
-            return;
-          }
-          
+          if (!query.trim()) { suggestionBox.style.display = 'none'; return; }
+          const filtered = globalTreesData.filter(tree => tree.name.toLowerCase().includes(query.toLowerCase()));
           filtered.forEach(tree => {
             const item = document.createElement('div');
             item.className = 'suggestion-item';
-            item.innerHTML = `
-              <span><i class="fa-solid fa-tree text-success mr-2"></i>ต้น${tree.name.replace(/^ต้น/, '')}</span>
-              <span class="sci-tag">${tree.sciName || ''}</span>
-            `;
-            
-            item.onclick = function() {
-              document.getElementById('searchInput').value = tree.name.startsWith('ต้น') ? tree.name : "ต้น" + tree.name;
+            item.textContent = tree.name;
+            item.onclick = () => {
               suggestionBox.style.display = 'none';
               navigateToTree(tree.name, tree.latitude, tree.longitude);
             };
             suggestionBox.appendChild(item);
           });
-          
           suggestionBox.style.display = 'block';
-        }
+        };
 
         window.handleSearch = function() {
           const query = document.getElementById('searchInput').value.trim().toLowerCase();
-          
-          const found = globalTreesData.find(tree => {
-              const name1 = tree.name.toLowerCase().startsWith('ต้น') ? tree.name.toLowerCase() : 'ต้น' + tree.name.toLowerCase();
-              const name2 = query.startsWith('ต้น') ? query : 'ต้น' + query;
-              return name1 === name2;
-          });
-          
-          if (found) {
-            navigateToTree(found.name, found.latitude, found.longitude);
-            document.getElementById('suggestionBox').style.display = 'none';
-          } else {
-            alert("ไม่พบข้อมูลต้นไม้ที่กรอกอย่างแน่ชัด กรุณาเลือกจากรายการแนะนำที่ปรากฏขึ้นมาครับ");
-          }
-        }
+          const found = globalTreesData.find(tree => tree.name.toLowerCase().includes(query));
+          if (found) navigateToTree(found.name, found.latitude, found.longitude);
+        };
 
         function navigateToTree(name, lat, lng) {
           document.getElementById('map-section').scrollIntoView({ behavior: 'smooth' });
+          const targetKey = name.trim().toLowerCase();
+          const matchedRecord = treeRecordsWithPopup.find(r => r.tree.name.trim().toLowerCase() === targetKey);
+          if (matchedRecord) activeTreeId = matchedRecord.treeId;
           userMap.setView([lat, lng], INDIVIDUAL_TREE_ZOOM);
           setTimeout(() => {
-            const targetKey = name.trim().toLowerCase();
-            const m = mapMarkers[targetKey];
-            if (m && m.getPopup()) {
-              if (activeTreePopup && activeTreePopup !== m.getPopup()) {
-                userMap.closePopup(activeTreePopup);
-              }
-              m.openPopup();
-              activeTreePopup = m.getPopup();
-            }
-          }, 250);
+            const m = (activeTreeId && mapMarkersById[activeTreeId]) || mapMarkers[targetKey];
+            if (m && m.getPopup()) m.openPopup();
+          }, 300);
         }
 
         window.toggleSeasonalPanel = function() {
           const panel = document.getElementById('seasonalPopupPanel');
           const openBtn = document.getElementById('btnOpenSeasonalPanel');
-          
-          if (panel.classList.contains('minimized')) {
-            panel.classList.remove('minimized');
-            openBtn.style.display = 'none';
-          } else {
-            panel.classList.add('minimized');
-            openBtn.style.display = 'block';
-          }
-        }
-
-        document.addEventListener('click', function(e) {
-          if (!e.target.closest('.search-container-md')) {
-            document.getElementById('suggestionBox').style.display = 'none';
-          }
-        });
+          panel.classList.toggle('minimized');
+          openBtn.style.display = panel.classList.contains('minimized') ? 'block' : 'none';
+        };
 
         setTimeout(function() {
             userMap.invalidateSize();
             loadSystemData();
         }, 400);
-        
       });
     </script>
   </body>
