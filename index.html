@@ -11,18 +11,18 @@
     <link rel="stylesheet" href="magnific-popup/magnific-popup.css">
     <link rel="stylesheet" href="css/bootstrap.min.css" />
     <link rel="stylesheet" href="css/tooplate-infinite-loop.css" />
-    
+
     <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
     <link rel="stylesheet" href="https://unpkg.com/swiper/swiper-bundle.min.css" />
 
     <style>
       #infinite {
-        background-size: cover !important;            
-        background-position: center center !important;  
-        background-repeat: no-repeat !important;        
-        background-color: transparent !important;       
-        min-height: 100vh !important;                   
+        background-size: cover !important;
+        background-position: center center !important;
+        background-repeat: no-repeat !important;
+        background-color: transparent !important;
+        min-height: 100vh !important;
         display: flex;
         flex-direction: column;
         justify-content: center;
@@ -31,7 +31,7 @@
 
       @media (max-width: 767px) {
         #infinite {
-          background-attachment: scroll !important;     
+          background-attachment: scroll !important;
           min-height: 85vh !important;
         }
       }
@@ -46,7 +46,7 @@
       .map-section {
         background-color: #f4f7f6;
         padding: 60px 0;
-        position: relative; 
+        position: relative;
       }
 
       #userMapContainer.pin-mode {
@@ -280,7 +280,7 @@
         align-items: center;
         gap: 6px;
       }
-      
+
       .swiper-pagination-bullet-active {
         background: #28a745 !important;
       }
@@ -358,7 +358,7 @@
         background-color: #28a745;
         color: #ffffff;
       }
-      
+
       .suggestion-box {
         position: absolute;
         top: 100%;
@@ -602,7 +602,6 @@
         }
       }
 
-      /* ===== Responsive: คอม / แท็บเล็ต / โทรศัพท์ ===== */
       @media (max-width: 991.98px) {
         #userMapContainer {
           height: 480px;
@@ -669,62 +668,60 @@
       }
     </style>
   </head>
-  <body>    
-    
+  <body>
     <section id="infinite" class="text-white tm-font-big">
-    <header class="top-navbar">
-      <a href="#infinite" class="brand-logo">
-        <i class="fa-solid fa-leaf"></i>
-        <span>Kaomai Hub</span>
-      </a>
-      <nav class="nav-tabs-list" aria-label="เมนูหลัก">
-        <a href="#infinite" class="nav-tab-link active" data-section="infinite">
-          <i class="fa-solid fa-house"></i> หน้าแรก
+      <header class="top-navbar">
+        <a href="#infinite" class="brand-logo">
+          <i class="fa-solid fa-leaf"></i>
+          <span>Kaomai Hub</span>
         </a>
-        <a href="map.html" class="nav-tab-link">
-          <i class="fa-solid fa-map-location-dot"></i> แผนที่พรรณไม้
-        </a>
-        <a href="MaiTeLu.html" class="nav-tab-link" data-section="map-section"><i class="fa-solid fa-seedling"></i> ไม้เตลู</a>
-        <a href="Phenology Calendar.html" class="nav-tab-link" data-section="map-section">
-          <i class="fa-solid fa-seedling"></i> Event พรรณไม้
-        </a>
-        <a href="register.html" class="nav-tab-link">
-          <i class="fa-solid fa-user"></i> Login User
-        </a>
-        <a href="login.html" class="nav-tab-link">
-          <i class="fa-solid fa-shield-halved"></i> Admin
-        </a>
-      </nav>
-    </header>
-        
+        <nav class="nav-tabs-list" aria-label="เมนูหลัก">
+          <a href="#infinite" class="nav-tab-link active" data-section="infinite">
+            <i class="fa-solid fa-house"></i> หน้าแรก
+          </a>
+          <a href="map.html" class="nav-tab-link">
+            <i class="fa-solid fa-map-location-dot"></i> แผนที่พรรณไม้
+          </a>
+          <a href="MaiTeLu.html" class="nav-tab-link" data-section="map-section"><i class="fa-solid fa-seedling"></i> ไม้เตลู</a>
+          <a href="Phenology Calendar.html" class="nav-tab-link" data-section="map-section">
+            <i class="fa-solid fa-seedling"></i> Event พรรณไม้
+          </a>
+          <a href="register.html" class="nav-tab-link">
+            <i class="fa-solid fa-user"></i> Login User
+          </a>
+          <a href="login.html" class="nav-tab-link">
+            <i class="fa-solid fa-shield-halved"></i> Admin
+          </a>
+        </nav>
+      </header>
+
       <div class="text-center tm-hero-text-container">
         <div class="tm-hero-text-container-inner">
-            <h2 class="tm-hero-title">Scientry System</h2>
-            <p class="tm-hero-subtitle">
-              Scientry System
-              <br>Faculty of Science, Naresuan University
-            </p>
-            
-            <div class="search-container-md" style="position: relative; z-index: 1000;" >
-              <form id="searchForm" class="search-form-md" onsubmit="event.preventDefault(); handleSearch();">
-                <div class="search-input-group-md">
-                  <i class="fa-solid fa-magnifying-glass search-icon-md"></i>
-                  <input 
-                    type="text" 
-                    id="searchInput"
-                    class="form-control search-input-md" 
-                    placeholder="ค้นหาต้นไม้ (เช่น นนทรี, กันเกรา)..." 
-                    oninput="showSuggestions(this.value)"
-                  />
-                  <button type="submit" class="btn-search-md">
-                    <i class="fa-solid fa-arrow-right"></i>
-                  </button>
-                </div>
-              </form>
-              <div id="suggestionBox" class="suggestion-box" style="display: none;"></div>
-            </div>
-            
-        </div>        
+          <h2 class="tm-hero-title">Scientry System</h2>
+          <p class="tm-hero-subtitle">
+            Scientry System
+            <br>Faculty of Science, Naresuan University
+          </p>
+
+          <div class="search-container-md" style="position: relative; z-index: 1000;">
+            <form id="searchForm" class="search-form-md" onsubmit="event.preventDefault(); handleSearch();">
+              <div class="search-input-group-md">
+                <i class="fa-solid fa-magnifying-glass search-icon-md"></i>
+                <input
+                  type="text"
+                  id="searchInput"
+                  class="form-control search-input-md"
+                  placeholder="ค้นหาต้นไม้ (เช่น นนทรี, กันเกรา)..."
+                  oninput="showSuggestions(this.value)"
+                />
+                <button type="submit" class="btn-search-md">
+                  <i class="fa-solid fa-arrow-right"></i>
+                </button>
+              </div>
+            </form>
+            <div id="suggestionBox" class="suggestion-box" style="display: none;"></div>
+          </div>
+        </div>
       </div>
     </section>
 
@@ -733,65 +730,66 @@
         <div class="row">
           <div class="col-12">
             <div class="map-relative-wrapper">
-                <div id="userMapContainer" class="rounded shadow-lg"></div>
-                
-                <div class="gmap-pin-toolbar">
-                  <button id="btnPinGoogleMap" type="button" class="btn-gmap-pin" onclick="toggleGoogleMapPinMode()">
-                    <i class="fa-solid fa-map-pin mr-1"></i> ปักหมุด Google Maps
-                  </button>
-                  <button id="btnClearPin" type="button" class="btn-gmap-pin" style="display: none;" onclick="clearGoogleMapPin()">
-                    <i class="fa-solid fa-trash-can"></i>
-                  </button>
-                </div>
+              <div id="userMapContainer" class="rounded shadow-lg"></div>
 
-                <div id="seasonalPopupPanel" class="seasonal-popup-panel minimized">
-                  <div class="popup-panel-header">
-                    <div>
-                      <span class="panel-badge" id="currentMonthBadge">ประจำเดือน: กำลังโหลด...</span>
-                      <h5 class="panel-title"><i class="fa-solid fa-star mr-1"></i> พรรณไม้แนะนำช่วงนี้</h5>
-                    </div>
-                    <button class="btn-close-panel" onclick="toggleSeasonalPanel()"><i class="fa-solid fa-xmark"></i></button>
-                  </div>
-                  <div class="popup-panel-body">
-                    <div class="tree-card-grid-mini" id="popularTreeGrid">
-                      <div class="text-center text-muted py-4" id="loadingText" style="font-size: 11px;">กำลังประมวลผลข้อมูล...</div>
-                    </div>
-                  </div>
-                </div>
-
-                <div id="zoneLegendBox" class="zone-legend-box">
-                  <div class="zone-legend-title">
-                    <span><i class="fa-solid fa-layer-group text-success mr-1"></i> โซนพรรณไม้</span>
-                    <span id="zoomLevelBadge" style="font-size:10px;color:#6b7280;">Z18</span>
-                  </div>
-                  <div id="zoneLegendGrid" class="zone-legend-grid"></div>
-                  <div id="zoomHintText" style="margin-top:6px;font-size:10px;color:#6b7280;border-top:1px dashed #e5e7eb;padding-top:5px;">
-                    ซูมเข้าใกล้ (≥ 20) เพื่อดูไอคอนต้นไม้แยกเดี่ยว
-                  </div>
-                </div>
-
-                <button id="btnOpenSeasonalPanel" class="btn-open-seasonal-panel" onclick="toggleSeasonalPanel()">
-                  <i class="fa-solid fa-seedling mr-1"></i> ดูพรรณไม้แนะนำเดือนนี้
+              <div class="gmap-pin-toolbar">
+                <button id="btnPinGoogleMap" type="button" class="btn-gmap-pin" onclick="toggleGoogleMapPinMode()">
+                  <i class="fa-solid fa-map-pin mr-1"></i> ปักหมุด Google Maps
                 </button>
+                <button id="btnClearPin" type="button" class="btn-gmap-pin" style="display: none;" onclick="clearGoogleMapPin()">
+                  <i class="fa-solid fa-trash-can"></i>
+                </button>
+              </div>
+
+              <div id="seasonalPopupPanel" class="seasonal-popup-panel minimized">
+                <div class="popup-panel-header">
+                  <div>
+                    <span class="panel-badge" id="currentMonthBadge">ประจำเดือน: กำลังโหลด...</span>
+                    <h5 class="panel-title"><i class="fa-solid fa-star mr-1"></i> พรรณไม้แนะนำช่วงนี้</h5>
+                  </div>
+                  <button class="btn-close-panel" onclick="toggleSeasonalPanel()"><i class="fa-solid fa-xmark"></i></button>
+                </div>
+                <div class="popup-panel-body">
+                  <div class="tree-card-grid-mini" id="popularTreeGrid">
+                    <div class="text-center text-muted py-4" id="loadingText" style="font-size: 11px;">กำลังประมวลผลข้อมูล...</div>
+                  </div>
+                </div>
+              </div>
+
+              <div id="zoneLegendBox" class="zone-legend-box">
+                <div class="zone-legend-title">
+                  <span><i class="fa-solid fa-layer-group text-success mr-1"></i> โซนพรรณไม้</span>
+                  <span id="zoomLevelBadge" style="font-size:10px;color:#6b7280;">Z18</span>
+                </div>
+                <div id="zoneLegendGrid" class="zone-legend-grid"></div>
+                <div id="zoomHintText" style="margin-top:6px;font-size:10px;color:#6b7280;border-top:1px dashed #e5e7eb;padding-top:5px;">
+                  ซูมเข้าใกล้ (≥ 20) เพื่อดูไอคอนต้นไม้แยกเดี่ยว
+                </div>
+              </div>
+
+              <button id="btnOpenSeasonalPanel" class="btn-open-seasonal-panel" onclick="toggleSeasonalPanel()">
+                <i class="fa-solid fa-seedling mr-1"></i> ดูพรรณไม้แนะนำเดือนนี้
+              </button>
             </div>
           </div>
         </div>
       </div>
     </section>
 
-    <script src="js/jquery-1.9.1.min.js"></script>    
+    <script src="js/jquery-1.9.1.min.js"></script>
     <script src="slick/slick.min.js"></script>
     <script src="magnific-popup/jquery.magnific-popup.min.js"></script>
     <script src="js/easing.min.js"></script>
-    <script src="js/jquery.singlePageNav.min.js"></script>    
-    <script src="js/bootstrap.min.js"></script> 
-    
+    <script src="js/jquery.singlePageNav.min.js"></script>
+    <script src="js/bootstrap.min.js"></script>
+
     <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
     <script src="https://unpkg.com/swiper/swiper-bundle.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-    
+    <script src="tree-data.js"></script>
+
     <script>
-      $(function(){
+      $(function () {
         const tabLinks = Array.from(document.querySelectorAll('.nav-tab-link[data-section]'));
         const sections = tabLinks.map(link => document.getElementById(link.dataset.section)).filter(Boolean);
 
@@ -805,11 +803,11 @@
           tabLinks.forEach(link => link.classList.toggle('active', link.dataset.section === currentId));
         }
 
-        $(window).scroll(function(){
-          if($(document).scrollTop() > 120) {
-            $('.top-navbar').addClass("scroll");
+        $(window).scroll(function () {
+          if ($(document).scrollTop() > 120) {
+            $('.top-navbar').addClass('scroll');
           } else {
-            $('.top-navbar').removeClass("scroll");
+            $('.top-navbar').removeClass('scroll');
           }
           updateActiveTab();
         });
@@ -826,123 +824,123 @@
           maxNativeZoom: 19
         }).addTo(userMap);
 
-        // --- โหมดปักหมุดเพื่อเปิด/คัดลอกพิกัดใน Google Maps ---
+        // --- โหมดปักหมุด Google Maps ---
         let isPinMode = false;
         let userPinnedMarker = null;
 
         function buildGoogleMapsUrl(lat, lng, label = '') {
-            const q = label ? `${lat},${lng} (${label})` : `${lat},${lng}`;
-            return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(q)}`;
+          const q = label ? `${lat},${lng} (${label})` : `${lat},${lng}`;
+          return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(q)}`;
         }
 
-        window.copyCoords = function(coordsText) {
-            if (navigator.clipboard && navigator.clipboard.writeText) {
-                navigator.clipboard.writeText(coordsText).then(() => {
-                    alert(`คัดลอกพิกัด ${coordsText} แล้ว`);
-                });
-            }
-        };
-
-        window.toggleGoogleMapPinMode = function() {
-            isPinMode = !isPinMode;
-            const btn = document.getElementById('btnPinGoogleMap');
-            const mapEl = document.getElementById('userMapContainer');
-
-            if (isPinMode) {
-                btn.classList.add('active');
-                btn.innerHTML = '<i class="fa-solid fa-location-crosshairs mr-1"></i> คลิกบนแผนที่เพื่อปักหมุด';
-                mapEl.classList.add('pin-mode');
-            } else {
-                btn.classList.remove('active');
-                btn.innerHTML = '<i class="fa-solid fa-map-pin mr-1"></i> ปักหมุด Google Maps';
-                mapEl.classList.remove('pin-mode');
-            }
-        };
-
-        window.clearGoogleMapPin = function() {
-            if (userPinnedMarker) {
-                userMap.removeLayer(userPinnedMarker);
-                userPinnedMarker = null;
-            }
-            document.getElementById('btnClearPin').style.display = 'none';
-        };
-
-        userMap.on('click', function(e) {
-            if (!isPinMode) return;
-
-            const lat = e.latlng.lat.toFixed(6);
-            const lng = e.latlng.lng.toFixed(6);
-            const coords = `${lat}, ${lng}`;
-            const gmapsUrl = buildGoogleMapsUrl(lat, lng, 'หมุดที่ปักจาก Scientry');
-
-            if (userPinnedMarker) {
-                userMap.removeLayer(userPinnedMarker);
-            }
-
-            userPinnedMarker = L.marker([e.latlng.lat, e.latlng.lng], { draggable: true })
-                .addTo(userMap)
-                .bindPopup(`
-                    <div style="padding:12px;font-family:'Sarabun',sans-serif;">
-                        <div style="font-weight:700;color:#1f2937;margin-bottom:4px;">
-                            <i class="fa-solid fa-map-pin text-primary mr-1"></i> หมุด Google Maps
-                        </div>
-                        <div style="font-size:12px;color:#4b5563;margin-bottom:10px;">พิกัด: ${coords}</div>
-                        <div style="display:flex;gap:6px;flex-wrap:wrap;">
-                            <a href="${gmapsUrl}" target="_blank" rel="noopener" class="gmap-link-btn">
-                                <i class="fa-solid fa-arrow-up-right-from-square"></i> เปิดใน Google Maps
-                            </a>
-                            <button type="button" onclick="copyCoords('${coords}')" class="btn btn-sm btn-outline-secondary" style="font-size:11px;padding:3px 8px;">
-                                คัดลอกพิกัด
-                            </button>
-                        </div>
-                    </div>
-                `, { autoPan: false, closeOnClick: false, autoClose: false })
-                .openPopup();
-
-            userPinnedMarker.on('dragend', function(ev) {
-                const pos = ev.target.getLatLng();
-                const newCoords = `${pos.lat.toFixed(6)}, ${pos.lng.toFixed(6)}`;
-                ev.target.setPopupContent(`
-                    <div style="padding:12px;font-family:'Sarabun',sans-serif;">
-                        <div style="font-weight:700;color:#1f2937;margin-bottom:4px;">
-                            <i class="fa-solid fa-map-pin text-primary mr-1"></i> หมุด Google Maps
-                        </div>
-                        <div style="font-size:12px;color:#4b5563;margin-bottom:10px;">พิกัด: ${newCoords}</div>
-                        <div style="display:flex;gap:6px;flex-wrap:wrap;">
-                            <a href="${buildGoogleMapsUrl(pos.lat.toFixed(6), pos.lng.toFixed(6), 'หมุดที่ปักจาก Scientry')}" target="_blank" rel="noopener" class="gmap-link-btn">
-                                <i class="fa-solid fa-arrow-up-right-from-square"></i> เปิดใน Google Maps
-                            </a>
-                            <button type="button" onclick="copyCoords('${newCoords}')" class="btn btn-sm btn-outline-secondary" style="font-size:11px;padding:3px 8px;">
-                                คัดลอกพิกัด
-                            </button>
-                        </div>
-                    </div>
-                `).openPopup();
+        window.copyCoords = function (coordsText) {
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(coordsText).then(() => {
+              alert(`คัดลอกพิกัด ${coordsText} แล้ว`);
             });
+          }
+        };
 
-            document.getElementById('btnClearPin').style.display = 'inline-block';
-            toggleGoogleMapPinMode();
+        window.toggleGoogleMapPinMode = function () {
+          isPinMode = !isPinMode;
+          const btn = document.getElementById('btnPinGoogleMap');
+          const mapEl = document.getElementById('userMapContainer');
+
+          if (isPinMode) {
+            btn.classList.add('active');
+            btn.innerHTML = '<i class="fa-solid fa-location-crosshairs mr-1"></i> คลิกบนแผนที่เพื่อปักหมุด';
+            mapEl.classList.add('pin-mode');
+          } else {
+            btn.classList.remove('active');
+            btn.innerHTML = '<i class="fa-solid fa-map-pin mr-1"></i> ปักหมุด Google Maps';
+            mapEl.classList.remove('pin-mode');
+          }
+        };
+
+        window.clearGoogleMapPin = function () {
+          if (userPinnedMarker) {
+            userMap.removeLayer(userPinnedMarker);
+            userPinnedMarker = null;
+          }
+          document.getElementById('btnClearPin').style.display = 'none';
+        };
+
+        userMap.on('click', function (e) {
+          if (!isPinMode) return;
+
+          const lat = e.latlng.lat.toFixed(6);
+          const lng = e.latlng.lng.toFixed(6);
+          const coords = `${lat}, ${lng}`;
+          const gmapsUrl = buildGoogleMapsUrl(lat, lng, 'หมุดที่ปักจาก Scientry');
+
+          if (userPinnedMarker) {
+            userMap.removeLayer(userPinnedMarker);
+          }
+
+          userPinnedMarker = L.marker([e.latlng.lat, e.latlng.lng], { draggable: true })
+            .addTo(userMap)
+            .bindPopup(`
+              <div style="padding:12px;font-family:'Sarabun',sans-serif;">
+                <div style="font-weight:700;color:#1f2937;margin-bottom:4px;">
+                  <i class="fa-solid fa-map-pin text-primary mr-1"></i> หมุด Google Maps
+                </div>
+                <div style="font-size:12px;color:#4b5563;margin-bottom:10px;">พิกัด: ${coords}</div>
+                <div style="display:flex;gap:6px;flex-wrap:wrap;">
+                  <a href="${gmapsUrl}" target="_blank" rel="noopener" class="gmap-link-btn">
+                    <i class="fa-solid fa-arrow-up-right-from-square"></i> เปิดใน Google Maps
+                  </a>
+                  <button type="button" onclick="copyCoords('${coords}')" class="btn btn-sm btn-outline-secondary" style="font-size:11px;padding:3px 8px;">
+                    คัดลอกพิกัด
+                  </button>
+                </div>
+              </div>
+            `, { autoPan: false, closeOnClick: false, autoClose: false })
+            .openPopup();
+
+          userPinnedMarker.on('dragend', function (ev) {
+            const pos = ev.target.getLatLng();
+            const newCoords = `${pos.lat.toFixed(6)}, ${pos.lng.toFixed(6)}`;
+            ev.target.setPopupContent(`
+              <div style="padding:12px;font-family:'Sarabun',sans-serif;">
+                <div style="font-weight:700;color:#1f2937;margin-bottom:4px;">
+                  <i class="fa-solid fa-map-pin text-primary mr-1"></i> หมุด Google Maps
+                </div>
+                <div style="font-size:12px;color:#4b5563;margin-bottom:10px;">พิกัด: ${newCoords}</div>
+                <div style="display:flex;gap:6px;flex-wrap:wrap;">
+                  <a href="${buildGoogleMapsUrl(pos.lat.toFixed(6), pos.lng.toFixed(6), 'หมุดที่ปักจาก Scientry')}" target="_blank" rel="noopener" class="gmap-link-btn">
+                    <i class="fa-solid fa-arrow-up-right-from-square"></i> เปิดใน Google Maps
+                  </a>
+                  <button type="button" onclick="copyCoords('${newCoords}')" class="btn btn-sm btn-outline-secondary" style="font-size:11px;padding:3px 8px;">
+                    คัดลอกพิกัด
+                  </button>
+                </div>
+              </div>
+            `).openPopup();
+          });
+
+          document.getElementById('btnClearPin').style.display = 'inline-block';
+          toggleGoogleMapPinMode();
         });
 
         const defaultTreeIcon = L.icon({
-            iconUrl: 'https://cdnjs.cloudflare.com/ajax/libs/twemoji/14.0.2/72x72/1f333.png',
-            iconSize: [36, 36],
-            iconAnchor: [18, 36],
-            popupAnchor: [0, -36]
+          iconUrl: 'https://cdnjs.cloudflare.com/ajax/libs/twemoji/14.0.2/72x72/1f333.png',
+          iconSize: [36, 36],
+          iconAnchor: [18, 36],
+          popupAnchor: [0, -36]
         });
 
         const sproutTreeIcon = L.icon({
-            iconUrl: 'https://cdnjs.cloudflare.com/ajax/libs/twemoji/14.0.2/72x72/1f331.png',
-            iconSize: [38, 38],
-            iconAnchor: [19, 38],
-            popupAnchor: [0, -38]
+          iconUrl: 'https://cdnjs.cloudflare.com/ajax/libs/twemoji/14.0.2/72x72/1f331.png',
+          iconSize: [38, 38],
+          iconAnchor: [19, 38],
+          popupAnchor: [0, -38]
         });
 
         const thaiMonths = [
-          "มกราคม", "กุมภาพันธ์", "มีนาคม", "เมษายน", "พฤษภาคม", "มิถุนายน",
-          "กรกฎาคม", "สิงหาคม", "กันยายน", "ตุลาคม", "พฤศจิกายน", "ธันวาคม"
+          'มกราคม', 'กุมภาพันธ์', 'มีนาคม', 'เมษายน', 'พฤษภาคม', 'มิถุนายน',
+          'กรกฎาคม', 'สิงหาคม', 'กันยายน', 'ตุลาคม', 'พฤศจิกายน', 'ธันวาคม'
         ];
-        
+
         const currentMonthName = thaiMonths[new Date().getMonth()];
         $('#currentMonthBadge').text(`ประจำเดือน: ${currentMonthName}`);
 
@@ -950,57 +948,53 @@
         const TREE_IMAGE_EXTS = ['jpg', 'jpeg', 'png', 'webp', 'JPG', 'PNG'];
 
         function getTreeImageCandidates(tree) {
-            const candidates = [];
-            const pushUrl = (u) => {
-                if (u && !candidates.includes(u)) candidates.push(u);
-            };
+          const candidates = [];
+          const pushUrl = (u) => {
+            if (u && !candidates.includes(u)) candidates.push(u);
+          };
 
-            if (tree.image) {
-                if (/^(https?:\/\/|data:|\/)/i.test(tree.image) || tree.image.includes('/')) {
-                    pushUrl(tree.image);
-                } else {
-                    pushUrl(`${TREE_IMAGE_FOLDER}/${tree.image}`);
-                }
+          if (tree.image) {
+            if (/^(https?:\/\/|data:|\/)/i.test(tree.image) || tree.image.includes('/')) {
+              pushUrl(tree.image);
+            } else {
+              pushUrl(`${TREE_IMAGE_FOLDER}/${tree.image}`);
             }
+          }
 
-            const keys = [
-                tree.tagNumber,
-                tree.name,
-                tree.sciName
-            ]
-                .map(v => (v ? String(v).trim() : ''))
-                .filter(Boolean);
+          const keys = [tree.tagNumber, tree.name, tree.sciName]
+            .map(v => (v ? String(v).trim() : ''))
+            .filter(Boolean);
 
-            keys.forEach(key => {
-                const safeKey = key.replace(/[\/:*?"<>|]/g, '_').replace(/\s+/g, '_');
-                const rawKey = key.replace(/[\/:*?"<>|]/g, '_');
-                TREE_IMAGE_EXTS.forEach(ext => {
-                    pushUrl(`${TREE_IMAGE_FOLDER}/${encodeURIComponent(rawKey)}.${ext}`);
-                    if (safeKey !== rawKey) {
-                        pushUrl(`${TREE_IMAGE_FOLDER}/${encodeURIComponent(safeKey)}.${ext}`);
-                    }
-                });
+          keys.forEach(key => {
+            const safeKey = key.replace(/[\\/:*?"<>|]/g, '_').replace(/\s+/g, '_');
+            const rawKey = key.replace(/[\\/:*?"<>|]/g, '_');
+            TREE_IMAGE_EXTS.forEach(ext => {
+              pushUrl(`${TREE_IMAGE_FOLDER}/${encodeURIComponent(rawKey)}.${ext}`);
+              if (safeKey !== rawKey) {
+                pushUrl(`${TREE_IMAGE_FOLDER}/${encodeURIComponent(safeKey)}.${ext}`);
+              }
             });
+          });
 
-            return candidates;
+          return candidates;
         }
 
-        window.handleTreeImgError = function(imgEl) {
-            try {
-                const queue = JSON.parse(imgEl.dataset.fallbacks || '[]');
-                if (queue.length > 0) {
-                    const nextSrc = queue.shift();
-                    imgEl.dataset.fallbacks = JSON.stringify(queue);
-                    imgEl.src = nextSrc;
-                    return;
-                }
-            } catch (e) {}
-            const container = imgEl.closest('.tree-popup-img-container');
-            if (container) {
-                container.style.display = 'none';
-            } else {
-                imgEl.style.display = 'none';
+        window.handleTreeImgError = function (imgEl) {
+          try {
+            const queue = JSON.parse(imgEl.dataset.fallbacks || '[]');
+            if (queue.length > 0) {
+              const nextSrc = queue.shift();
+              imgEl.dataset.fallbacks = JSON.stringify(queue);
+              imgEl.src = nextSrc;
+              return;
             }
+          } catch (e) {}
+          const container = imgEl.closest('.tree-popup-img-container');
+          if (container) {
+            container.style.display = 'none';
+          } else {
+            imgEl.style.display = 'none';
+          }
         };
 
         let globalTreesData = [];
@@ -1011,11 +1005,7 @@
         const treeLayerGroup = L.layerGroup().addTo(userMap);
         const INDIVIDUAL_TREE_ZOOM = 20;
 
-        // ============================================================
         // Detached Persistent Popup (ไม่ผูกติดกับ Marker)
-        // ต่อให้เลื่อนแผนที่ หรือซูมเข้า-ออกจนเปลี่ยนเป็น Cluster
-        // หน้าต่างรายละเอียดก็จะไม่ถูกปิด จนกว่าผู้ใช้จะกดกากบาท (X) เอง
-        // ============================================================
         const persistentPopup = L.popup({
           autoPan: false,
           closeOnClick: false,
@@ -1104,7 +1094,7 @@
           `).join('');
         }
 
-        window.focusZone = function(zoneKey) {
+        window.focusZone = function (zoneKey) {
           const matches = treeRecordsWithPopup.filter(item => item.zone === zoneKey);
           if (!matches.length) return;
           const bounds = L.latLngBounds(matches.map(m => [m.tree.latitude, m.tree.longitude]));
@@ -1214,321 +1204,315 @@
         });
 
         async function loadSystemData() {
+          try {
+            let savedTrees = [];
+
+            const csvTreesData = Array.isArray(window.SCIENTRY_TREES) ? window.SCIENTRY_TREES : [];
+            savedTrees = savedTrees.concat(csvTreesData.map(t => ({
+              ...t,
+              latitude: parseFloat(t.latitude),
+              longitude: parseFloat(t.longitude),
+              isProofApproved: false
+            })));
+
             try {
-                let savedTrees = [];
-
-                const csvTreesData = [{"id": "csv-A1001", "tagNumber": "A1001", "zone": "A1", "name": "ชมพู่มะเหมี่ยว", "sciName": "Syzygium malaccense", "family": "Myrtaceae", "latitude": 16.741797, "longitude": 100.194405, "source": "csv"}, {"id": "csv-A1002", "tagNumber": "A1002", "zone": "A1", "name": "ประดู่บ้าน", "sciName": "Pterocarpus indicus", "family": "Fabaceae", "latitude": 16.741939, "longitude": 100.194435, "source": "csv"}];
-                savedTrees = savedTrees.concat(csvTreesData.map(t => ({
-                    ...t,
-                    latitude: parseFloat(t.latitude),
-                    longitude: parseFloat(t.longitude),
-                    isProofApproved: false
+              const treeResponse = await fetch('http://127.0.0.1:5000/api/trees');
+              if (treeResponse.ok) {
+                const apiTrees = await treeResponse.json();
+                savedTrees = savedTrees.concat(apiTrees.map(t => ({
+                  ...t,
+                  latitude: parseFloat(t.latitude || t.lat || 0),
+                  longitude: parseFloat(t.longitude || t.lng || 0),
+                  isProofApproved: false
                 })));
-
-                try {
-                    const treeResponse = await fetch('http://127.0.0.1:5000/api/trees');
-                    if (treeResponse.ok) {
-                        const apiTrees = await treeResponse.json();
-                        savedTrees = savedTrees.concat(apiTrees.map(t => ({ 
-                            ...t, 
-                            latitude: parseFloat(t.latitude || t.lat || 0),
-                            longitude: parseFloat(t.longitude || t.lng || 0),
-                            isProofApproved: false 
-                        })));
-                    }
-                } catch (e) {
-                    console.warn("ไม่สามารถเรียก API ได้ จะดึงข้อมูลจาก LocalStorage แทน");
-                }
-
-                const proofApprovedTrees = JSON.parse(localStorage.getItem('approvedMapTrees')) || [];
-                const formattedProofTrees = proofApprovedTrees.map(t => ({
-                    ...t,
-                    latitude: parseFloat(t.latitude || t.lat || 0),
-                    longitude: parseFloat(t.longitude || t.lng || 0),
-                    isProofApproved: true
-                }));
-
-                savedTrees = savedTrees.concat(formattedProofTrees);
-                globalTreesData = savedTrees;
-                
-                treeRecordsWithPopup = [];
-                renderZoneLegend(savedTrees);
-                savedTrees.forEach((tree, idx) => {
-                    if (!tree.latitude || !tree.longitude) return; 
-
-                    const leafInfo = tree.leaf || '-';
-                    const flowerInfo = tree.flower || '-';
-                    const trunkInfo = tree.trunk || '-';
-                    const localNameInfo = tree.localName || '-';
-                    const engNameInfo = tree.engName || '-';
-                    const familyInfo = tree.family || '-';
-                    const scientificName = tree.sciName || 'ไม่ระบุชื่อวิทยาศาสตร์';
-                    
-                    let bloomSeason = '-';
-                    if (tree.bloomStart && tree.bloomEnd) {
-                        bloomSeason = `${thaiMonths[tree.bloomStart - 1]} - ${thaiMonths[tree.bloomEnd - 1]}`;
-                    }
-
-                    const treeId = tree._id || tree.id || tree.localId || tree.tagNumber || `tree-${idx}`;
-                    const shareUrl = encodeURIComponent(window.location.href);
-                    const selectedIcon = tree.isProofApproved ? sproutTreeIcon : defaultTreeIcon;
-
-                    const imageCandidates = getTreeImageCandidates(tree);
-                    const primaryImage = imageCandidates[0] || '';
-                    const fallbackQueue = JSON.stringify(imageCandidates.slice(1)).replace(/"/g, '&quot;');
-
-                    const popupContent = `
-                        <div class="tree-popup swiper-container" id="swiper-${treeId}">
-                            <div class="swiper-wrapper">
-                                
-                                <div class="swiper-slide">
-                                    ${primaryImage ? `
-                                      <div class="tree-popup-img-container">
-                                        <img src="${primaryImage}" data-fallbacks="${fallbackQueue}" alt="${tree.name}" onerror="handleTreeImgError(this)">
-                                      </div>
-                                    ` : ''}
-                                    <div class="tree-popup-body">
-                                        <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid #28a745; padding-bottom: 6px; margin-bottom: 4px;">
-                                            <h3 style="font-size:16px; font-weight:600; color:#2c3e50;">${tree.name.startsWith('ต้น') ? tree.name : 'ต้น' + tree.name}</h3>
-                                            <span style="font-size: 10px; background: #e8f5e9; color: #28a745; padding: 2px 6px; border-radius: 10px; font-weight: bold;">ปัดขวาดูสถิติ ➡️</span>
-                                        </div>
-                                        <div class="scientific-name">${scientificName}</div>
-                                        ${tree.botanyDetail ? `
-                                            <div style="font-size: 11px; color: #495057; background: #e9ecef; padding: 6px 8px; border-radius: 6px; margin-bottom: 8px; line-height: 1.4;">
-                                                <i class="fa-solid fa-microscope" style="color:#28a745;"></i> <b>ข้อมูลวิทยาศาสตร์:</b> ${tree.botanyDetail}
-                                            </div>
-                                        ` : ''}
-                                        <div class="features-grid">
-                                            <div class="feature-item"><i class="fa-solid fa-language"></i> <span><b>ชื่อท้องถิ่น:</b> ${localNameInfo}</span></div>
-                                            <div class="feature-item"><i class="fa-solid fa-globe"></i> <span><b>English:</b> ${engNameInfo}</span></div>
-                                            <div class="feature-item"><i class="fa-solid fa-dna"></i> <span><b>วงศ์/สกุล:</b> ${familyInfo}</span></div>
-                                            <div class="feature-item"><i class="fa-solid fa-leaf"></i> <span><b>ใบ:</b> ${leafInfo}</span></div>
-                                            <div class="feature-item"><i class="fa-solid fa-sun-plant-wilt"></i> <span><b>ดอก:</b> ${flowerInfo}</span></div>
-                                            <div class="feature-item"><i class="fa-solid fa-calendar-days"></i> <span><b>ช่วงออกดอก:</b> ${bloomSeason}</span></div>
-                                            <div class="feature-item"><i class="fa-solid fa-tree"></i> <span><b>ลำต้น/ผล:</b> ${trunkInfo}</span></div>
-                                        </div>
-                                        <div class="info-section">
-                                            <span class="info-title text-benefit"><i class="fa-solid fa-circle-plus"></i> ประโยชน์:</span> ${tree.benefit || '-'}
-                                        </div>
-                                        <div class="info-section">
-                                            <span class="info-title text-harm"><i class="fa-solid fa-circle-minus"></i> โทษ/ข้อควรระวัง:</span> ${tree.harm || '-'}
-                                        </div>
-                                        <div class="location-info">
-                                            <span><i class="fa-solid fa-location-dot"></i> (${tree.latitude.toFixed(5)}, ${tree.longitude.toFixed(5)})</span>
-                                            <a href="${buildGoogleMapsUrl(tree.latitude, tree.longitude, tree.name.startsWith('ต้น') ? tree.name : 'ต้น' + tree.name)}" target="_blank" rel="noopener" class="gmap-link-btn">
-                                                <i class="fa-solid fa-map-location-dot"></i> Google Maps
-                                            </a>
-                                        </div>
-                                    </div>
-                                </div>
-
-                                <div class="swiper-slide" style="background: #ffffff;">
-                                    <div class="chart-slide-container">
-                                        <div style="width:100%; border-bottom: 2px solid #28a745; padding-bottom: 6px; display:flex; justify-content:space-between; align-items:center;">
-                                            <h4 style="margin: 0; font-size: 14px; font-weight: 600; color: #2c3e50;"><i class="fa-solid fa-chart-line text-success mr-1"></i>แนวโน้มประจำปี</h4>
-                                            <span style="font-size: 10px; background: #e8f5e9; color: #28a745; padding: 2px 6px; border-radius: 10px; font-weight: bold;">ปัดขวาแชร์ ➡️</span>
-                                        </div>
-                                        <div class="popup-chart-wrapper">
-                                            <canvas id="chart-${treeId}"></canvas>
-                                        </div>
-                                        <div style="font-size: 10px; color: #7f8c8d; text-align: center; margin-top: 6px;">
-                                            รอบการเติบโตและการแจกแจงในแต่ละเดือน
-                                        </div>
-                                    </div>
-                                </div>
-
-                                <div class="swiper-slide" style="background: #ffffff;">
-                                    <div class="tree-popup-body" style="padding: 22px 15px; text-align: center;">
-                                        <div style="font-size: 26px; margin-bottom: 6px;">🌱</div>
-                                        <h4 style="margin: 0 0 4px 0; font-size: 15px; font-weight: 600; color: #2c3e50;">แชร์เรื่องราว "ต้น${tree.name}"</h4>
-                                        <p style="font-size: 11px; color: #7f8c8d; margin-bottom: 24px;">เลือกแพลตฟอร์มในการแชร์หรือสร้างสตอรี่คอนเทนต์ออนไลน์</p>
-                                        
-                                        <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-bottom: 20px;">
-                                            <a href="https://www.instagram.com/" target="_blank" style="display: flex; align-items: center; justify-content: center; gap: 8px; background: linear-gradient(45deg, #f09433 0%, #e6683c 25%, #dc2743 50%, #cc2366 75%, #bc1888 100%); color: white; padding: 11px; border-radius: 8px; font-size: 11.5px; font-weight: 500; text-decoration: none;">
-                                                <i class="fa-brands fa-instagram"></i> IG Stories
-                                            </a>
-                                            <a href="https://www.tiktok.com/" target="_blank" style="display: flex; align-items: center; justify-content: center; gap: 8px; background: #000000; color: white; padding: 11px; border-radius: 8px; font-size: 11.5px; font-weight: 500; text-decoration: none;">
-                                                <i class="fa-brands fa-tiktok"></i> TikTok
-                                            </a>
-                                            <a href="https://social-plugins.line.me/lineit/share?url=${shareUrl}" target="_blank" style="display: flex; align-items: center; justify-content: center; gap: 8px; background: #06C755; color: white; padding: 11px; border-radius: 8px; font-size: 11.5px; font-weight: 500; text-decoration: none;">
-                                                <i class="fa-brands fa-line"></i> LINE Share
-                                            </a>
-                                            <a href="https://www.facebook.com/sharer/sharer.php?u=${shareUrl}" target="_blank" style="display: flex; align-items: center; justify-content: center; gap: 8px; background: #1877F2; color: white; padding: 11px; border-radius: 8px; font-size: 11.5px; font-weight: 500; text-decoration: none;">
-                                                <i class="fa-brands fa-facebook-f"></i> Facebook
-                                            </a>
-                                        </div>
-
-                                        <div style="font-size: 10px; color: #b2bec3; border-top: 1px dashed #dee2e6; padding-top: 10px;">
-                                            ⬅️ ปัดซ้ายย้อนกลับหน้าสถิติพรรณไม้
-                                        </div>
-                                    </div>
-                                </div>
-
-                            </div>
-                            <div class="swiper-pagination" style="position: relative; bottom: 8px;"></div>
-                        </div>
-                    `;
-
-                    const zone = getZoneKey(tree);
-                    treeRecordsWithPopup.push({ tree, treeId, zone, popupContent, selectedIcon });
-                });
-
-                renderZoomAwareMarkers();
-
-                try {
-                    const highlightResponse = await fetch('http://127.0.0.1:5000/api/highlights');
-                    if (highlightResponse.ok) {
-                        const highlights = await highlightResponse.json();
-                        $('#popularTreeGrid').empty();
-
-                        const currentMonthHighlights = highlights.filter(h => h.month === currentMonthName);
-
-                        if (currentMonthHighlights.length > 0) {
-                            currentMonthHighlights.forEach(item => {
-                                const cleanTargetName = item.treeTarget.trim().toLowerCase();
-                                const matchedTree = globalTreesData.find(t => {
-                                    const n1 = t.name.toLowerCase().startsWith('ต้น') ? t.name.toLowerCase() : 'ต้น' + t.name.toLowerCase();
-                                    const n2 = cleanTargetName.startsWith('ต้น') ? cleanTargetName : 'ต้น' + cleanTargetName;
-                                    return n1 === n2;
-                                });
-                                
-                                const treeImage = item.imageUrl || (matchedTree && matchedTree.image) ? (item.imageUrl || matchedTree.image) : 'https://images.unsplash.com/photo-1502082553048-f009c37129b9?auto=format&fit=crop&w=600&q=80';
-                                const scientificName = matchedTree && matchedTree.sciName ? matchedTree.sciName : 'ไม่ระบุชื่อวิทยาศาสตร์';
-
-                                let clickActionHtml = '';
-                                if (matchedTree) {
-                                    clickActionHtml = `onclick="navigateToTree('${matchedTree.name}', ${matchedTree.latitude}, ${matchedTree.longitude}); toggleSeasonalPanel();" style="cursor: pointer;"`;
-                                }
-
-                                const cardHtml = `
-                                  <div class="modern-tree-card" ${clickActionHtml}>
-                                    <img src="${treeImage}" alt="${item.treeTarget}">
-                                    <div class="modern-tree-card-body">
-                                      <h4>${item.treeTarget.startsWith('ต้น') ? item.treeTarget : 'ต้น' + item.treeTarget}</h4>
-                                      <div style="font-style: italic; font-size: 9.5px; color: #7f8c8d; margin-bottom: 4px;">${scientificName}</div>
-                                      <p>${item.detail}</p>
-                                      <p style="margin-top: 4px; font-weight: 500; color: #28a745;"><i class="fa-solid fa-calendar-days"></i> ประจำเดือน: ${item.month}</p>
-                                    </div>
-                                  </div>
-                                `;
-                                $('#popularTreeGrid').append(cardHtml);
-                            });
-                        } else {
-                            $('#popularTreeGrid').html(`<div class="text-center text-muted py-3" style="font-size:11px;">ไม่มีพรรณไม้ไฮไลท์ในเดือน ${currentMonthName}</div>`);
-                        }
-                    } else {
-                        $('#popularTreeGrid').html(`<div class="text-center text-muted py-3" style="font-size:11px;">ไม่พบข้อมูลไฮไลท์พรรณไม้</div>`);
-                    }
-                } catch (e) {
-                    $('#popularTreeGrid').html(`<div class="text-center text-muted py-3" style="font-size:11px;">แสดงหมุดบนแผนที่เรียบร้อยแล้ว</div>`);
-                }
-
-            } catch (error) {
-                console.error("Error loading system data:", error);
+              }
+            } catch (e) {
+              console.warn('ไม่สามารถเรียก API ได้ จะดึงข้อมูลจาก LocalStorage แทน');
             }
+
+            const proofApprovedTrees = JSON.parse(localStorage.getItem('approvedMapTrees')) || [];
+            const formattedProofTrees = proofApprovedTrees.map(t => ({
+              ...t,
+              latitude: parseFloat(t.latitude || t.lat || 0),
+              longitude: parseFloat(t.longitude || t.lng || 0),
+              isProofApproved: true
+            }));
+
+            savedTrees = savedTrees.concat(formattedProofTrees);
+            globalTreesData = savedTrees;
+
+            treeRecordsWithPopup = [];
+            renderZoneLegend(savedTrees);
+            savedTrees.forEach((tree, idx) => {
+              if (!tree.latitude || !tree.longitude) return;
+
+              const leafInfo = tree.leaf || '-';
+              const flowerInfo = tree.flower || '-';
+              const trunkInfo = tree.trunk || '-';
+              const localNameInfo = tree.localName || '-';
+              const engNameInfo = tree.engName || '-';
+              const familyInfo = tree.family || '-';
+              const scientificName = tree.sciName || 'ไม่ระบุชื่อวิทยาศาสตร์';
+
+              let bloomSeason = '-';
+              if (tree.bloomStart && tree.bloomEnd) {
+                bloomSeason = `${thaiMonths[tree.bloomStart - 1]} - ${thaiMonths[tree.bloomEnd - 1]}`;
+              }
+
+              const treeId = tree._id || tree.id || tree.localId || tree.tagNumber || `tree-${idx}`;
+              const shareUrl = encodeURIComponent(window.location.href);
+              const selectedIcon = tree.isProofApproved ? sproutTreeIcon : defaultTreeIcon;
+
+              const imageCandidates = getTreeImageCandidates(tree);
+              const primaryImage = imageCandidates[0] || '';
+              const fallbackQueue = JSON.stringify(imageCandidates.slice(1)).replace(/"/g, '&quot;');
+
+              const popupContent = `
+                <div class="tree-popup swiper-container" id="swiper-${treeId}">
+                  <div class="swiper-wrapper">
+                    <div class="swiper-slide">
+                      ${primaryImage ? `
+                        <div class="tree-popup-img-container">
+                          <img src="${primaryImage}" data-fallbacks="${fallbackQueue}" alt="${tree.name}" onerror="handleTreeImgError(this)">
+                        </div>
+                      ` : ''}
+                      <div class="tree-popup-body">
+                        <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid #28a745; padding-bottom: 6px; margin-bottom: 4px;">
+                          <h3 style="font-size:16px; font-weight:600; color:#2c3e50;">${tree.name.startsWith('ต้น') ? tree.name : 'ต้น' + tree.name}</h3>
+                          <span style="font-size: 10px; background: #e8f5e9; color: #28a745; padding: 2px 6px; border-radius: 10px; font-weight: bold;">ปัดขวาดูสถิติ ➡️</span>
+                        </div>
+                        <div class="scientific-name">${scientificName}</div>
+                        ${tree.botanyDetail ? `
+                          <div style="font-size: 11px; color: #495057; background: #e9ecef; padding: 6px 8px; border-radius: 6px; margin-bottom: 8px; line-height: 1.4;">
+                            <i class="fa-solid fa-microscope" style="color:#28a745;"></i> <b>ข้อมูลวิทยาศาสตร์:</b> ${tree.botanyDetail}
+                          </div>
+                        ` : ''}
+                        <div class="features-grid">
+                          <div class="feature-item"><i class="fa-solid fa-language"></i> <span><b>ชื่อท้องถิ่น:</b> ${localNameInfo}</span></div>
+                          <div class="feature-item"><i class="fa-solid fa-globe"></i> <span><b>English:</b> ${engNameInfo}</span></div>
+                          <div class="feature-item"><i class="fa-solid fa-dna"></i> <span><b>วงศ์/สกุล:</b> ${familyInfo}</span></div>
+                          <div class="feature-item"><i class="fa-solid fa-leaf"></i> <span><b>ใบ:</b> ${leafInfo}</span></div>
+                          <div class="feature-item"><i class="fa-solid fa-sun-plant-wilt"></i> <span><b>ดอก:</b> ${flowerInfo}</span></div>
+                          <div class="feature-item"><i class="fa-solid fa-calendar-days"></i> <span><b>ช่วงออกดอก:</b> ${bloomSeason}</span></div>
+                          <div class="feature-item"><i class="fa-solid fa-tree"></i> <span><b>ลำต้น/ผล:</b> ${trunkInfo}</span></div>
+                        </div>
+                        <div class="info-section">
+                          <span class="info-title text-benefit"><i class="fa-solid fa-circle-plus"></i> ประโยชน์:</span> ${tree.benefit || '-'}
+                        </div>
+                        <div class="info-section">
+                          <span class="info-title text-harm"><i class="fa-solid fa-circle-minus"></i> โทษ/ข้อควรระวัง:</span> ${tree.harm || '-'}
+                        </div>
+                        <div class="location-info">
+                          <span><i class="fa-solid fa-location-dot"></i> (${tree.latitude.toFixed(5)}, ${tree.longitude.toFixed(5)})</span>
+                          <a href="${buildGoogleMapsUrl(tree.latitude, tree.longitude, tree.name.startsWith('ต้น') ? tree.name : 'ต้น' + tree.name)}" target="_blank" rel="noopener" class="gmap-link-btn">
+                            <i class="fa-solid fa-map-location-dot"></i> Google Maps
+                          </a>
+                        </div>
+                      </div>
+                    </div>
+
+                    <div class="swiper-slide" style="background: #ffffff;">
+                      <div class="chart-slide-container">
+                        <div style="width:100%; border-bottom: 2px solid #28a745; padding-bottom: 6px; display:flex; justify-content:space-between; align-items:center;">
+                          <h4 style="margin: 0; font-size: 14px; font-weight: 600; color: #2c3e50;"><i class="fa-solid fa-chart-line text-success mr-1"></i>แนวโน้มประจำปี</h4>
+                          <span style="font-size: 10px; background: #e8f5e9; color: #28a745; padding: 2px 6px; border-radius: 10px; font-weight: bold;">ปัดขวาแชร์ ➡️</span>
+                        </div>
+                        <div class="popup-chart-wrapper">
+                          <canvas id="chart-${treeId}"></canvas>
+                        </div>
+                        <div style="font-size: 10px; color: #7f8c8d; text-align: center; margin-top: 6px;">
+                          รอบการเติบโตและการแจกแจงในแต่ละเดือน
+                        </div>
+                      </div>
+                    </div>
+
+                    <div class="swiper-slide" style="background: #ffffff;">
+                      <div class="tree-popup-body" style="padding: 22px 15px; text-align: center;">
+                        <div style="font-size: 26px; margin-bottom: 6px;">🌱</div>
+                        <h4 style="margin: 0 0 4px 0; font-size: 15px; font-weight: 600; color: #2c3e50;">แชร์เรื่องราว "ต้น${tree.name}"</h4>
+                        <p style="font-size: 11px; color: #7f8c8d; margin-bottom: 24px;">เลือกแพลตฟอร์มในการแชร์หรือสร้างสตอรี่คอนเทนต์ออนไลน์</p>
+                        <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-bottom: 20px;">
+                          <a href="https://www.instagram.com/" target="_blank" style="display: flex; align-items: center; justify-content: center; gap: 8px; background: linear-gradient(45deg, #f09433 0%, #e6683c 25%, #dc2743 50%, #cc2366 75%, #bc1888 100%); color: white; padding: 11px; border-radius: 8px; font-size: 11.5px; font-weight: 500; text-decoration: none;">
+                            <i class="fa-brands fa-instagram"></i> IG Stories
+                          </a>
+                          <a href="https://www.tiktok.com/" target="_blank" style="display: flex; align-items: center; justify-content: center; gap: 8px; background: #000000; color: white; padding: 11px; border-radius: 8px; font-size: 11.5px; font-weight: 500; text-decoration: none;">
+                            <i class="fa-brands fa-tiktok"></i> TikTok
+                          </a>
+                          <a href="https://social-plugins.line.me/lineit/share?url=${shareUrl}" target="_blank" style="display: flex; align-items: center; justify-content: center; gap: 8px; background: #06C755; color: white; padding: 11px; border-radius: 8px; font-size: 11.5px; font-weight: 500; text-decoration: none;">
+                            <i class="fa-brands fa-line"></i> LINE Share
+                          </a>
+                          <a href="https://www.facebook.com/sharer/sharer.php?u=${shareUrl}" target="_blank" style="display: flex; align-items: center; justify-content: center; gap: 8px; background: #1877F2; color: white; padding: 11px; border-radius: 8px; font-size: 11.5px; font-weight: 500; text-decoration: none;">
+                            <i class="fa-brands fa-facebook-f"></i> Facebook
+                          </a>
+                        </div>
+                        <div style="font-size: 10px; color: #b2bec3; border-top: 1px dashed #dee2e6; padding-top: 10px;">
+                          ⬅️ ปัดซ้ายย้อนกลับหน้าสถิติพรรณไม้
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                  <div class="swiper-pagination" style="position: relative; bottom: 8px;"></div>
+                </div>
+              `;
+
+              const zone = getZoneKey(tree);
+              treeRecordsWithPopup.push({ tree, treeId, zone, popupContent, selectedIcon });
+            });
+
+            renderZoomAwareMarkers();
+
+            try {
+              const highlightResponse = await fetch('http://127.0.0.1:5000/api/highlights');
+              if (highlightResponse.ok) {
+                const highlights = await highlightResponse.json();
+                $('#popularTreeGrid').empty();
+
+                const currentMonthHighlights = highlights.filter(h => h.month === currentMonthName);
+
+                if (currentMonthHighlights.length > 0) {
+                  currentMonthHighlights.forEach(item => {
+                    const cleanTargetName = item.treeTarget.trim().toLowerCase();
+                    const matchedTree = globalTreesData.find(t => {
+                      const n1 = t.name.toLowerCase().startsWith('ต้น') ? t.name.toLowerCase() : 'ต้น' + t.name.toLowerCase();
+                      const n2 = cleanTargetName.startsWith('ต้น') ? cleanTargetName : 'ต้น' + cleanTargetName;
+                      return n1 === n2;
+                    });
+
+                    const treeImage = item.imageUrl || (matchedTree && matchedTree.image) ? (item.imageUrl || matchedTree.image) : 'https://images.unsplash.com/photo-1502082553048-f009c37129b9?auto=format&fit=crop&w=600&q=80';
+                    const scientificName = matchedTree && matchedTree.sciName ? matchedTree.sciName : 'ไม่ระบุชื่อวิทยาศาสตร์';
+
+                    let clickActionHtml = '';
+                    if (matchedTree) {
+                      clickActionHtml = `onclick="navigateToTree('${matchedTree.name}', ${matchedTree.latitude}, ${matchedTree.longitude}); toggleSeasonalPanel();" style="cursor: pointer;"`;
+                    }
+
+                    const cardHtml = `
+                      <div class="modern-tree-card" ${clickActionHtml}>
+                        <img src="${treeImage}" alt="${item.treeTarget}">
+                        <div class="modern-tree-card-body">
+                          <h4>${item.treeTarget.startsWith('ต้น') ? item.treeTarget : 'ต้น' + item.treeTarget}</h4>
+                          <div style="font-style: italic; font-size: 9.5px; color: #7f8c8d; margin-bottom: 4px;">${scientificName}</div>
+                          <p>${item.detail}</p>
+                          <p style="margin-top: 4px; font-weight: 500; color: #28a745;"><i class="fa-solid fa-calendar-days"></i> ประจำเดือน: ${item.month}</p>
+                        </div>
+                      </div>
+                    `;
+                    $('#popularTreeGrid').append(cardHtml);
+                  });
+                } else {
+                  $('#popularTreeGrid').html(`<div class="text-center text-muted py-3" style="font-size:11px;">ไม่มีพรรณไม้ไฮไลท์ในเดือน ${currentMonthName}</div>`);
+                }
+              } else {
+                $('#popularTreeGrid').html(`<div class="text-center text-muted py-3" style="font-size:11px;">ไม่พบข้อมูลไฮไลท์พรรณไม้</div>`);
+              }
+            } catch (e) {
+              $('#popularTreeGrid').html(`<div class="text-center text-muted py-3" style="font-size:11px;">แสดงหมุดบนแผนที่เรียบร้อยแล้ว</div>`);
+            }
+          } catch (error) {
+            console.error('Error loading system data:', error);
+          }
         }
 
         function renderBellCurveChart(treeId) {
-            const canvasElement = document.getElementById(`chart-${treeId}`);
-            if (!canvasElement) return;
+          const canvasElement = document.getElementById(`chart-${treeId}`);
+          if (!canvasElement) return;
 
-            const ctx = canvasElement.getContext('2d');
-            const treeData = globalTreesData.find(t => (t._id === treeId || t.id === treeId || t.localId === treeId || t.tagNumber === treeId));
-            
-            let startMonth = (treeData && treeData.bloomStart) ? parseInt(treeData.bloomStart) : 3; 
-            let endMonth = (treeData && treeData.bloomEnd) ? parseInt(treeData.bloomEnd) : 5;     
+          const ctx = canvasElement.getContext('2d');
+          const treeData = globalTreesData.find(t => (t._id === treeId || t.id === treeId || t.localId === treeId || t.tagNumber === treeId));
 
-            if (endMonth < startMonth) {
-                endMonth += 12; 
+          let startMonth = (treeData && treeData.bloomStart) ? parseInt(treeData.bloomStart) : 3;
+          let endMonth = (treeData && treeData.bloomEnd) ? parseInt(treeData.bloomEnd) : 5;
+
+          if (endMonth < startMonth) {
+            endMonth += 12;
+          }
+
+          const mean = (startMonth - 1 + endMonth - 1) / 2;
+          const duration = endMonth - startMonth + 1;
+          const stdDev = Math.max(0.8, duration / 3.5);
+
+          const monthsLabels = ['ม.ค.', 'ก.พ.', 'มี.ค.', 'เม.ย.', 'พ.ค.', 'มิ.ย.', 'ก.ค.', 'ส.ค.', 'ก.ย.', 'ต.ค.', 'พ.ย.', 'ธ.ค.'];
+          const chartDataPoints = [];
+
+          for (let i = 0; i < 12; i++) {
+            let currentPos = i;
+            if (endMonth >= 12 && i < startMonth - 1 && Math.abs(i + 12 - mean) < Math.abs(i - mean)) {
+              currentPos = i + 12;
             }
+            const exponent = -0.5 * Math.pow((currentPos - mean) / stdDev, 2);
+            chartDataPoints.push(Math.exp(exponent));
+          }
 
-            const mean = (startMonth - 1 + endMonth - 1) / 2;
-            const duration = endMonth - startMonth + 1;
-            const stdDev = Math.max(0.8, duration / 3.5); 
+          if (window.activeTreeCharts && window.activeTreeCharts[treeId]) {
+            window.activeTreeCharts[treeId].destroy();
+          } else if (!window.activeTreeCharts) {
+            window.activeTreeCharts = {};
+          }
 
-            const monthsLabels = ["ม.ค.", "ก.พ.", "มี.ค.", "เม.ย.", "พ.ค.", "มิ.ย.", "ก.ค.", "ส.ค.", "ก.ย.", "ต.ค.", "พ.ย.", "ธ.ค."];
-            const chartDataPoints = [];
-
-            for (let i = 0; i < 12; i++) {
-                let currentPos = i;
-                if (endMonth >= 12 && i < startMonth - 1 && Math.abs(i + 12 - mean) < Math.abs(i - mean)) {
-                    currentPos = i + 12;
-                }
-                const exponent = -0.5 * Math.pow((currentPos - mean) / stdDev, 2);
-                const yValue = Math.exp(exponent);
-                chartDataPoints.push(yValue);
-            }
-
-            if (window.activeTreeCharts && window.activeTreeCharts[treeId]) {
-                window.activeTreeCharts[treeId].destroy();
-            } else {
-                if (!window.activeTreeCharts) window.activeTreeCharts = {};
-            }
-
-            window.activeTreeCharts[treeId] = new Chart(ctx, {
-                type: 'line',
-                data: {
-                    labels: monthsLabels,
-                    datasets: [{
-                        data: chartDataPoints,
-                        borderColor: '#007bff',
-                        borderWidth: 3,
-                        fill: true,
-                        backgroundColor: 'rgba(135, 206, 250, 0.55)',
-                        pointRadius: 2.5,
-                        pointBackgroundColor: '#007bff',
-                        tension: 0.4 
-                    }]
+          window.activeTreeCharts[treeId] = new Chart(ctx, {
+            type: 'line',
+            data: {
+              labels: monthsLabels,
+              datasets: [{
+                data: chartDataPoints,
+                borderColor: '#007bff',
+                borderWidth: 3,
+                fill: true,
+                backgroundColor: 'rgba(135, 206, 250, 0.55)',
+                pointRadius: 2.5,
+                pointBackgroundColor: '#007bff',
+                tension: 0.4
+              }]
+            },
+            options: {
+              responsive: true,
+              maintainAspectRatio: false,
+              scales: {
+                x: {
+                  display: true,
+                  grid: { display: false },
+                  ticks: {
+                    color: '#495057',
+                    font: { family: "'Sarabun', sans-serif", size: 9 }
+                  }
                 },
-                options: {
-                    responsive: true,
-                    maintainAspectRatio: false,
-                    scales: {
-                        x: { 
-                            display: true,
-                            grid: { display: false },
-                            ticks: {
-                                color: '#495057',
-                                font: { family: "'Sarabun', sans-serif", size: 9 }
-                            }
-                        },
-                        y: { display: false, min: -0.05 } 
-                    },
-                    plugins: {
-                        legend: { display: false },
-                        tooltip: { 
-                            enabled: true,
-                            callbacks: {
-                                label: function(context) {
-                                    return ` ดัชนีการเติบโต/ออกดอก: ${(context.raw * 100).toFixed(1)}%`;
-                                }
-                            }
-                        }
+                y: { display: false, min: -0.05 }
+              },
+              plugins: {
+                legend: { display: false },
+                tooltip: {
+                  enabled: true,
+                  callbacks: {
+                    label: function (context) {
+                      return ` ดัชนีการเติบโต/ออกดอก: ${(context.raw * 100).toFixed(1)}%`;
                     }
+                  }
                 }
-            });
+              }
+            }
+          });
         }
 
-        window.showSuggestions = function(query) {
+        window.showSuggestions = function (query) {
           const suggestionBox = document.getElementById('suggestionBox');
           suggestionBox.innerHTML = '';
-          
+
           if (!query.trim()) {
             suggestionBox.style.display = 'none';
             return;
           }
-          
-          const filtered = globalTreesData.filter(tree => 
-            tree.name.toLowerCase().includes(query.toLowerCase()) || 
-            ("ต้น" + tree.name).toLowerCase().includes(query.toLowerCase())
+
+          const filtered = globalTreesData.filter(tree =>
+            tree.name.toLowerCase().includes(query.toLowerCase()) ||
+            ('ต้น' + tree.name).toLowerCase().includes(query.toLowerCase())
           );
-          
+
           if (filtered.length === 0) {
             suggestionBox.innerHTML = '<div class="suggestion-item text-muted">ไม่พบพรรณไม้นี้ในระบบ</div>';
             suggestionBox.style.display = 'block';
             return;
           }
-          
+
           filtered.forEach(tree => {
             const item = document.createElement('div');
             item.className = 'suggestion-item';
@@ -1536,36 +1520,36 @@
               <span><i class="fa-solid fa-tree text-success mr-2"></i>ต้น${tree.name.replace(/^ต้น/, '')}</span>
               <span class="sci-tag">${tree.sciName || ''}</span>
             `;
-            
-            item.onclick = function() {
-              document.getElementById('searchInput').value = tree.name.startsWith('ต้น') ? tree.name : "ต้น" + tree.name;
+
+            item.onclick = function () {
+              document.getElementById('searchInput').value = tree.name.startsWith('ต้น') ? tree.name : 'ต้น' + tree.name;
               suggestionBox.style.display = 'none';
               navigateToTree(tree.name, tree.latitude, tree.longitude);
             };
             suggestionBox.appendChild(item);
           });
-          
-          suggestionBox.style.display = 'block';
-        }
 
-        window.handleSearch = function() {
+          suggestionBox.style.display = 'block';
+        };
+
+        window.handleSearch = function () {
           const query = document.getElementById('searchInput').value.trim().toLowerCase();
-          
+
           const found = globalTreesData.find(tree => {
-              const name1 = tree.name.toLowerCase().startsWith('ต้น') ? tree.name.toLowerCase() : 'ต้น' + tree.name.toLowerCase();
-              const name2 = query.startsWith('ต้น') ? query : 'ต้น' + query;
-              return name1 === name2;
+            const name1 = tree.name.toLowerCase().startsWith('ต้น') ? tree.name.toLowerCase() : 'ต้น' + tree.name.toLowerCase();
+            const name2 = query.startsWith('ต้น') ? query : 'ต้น' + query;
+            return name1 === name2;
           });
-          
+
           if (found) {
             navigateToTree(found.name, found.latitude, found.longitude);
             document.getElementById('suggestionBox').style.display = 'none';
           } else {
-            alert("ไม่พบข้อมูลต้นไม้ที่กรอกอย่างแน่ชัด กรุณาเลือกจากรายการแนะนำที่ปรากฏขึ้นมาครับ");
+            alert('ไม่พบข้อมูลต้นไม้ที่กรอกอย่างแน่ชัด กรุณาเลือกจากรายการแนะนำที่ปรากฏขึ้นมาครับ');
           }
-        }
+        };
 
-        window.navigateToTree = function(name, lat, lng) {
+        window.navigateToTree = function (name, lat, lng) {
           document.getElementById('map-section').scrollIntoView({ behavior: 'smooth' });
           const targetKey = name.trim().toLowerCase();
           const matchedRecord = treeRecordsWithPopup.find(r => r.tree.name.trim().toLowerCase() === targetKey);
@@ -1577,10 +1561,10 @@
           }
         };
 
-        window.toggleSeasonalPanel = function() {
+        window.toggleSeasonalPanel = function () {
           const panel = document.getElementById('seasonalPopupPanel');
           const openBtn = document.getElementById('btnOpenSeasonalPanel');
-          
+
           if (panel.classList.contains('minimized')) {
             panel.classList.remove('minimized');
             openBtn.style.display = 'none';
@@ -1588,19 +1572,18 @@
             panel.classList.add('minimized');
             openBtn.style.display = 'block';
           }
-        }
+        };
 
-        document.addEventListener('click', function(e) {
+        document.addEventListener('click', function (e) {
           if (!e.target.closest('.search-container-md')) {
             document.getElementById('suggestionBox').style.display = 'none';
           }
         });
 
-        setTimeout(function() {
-            userMap.invalidateSize();
-            loadSystemData();
+        setTimeout(function () {
+          userMap.invalidateSize();
+          loadSystemData();
         }, 400);
-        
       });
     </script>
   </body>
