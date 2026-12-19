@@ -1,0 +1,1430 @@
+<!DOCTYPE html>
+<html lang="th">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Scientry Map - แผนที่พรรณไม้เต็มจอ</title>
+
+    <link rel="stylesheet" href="fontawesome-5.5/css/all.min.css" />
+    <link rel="stylesheet" href="css/bootstrap.min.css" />
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+    <link rel="stylesheet" href="https://unpkg.com/swiper/swiper-bundle.min.css" />
+
+    <style>
+      html, body {
+        margin: 0;
+        padding: 0;
+        width: 100%;
+        height: 100%;
+        overflow: hidden;
+        font-family: 'Sarabun', sans-serif;
+        background-color: #f4f7f6;
+      }
+
+      .map-section.fullscreen-map-section {
+        position: fixed;
+        top: 60px;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        width: 100vw;
+        height: calc(100vh - 60px);
+        height: calc(100dvh - 60px);
+        padding: 0;
+        margin: 0;
+        z-index: 1;
+      }
+      @media (max-width: 767px) {
+        .map-section.fullscreen-map-section {
+          top: 54px;
+          height: calc(100vh - 54px);
+          height: calc(100dvh - 54px);
+        }
+      }
+
+      .map-section.fullscreen-map-section .container-fluid,
+      .map-section.fullscreen-map-section .row,
+      .map-section.fullscreen-map-section .col-12 {
+        width: 100%;
+        height: 100%;
+        padding: 0;
+        margin: 0;
+      }
+
+      .map-relative-wrapper {
+        position: relative;
+        width: 100%;
+        height: 100%;
+      }
+
+      #userMapContainer {
+        width: 100%;
+        height: 100%;
+        position: relative;
+        z-index: 10;
+        border: none;
+        border-radius: 0 !important;
+      }
+
+      #userMapContainer.pin-mode {
+        cursor: crosshair !important;
+      }
+
+      .gmap-pin-toolbar {
+        position: absolute;
+        top: 16px;
+        right: 16px;
+        z-index: 1000;
+        display: flex;
+        gap: 8px;
+        align-items: center;
+        flex-wrap: wrap;
+        justify-content: flex-end;
+        max-width: calc(100% - 32px);
+      }
+
+      .btn-gmap-pin {
+        background: #ffffff;
+        color: #1f2937;
+        border: 1px solid #d1d5db;
+        padding: 8px 14px;
+        border-radius: 24px;
+        font-size: 12px;
+        font-weight: 600;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.14);
+        cursor: pointer;
+        transition: all 0.2s ease;
+      }
+
+      .btn-gmap-pin:hover {
+        background: #f9fafb;
+        transform: translateY(-1px);
+      }
+
+      .btn-gmap-pin.active {
+        background: #1a73e8;
+        color: #ffffff;
+        border-color: #1a73e8;
+      }
+
+      .gmap-link-btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+        background: #1a73e8;
+        color: #ffffff !important;
+        padding: 4px 8px;
+        border-radius: 6px;
+        font-size: 10.5px;
+        font-weight: 600;
+        text-decoration: none !important;
+      }
+
+      .gmap-link-btn:hover {
+        background: #1557b0;
+      }
+
+      .zone-cluster-icon {
+        background: transparent !important;
+        border: none !important;
+      }
+
+      .zone-cluster-bubble {
+        --zone-color: #16a34a;
+        width: var(--bubble-size, 44px);
+        height: var(--bubble-size, 44px);
+        border-radius: 50%;
+        background: var(--zone-color);
+        color: #ffffff;
+        border: 3px solid #ffffff;
+        box-shadow: 0 4px 14px rgba(0, 0, 0, 0.28);
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        line-height: 1.05;
+        transition: transform 0.18s ease;
+      }
+
+      .zone-cluster-bubble:hover { transform: scale(1.08); }
+      .zone-cluster-count { font-size: 13px; font-weight: 700; }
+      .zone-cluster-label { font-size: 9px; font-weight: 600; opacity: 0.92; }
+
+      .zone-legend-box {
+        position: absolute;
+        bottom: 20px;
+        right: 20px;
+        z-index: 1000;
+        background: rgba(255, 255, 255, 0.95);
+        backdrop-filter: blur(6px);
+        border-radius: 12px;
+        padding: 10px 12px;
+        box-shadow: 0 6px 20px rgba(0, 0, 0, 0.14);
+        border: 1px solid #e5e7eb;
+        font-size: 11px;
+        max-width: 220px;
+      }
+
+      .zone-legend-title {
+        font-weight: 700;
+        color: #1f2937;
+        margin-bottom: 6px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 8px;
+      }
+
+      .zone-legend-grid {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 4px 8px;
+      }
+
+      .zone-legend-item {
+        display: flex;
+        align-items: center;
+        gap: 5px;
+        color: #374151;
+        cursor: pointer;
+        padding: 2px 4px;
+        border-radius: 6px;
+      }
+
+      .zone-legend-item:hover { background: #f3f4f6; }
+      .zone-swatch { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; }
+
+      .leaflet-popup-content {
+        margin: 0 !important;
+        width: min(290px, calc(100vw - 56px)) !important;
+      }
+      .tree-popup {
+        width: 100%;
+        max-width: min(290px, calc(100vw - 56px));
+        min-width: 0;
+        overflow: hidden;
+        background: #fff;
+      }
+      .tree-popup-img-container { width: 100%; height: 150px; overflow: hidden; background-color: #e9ecef; position: relative; }
+      .tree-popup img { width: 100% !important; height: 100% !important; object-fit: cover; display: block; margin: 0 !important; border-radius: 0 !important; }
+      .tree-popup-body { padding: 15px; }
+      .tree-popup h3 { margin: 0; color: #2c3e50; font-size: 17px; font-weight: 600; }
+      .tree-popup .scientific-name { font-style: italic; font-size: 11px; color: #7f8c8d; margin-bottom: 10px; }
+
+      .features-grid {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 6px;
+        margin-bottom: 10px;
+        background: #f8f9fa;
+        padding: 8px;
+        border-radius: 6px;
+      }
+
+      .feature-item { display: flex; align-items: center; font-size: 11px; line-height: 1.3; color: #495057; }
+      .feature-item i { margin-right: 5px; color: #28a745; width: 12px; text-align: center; flex-shrink: 0; }
+      .info-section { font-size: 11px; margin-bottom: 5px; line-height: 1.4; }
+      .info-title { font-weight: bold; }
+      .text-benefit { color: #1e7e34; }
+      .text-harm { color: #bd2130; }
+
+      .location-info {
+        font-size: 10px;
+        color: #6c757d;
+        margin-top: 8px;
+        border-top: 1px dashed #dee2e6;
+        padding-top: 6px;
+        margin-bottom: 0;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 6px;
+        flex-wrap: wrap;
+      }
+
+      .swiper-pagination-bullet-active { background: #28a745 !important; }
+      .chart-slide-container { padding: 15px; background: #ffffff; display: flex; flex-direction: column; justify-content: center; align-items: center; }
+      .popup-chart-wrapper { width: 100%; height: 160px; margin-top: 10px; position: relative; }
+
+      .btn-close-panel { background: transparent; border: none; color: rgba(255, 255, 255, 0.85); font-size: 15px; cursor: pointer; padding: 0 2px; }
+      .btn-close-panel:hover { color: #fff; }
+
+      .nearby-trees-panel {
+        position: absolute;
+        top: 64px;
+        right: 16px;
+        width: min(320px, calc(100vw - 32px));
+        max-height: calc(100dvh - 190px);
+        background: rgba(255, 255, 255, 0.97);
+        backdrop-filter: blur(8px);
+        border-radius: 14px;
+        box-shadow: 0 10px 28px rgba(0, 0, 0, 0.18);
+        border: 1px solid #bbf7d0;
+        z-index: 1200;
+        display: none;
+        flex-direction: column;
+        overflow: hidden;
+        font-family: 'Sarabun', sans-serif;
+      }
+      .nearby-trees-panel.open { display: flex; }
+      .nearby-panel-header {
+        background: linear-gradient(135deg, #15803d, #16a34a);
+        color: #ffffff;
+        padding: 10px 14px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+      }
+      .nearby-panel-title { margin: 0; font-size: 13.5px; font-weight: 700; }
+      .nearby-panel-sub { font-size: 11px; opacity: 0.92; }
+      .nearby-panel-body {
+        padding: 10px 12px;
+        overflow-y: auto;
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+      }
+      .nearby-tree-card {
+        border: 1px solid #e5e7eb;
+        border-radius: 10px;
+        padding: 9px 11px;
+        background: #ffffff;
+        cursor: pointer;
+        transition: border-color 0.15s ease, background 0.15s ease;
+      }
+      .nearby-tree-card:hover {
+        border-color: #16a34a;
+        background: #f0fdf4;
+      }
+      .nearby-tree-top {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 8px;
+      }
+      .nearby-tree-name { font-weight: 700; font-size: 13.5px; color: #1f2937; }
+      .nearby-dist-pill {
+        background: #dcfce7;
+        color: #166534;
+        font-size: 11px;
+        font-weight: 700;
+        padding: 2px 7px;
+        border-radius: 999px;
+        white-space: nowrap;
+      }
+      .nearby-tree-meta { font-size: 11.5px; color: #6b7280; margin-top: 3px; }
+
+      /* --- Tree Sidebar Layout (แคบลงเพื่อคืนพื้นที่ให้แผนที่) --- */
+      .map-workspace {
+        display: flex;
+        gap: 12px;
+        align-items: stretch;
+        height: 100%;
+        min-height: 0;
+        padding: 10px;
+        box-sizing: border-box;
+      }
+      .tree-sidebar {
+        width: clamp(220px, 20vw, 270px);
+        flex-shrink: 0;
+        background: #f5f5ef;
+        border: 1px solid #e5e7eb;
+        border-radius: 14px;
+        padding: 10px;
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+        box-shadow: 0 6px 20px rgba(0, 0, 0, 0.06);
+        font-family: 'Sarabun', sans-serif;
+        min-height: 0;
+      }
+      .sidebar-search-wrap { position: relative; display: flex; align-items: center; }
+      .sidebar-search-icon { position: absolute; left: 11px; color: #9ca3af; font-size: 12px; pointer-events: none; }
+      .sidebar-input, .sidebar-select {
+        width: 100%;
+        background: #ffffff;
+        border: 1.5px solid #dcdcd2;
+        border-radius: 10px;
+        padding: 7px 10px;
+        font-size: 12.5px;
+        color: #1f2937;
+        outline: none;
+        transition: border-color 0.2s ease, box-shadow 0.2s ease;
+      }
+      .sidebar-input { padding-left: 32px; }
+      .sidebar-input:focus, .sidebar-select:focus {
+        border-color: #16a34a;
+        box-shadow: 0 0 0 3px rgba(22, 163, 74, 0.12);
+      }
+      .sidebar-count {
+        font-size: 11.5px;
+        color: #6b7280;
+        padding: 0 2px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+      }
+      .tree-list-scroll {
+        flex: 1;
+        overflow-y: auto;
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+        padding-right: 2px;
+      }
+      .tree-list-scroll::-webkit-scrollbar { width: 5px; }
+      .tree-list-scroll::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 999px; }
+      .tree-list-card {
+        background: #ffffff;
+        border: 1px solid #e5e7eb;
+        border-radius: 12px;
+        padding: 9px 10px;
+        cursor: pointer;
+        transition: transform 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease;
+        display: flex;
+        align-items: center;
+        gap: 9px;
+      }
+      .tree-list-card:hover {
+        border-color: #16a34a;
+        box-shadow: 0 4px 12px rgba(22, 163, 74, 0.12);
+        transform: translateY(-1px);
+      }
+      .tree-list-card.active { border-color: #16a34a; background: #f0fdf4; }
+      .tree-card-thumb-wrap {
+        width: 44px; height: 44px;
+        border-radius: 9px; overflow: hidden; flex-shrink: 0;
+        background: #ecfdf5; border: 1px solid #d1fae5;
+        display: flex; align-items: center; justify-content: center;
+        color: #16a34a; font-size: 18px;
+      }
+      .tree-card-thumb { width: 100%; height: 100%; object-fit: cover; display: block; }
+      .tree-card-content { flex: 1; min-width: 0; }
+      .tree-card-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 6px; }
+      .tree-card-name {
+        font-size: 13.5px; font-weight: 700; color: #1f2937;
+        margin: 0; line-height: 1.25;
+        overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+      }
+      .tree-tag-badge {
+        background: #2e7d32; color: #ffffff;
+        font-size: 10px; font-weight: 700;
+        padding: 1px 6px; border-radius: 7px;
+        white-space: nowrap; flex-shrink: 0;
+      }
+      .tree-card-sci {
+        font-style: italic; font-size: 11px; color: #4b5563;
+        margin: 2px 0 5px 0;
+        overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+      }
+      .tree-card-meta { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; font-size: 10.5px; }
+      .tree-zone-pill { background: #2e7d32; color: #ffffff; font-weight: 700; padding: 1px 6px; border-radius: 6px; }
+      .tree-family-text { color: #15803d; font-weight: 600; }
+      .map-workspace .map-relative-wrapper { flex: 1; min-width: 0; height: 100%; border-radius: 14px; overflow: hidden; }
+      .map-workspace #userMapContainer { height: 100% !important; }
+
+      /* --- User Location & Route --- */
+      .user-gps-marker { background: transparent !important; border: none !important; }
+      .user-gps-dot {
+        width: 18px; height: 18px; border-radius: 50%;
+        background: #2563eb; border: 3px solid #ffffff;
+        box-shadow: 0 0 0 6px rgba(37, 99, 235, 0.25), 0 3px 10px rgba(0, 0, 0, 0.35);
+      }
+      .route-status-badge {
+        background: rgba(255, 255, 255, 0.96);
+        border: 1px solid #bfdbfe; color: #1e3a8a;
+        padding: 7px 12px; border-radius: 20px;
+        font-size: 12px; font-weight: 600;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.14);
+        display: none; align-items: center; gap: 8px; flex-wrap: wrap;
+      }
+      .route-status-badge.visible { display: inline-flex; }
+      .btn-route-clear {
+        background: #fee2e2; color: #b91c1c; border: none;
+        border-radius: 999px; padding: 2px 8px; font-size: 11px; font-weight: 700; cursor: pointer;
+      }
+
+      /* --- Top Navbar (Kaomai Hub) + ปุ่ม 3 ขีดมุมซ้ายบน --- */
+      .top-navbar {
+        position: fixed; top: 0; left: 0; right: 0; height: 60px;
+        background: rgba(255, 255, 255, 0.96); backdrop-filter: blur(10px);
+        border-bottom: 1px solid #e5e7eb; box-shadow: 0 2px 12px rgba(0, 0, 0, 0.06);
+        display: flex; align-items: center; justify-content: space-between;
+        padding: 0 16px; z-index: 2000; font-family: 'Sarabun', sans-serif;
+      }
+      .navbar-left-group { display: flex; align-items: center; gap: 10px; }
+      .user-menu-btn {
+        width: 38px; height: 38px; border-radius: 10px;
+        border: 1px solid #d1d5db; background: #ffffff; color: #1e7e34;
+        display: inline-flex; align-items: center; justify-content: center;
+        font-size: 17px; cursor: pointer; flex-shrink: 0; transition: all 0.18s ease;
+      }
+      .user-menu-btn:hover { background: #f0fdf4; border-color: #16a34a; }
+      .brand-logo {
+        display: inline-flex; align-items: center; gap: 8px;
+        font-size: 18px; font-weight: 700; color: #1e7e34; text-decoration: none !important;
+      }
+      .brand-logo i { color: #28a745; font-size: 20px; }
+      .nav-tabs-list { display: flex; align-items: center; gap: 6px; flex-wrap: nowrap; overflow-x: auto; }
+      .nav-tab-link {
+        display: inline-flex; align-items: center; gap: 6px; padding: 7px 13px; border-radius: 10px;
+        font-size: 13.5px; font-weight: 600; color: #374151; text-decoration: none !important;
+        white-space: nowrap; transition: all 0.18s ease;
+      }
+      .nav-tab-link:hover { background: #f0fdf4; color: #15803d; }
+      .nav-tab-link.active { background: #1e7e34; color: #ffffff; }
+
+      /* --- User Drawer --- */
+      .user-drawer-backdrop {
+        position: fixed; inset: 0; background: rgba(15, 23, 42, 0.38); z-index: 2990; display: none;
+      }
+      .user-drawer-backdrop.open { display: block; }
+      .user-drawer {
+        position: fixed; top: 0; left: 0; bottom: 0; width: min(290px, 84vw);
+        background: #ffffff; z-index: 3000; transform: translateX(-100%);
+        transition: transform 0.22s ease; box-shadow: 8px 0 28px rgba(0, 0, 0, 0.16);
+        display: flex; flex-direction: column; padding: 16px; gap: 6px;
+        font-family: 'Sarabun', sans-serif; overflow-y: auto;
+      }
+      .user-drawer.open { transform: translateX(0); }
+      .user-drawer-header {
+        display: flex; align-items: center; justify-content: space-between;
+        padding-bottom: 10px; margin-bottom: 4px; border-bottom: 1px solid #e5e7eb;
+        font-weight: 700; font-size: 16px; color: #1e7e34;
+      }
+      .user-drawer-item, .user-drawer-action {
+        width: 100%; text-align: left; border: none; background: transparent;
+        padding: 10px 12px; border-radius: 10px; font-size: 14px; font-weight: 600;
+        color: #374151; display: flex; align-items: center; gap: 10px;
+        text-decoration: none !important; cursor: pointer; transition: background 0.15s ease, color 0.15s ease;
+      }
+      .user-drawer-item:hover, .user-drawer-action:hover { background: #f0fdf4; color: #15803d; }
+      .user-drawer-divider { height: 1px; background: #e5e7eb; margin: 6px 0; }
+
+      @media (max-width: 900px) {
+        .map-workspace { flex-direction: column; padding: 8px; gap: 8px; }
+        .tree-sidebar { width: 100%; max-height: 240px; }
+        .top-navbar .nav-tabs-list { display: none; }
+      }
+
+      @media (max-width: 767px) {
+        .top-navbar { height: 54px; padding: 0 12px; }
+        .brand-logo { font-size: 15px; }
+        .gmap-pin-toolbar { top: 10px; right: 10px; max-width: calc(100% - 20px); }
+        .btn-gmap-pin { padding: 6px 10px; font-size: 11px; }
+        .zone-legend-box { bottom: 20px; right: 10px; max-width: 175px; padding: 8px 10px; }
+      }
+    </style>
+  </head>
+  <body>
+    <header class="top-navbar">
+      <div class="navbar-left-group">
+        <button type="button" id="btnUserDrawer" class="user-menu-btn" aria-label="เปิดเมนูผู้ใช้" aria-expanded="false" onclick="toggleUserDrawer()">
+          <i class="fa-solid fa-bars"></i>
+        </button>
+        <a href="index.html" class="brand-logo"><i class="fa-solid fa-leaf"></i><span>Kaomai Hub</span></a>
+      </div>
+      <nav class="nav-tabs-list" aria-label="เมนูหลัก">
+        <a href="index.html" class="nav-tab-link" data-section="infinite"><i class="fa-solid fa-house"></i> หน้าแรก</a>
+        <a href="map.html" class="nav-tab-link active"><i class="fa-solid fa-map-location-dot"></i> แผนที่พรรณไม้</a>
+        <a href="MaiTeLu.html" class="nav-tab-link" data-section="map-section"><i class="fa-solid fa-seedling"></i> ไม้เตลู</a>
+        <a href="std.html" class="nav-tab-link"><i class="fa-solid fa-user"></i> STD</a>
+        <a href="tch.html" class="nav-tab-link"><i class="fa-solid fa-shield-halved"></i> TCH</a>
+      </nav>
+    </header>
+
+    <div id="userDrawerBackdrop" class="user-drawer-backdrop" onclick="toggleUserDrawer(false)"></div>
+    <aside id="userDrawer" class="user-drawer" aria-label="เมนูที่ผู้ใช้ใช้งานได้">
+      <div class="user-drawer-header">
+        <span><i class="fa-solid fa-circle-user mr-1"></i> เมนูผู้ใช้งาน</span>
+        <button type="button" class="btn-close-panel" style="color:#4b5563;" onclick="toggleUserDrawer(false)">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+      <a href="index.html" class="user-drawer-item"><i class="fa-solid fa-house"></i> หน้าแรก</a>
+      <a href="map.html" class="user-drawer-item"><i class="fa-solid fa-map-location-dot"></i> แผนที่พรรณไม้</a>
+      <a href="MaiTeLu.html" class="user-drawer-item"><i class="fa-solid fa-seedling"></i> ไม้เตลู</a>
+      <a href="register.html" class="user-drawer-item"><i class="fa-solid fa-user"></i> Login User / สมัครสมาชิก</a>
+      <a href="login.html" class="user-drawer-item"><i class="fa-solid fa-shield-halved"></i> Admin</a>
+      <div class="user-drawer-divider"></div>
+      <button type="button" class="user-drawer-action" onclick="locateUserPosition(true); toggleUserDrawer(false);">
+        <i class="fa-solid fa-location-crosshairs"></i> ตำแหน่งของฉัน
+      </button>
+      <button type="button" class="user-drawer-action" onclick="showNearbyTrees(5); toggleUserDrawer(false);">
+        <i class="fa-solid fa-tree"></i> พรรณไม้ใกล้ฉัน (5 ม.)
+      </button>
+      <button type="button" class="user-drawer-action" onclick="enablePickOriginMode(); toggleUserDrawer(false);">
+        <i class="fa-solid fa-route"></i> ตั้งจุดเริ่มนำทาง
+      </button>
+      <button type="button" class="user-drawer-action" onclick="toggleGoogleMapPinMode(); toggleUserDrawer(false);">
+        <i class="fa-solid fa-map-pin"></i> ปักหมุด Google Maps
+      </button>
+      <button type="button" class="user-drawer-action" onclick="clearTreeRoute(); toggleUserDrawer(false);">
+        <i class="fa-solid fa-eraser"></i> ล้างเส้นทาง
+      </button>
+    </aside>
+
+    <section id="map-section" class="map-section fullscreen-map-section">
+      <div class="container-fluid">
+        <div class="row">
+          <div class="col-12">
+            <div class="map-workspace">
+              <aside class="tree-sidebar" aria-label="รายการพรรณไม้">
+                <div class="sidebar-search-wrap">
+                  <i class="fa-solid fa-magnifying-glass sidebar-search-icon"></i>
+                  <input type="text" id="sidebarSearchInput" class="sidebar-input" placeholder="ค้นหาชื่อต้นไม้ / รหัส..." oninput="filterSidebarTrees()" />
+                </div>
+                <select id="sidebarZoneFilter" class="sidebar-select" onchange="filterSidebarTrees()">
+                  <option value="">ทุกโซน (Zone)</option>
+                </select>
+                <select id="sidebarFamilyFilter" class="sidebar-select" onchange="filterSidebarTrees()">
+                  <option value="">ทุกวงศ์ (Family)</option>
+                </select>
+                <div class="sidebar-count"><span id="sidebarResultCount">พบ 0 รายการ</span></div>
+                <div id="sidebarTreeList" class="tree-list-scroll"></div>
+              </aside>
+
+              <div class="map-relative-wrapper">
+                <div id="userMapContainer" class="rounded shadow-lg"></div>
+
+                <div class="gmap-pin-toolbar">
+                  <div id="routeStatusBadge" class="route-status-badge">
+                    <i class="fa-solid fa-route text-primary"></i>
+                    <span id="routeStatusText">ระยะทาง: -</span>
+                    <button type="button" class="btn-route-clear" style="background:#dbeafe;color:#1d4ed8;" onclick="enablePickOriginMode()">ตั้งจุดเริ่ม</button>
+                    <button type="button" class="btn-route-clear" onclick="clearTreeRoute()">ล้างเส้นทาง</button>
+                  </div>
+                  <button id="btnLocateUser" type="button" class="btn-gmap-pin" onclick="locateUserPosition(true)">
+                    <i class="fa-solid fa-location-crosshairs mr-1"></i> ตำแหน่งของฉัน
+                  </button>
+                  <button type="button" class="btn-gmap-pin" onclick="showNearbyTrees(5)">
+                    <i class="fa-solid fa-tree mr-1"></i> พรรณไม้ใกล้ฉัน (5 ม.)
+                  </button>
+                  <button id="btnPinGoogleMap" type="button" class="btn-gmap-pin" onclick="toggleGoogleMapPinMode()">
+                    <i class="fa-solid fa-map-pin mr-1"></i> ปักหมุด Google Maps
+                  </button>
+                  <button id="btnClearPin" type="button" class="btn-gmap-pin" style="display: none;" onclick="clearGoogleMapPin()">
+                    <i class="fa-solid fa-trash-can"></i>
+                  </button>
+                </div>
+
+                <div id="nearbyTreesPanel" class="nearby-trees-panel" aria-label="พรรณไม้ใกล้ฉันในรัศมี 5 เมตร">
+                  <div class="nearby-panel-header">
+                    <div>
+                      <h5 class="nearby-panel-title"><i class="fa-solid fa-tree mr-1"></i> พรรณไม้ใกล้ฉัน</h5>
+                      <div id="nearbyPanelSub" class="nearby-panel-sub">รัศมี 5 เมตร</div>
+                    </div>
+                    <button type="button" class="btn-close-panel" onclick="closeNearbyTreesPanel()" aria-label="ปิด">
+                      <i class="fa-solid fa-xmark"></i>
+                    </button>
+                  </div>
+                  <div id="nearbyTreesList" class="nearby-panel-body">
+                    <div class="text-muted" style="font-size:12px;">กำลังค้นหา...</div>
+                  </div>
+                </div>
+
+                <div id="zoneLegendBox" class="zone-legend-box">
+                  <div class="zone-legend-title">
+                    <span><i class="fa-solid fa-layer-group text-success mr-1"></i> โซนพรรณไม้</span>
+                    <span id="zoomLevelBadge" style="font-size:10px;color:#6b7280;">Z18</span>
+                  </div>
+                  <div id="zoneLegendGrid" class="zone-legend-grid"></div>
+                  <div id="zoomHintText" style="margin-top:6px;font-size:10px;color:#6b7280;border-top:1px dashed #e5e7eb;padding-top:5px;">
+                    ซูมเข้าใกล้ (≥ 20) เพื่อดูไอคอนต้นไม้แยกเดี่ยว
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <script src="js/jquery-1.9.1.min.js"></script>
+    <script src="js/bootstrap.min.js"></script>
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script src="https://unpkg.com/swiper/swiper-bundle.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <script>
+      window.toggleUserDrawer = function (forceState) {
+        const drawer = document.getElementById('userDrawer');
+        const backdrop = document.getElementById('userDrawerBackdrop');
+        const btn = document.getElementById('btnUserDrawer');
+        if (!drawer || !backdrop) return;
+
+        const nextOpen = typeof forceState === 'boolean' ? forceState : !drawer.classList.contains('open');
+        drawer.classList.toggle('open', nextOpen);
+        backdrop.classList.toggle('open', nextOpen);
+        if (btn) btn.setAttribute('aria-expanded', String(nextOpen));
+      };
+
+      document.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape') {
+          window.toggleUserDrawer(false);
+          if (typeof window.closeNearbyTreesPanel === 'function') window.closeNearbyTreesPanel();
+        }
+      });
+
+      $(function () {
+        const userMap = L.map('userMapContainer', { maxZoom: 21 }).setView([16.741911, 100.194251], 18);
+
+        L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+          attribution: '&copy; OpenStreetMap contributors',
+          maxZoom: 50,
+          maxNativeZoom: 19
+        }).addTo(userMap);
+
+        window.addEventListener('resize', () => userMap.invalidateSize());
+
+        let isPinMode = false;
+        let userPinnedMarker = null;
+        let userLocationCoords = null;
+        let userLocationMarker = null;
+        let userAccuracyCircle = null;
+        let activeRouteLine = null;
+        let activeRouteTarget = null;
+        let geoWatchId = null;
+        let nearbyRadiusCircle = null;
+
+        const userLocationIcon = L.divIcon({
+          className: 'user-gps-marker',
+          iconSize: [18, 18],
+          iconAnchor: [9, 9],
+          html: '<div class="user-gps-dot"></div>'
+        });
+
+        function formatDistance(meters) {
+          if (!Number.isFinite(meters)) return '-';
+          if (meters >= 1000) return `${(meters / 1000).toFixed(2)} กม.`;
+          return `${Math.round(meters)} ม.`;
+        }
+
+        function updateUserLocationMarker(lat, lng, accuracy = 0, panToUser = false) {
+          userLocationCoords = { lat, lng, accuracy };
+          const pos = [lat, lng];
+
+          if (!userLocationMarker) {
+            userLocationMarker = L.marker(pos, { icon: userLocationIcon, zIndexOffset: 900 })
+              .addTo(userMap)
+              .bindPopup('<div style="font-family:Sarabun,sans-serif;font-size:12px;"><b>ตำแหน่งของคุณ</b></div>');
+          } else {
+            userLocationMarker.setLatLng(pos);
+          }
+
+          if (accuracy > 0) {
+            const radius = Math.min(accuracy, 150);
+            if (!userAccuracyCircle) {
+              userAccuracyCircle = L.circle(pos, {
+                radius, color: '#2563eb', fillColor: '#3b82f6', fillOpacity: 0.12, weight: 1
+              }).addTo(userMap);
+            } else {
+              userAccuracyCircle.setLatLng(pos).setRadius(radius);
+            }
+          }
+
+          if (panToUser) userMap.setView(pos, Math.max(userMap.getZoom(), 18));
+          if (activeRouteTarget) drawRouteToTree(activeRouteTarget.name, activeRouteTarget.lat, activeRouteTarget.lng, false);
+        }
+
+        window.clearTreeRoute = function () {
+          activeRouteTarget = null;
+          if (activeRouteLine) { userMap.removeLayer(activeRouteLine); activeRouteLine = null; }
+          const badge = document.getElementById('routeStatusBadge');
+          if (badge) badge.classList.remove('visible');
+        };
+
+        async function fetchOsrmRoute(fromLat, fromLng, toLat, toLng) {
+          try {
+            const url = `https://router.project-osrm.org/route/v1/foot/${fromLng},${fromLat};${toLng},${toLat}?overview=full&geometries=geojson`;
+            const res = await fetch(url);
+            if (!res.ok) return null;
+            const data = await res.json();
+            const route = data && data.routes && data.routes[0];
+            if (!route || !route.geometry || !Array.isArray(route.geometry.coordinates)) return null;
+            return { latLngs: route.geometry.coordinates.map(([lng, lat]) => [lat, lng]), distance: route.distance, duration: route.duration };
+          } catch (e) { return null; }
+        }
+
+        let isPickingOriginMode = false;
+
+        function setRouteStatus(text, isVisible = true) {
+          const badge = document.getElementById('routeStatusBadge');
+          const statusText = document.getElementById('routeStatusText');
+          if (statusText) statusText.textContent = text;
+          if (badge) badge.classList.toggle('visible', isVisible);
+        }
+
+        window.setManualUserOrigin = function (lat, lng) {
+          updateUserLocationMarker(lat, lng, 15, false);
+          if (activeRouteTarget) window.drawRouteToTree(activeRouteTarget.name, activeRouteTarget.lat, activeRouteTarget.lng, true);
+        };
+
+        window.enablePickOriginMode = function () {
+          isPickingOriginMode = true;
+          setRouteStatus('คลิกบนแผนที่เพื่อกำหนดจุดเริ่มต้นของคุณ...', true);
+        };
+
+        userMap.on('click', function (e) {
+          if (!isPickingOriginMode) return;
+          isPickingOriginMode = false;
+          window.setManualUserOrigin(e.latlng.lat, e.latlng.lng);
+        });
+
+        window.drawRouteToTree = async function (name, lat, lng, fitBounds = true) {
+          const targetLat = parseFloat(lat);
+          const targetLng = parseFloat(lng);
+          if (!Number.isFinite(targetLat) || !Number.isFinite(targetLng)) return;
+
+          activeRouteTarget = { name, lat: targetLat, lng: targetLng };
+          setRouteStatus(`กำลังคำนวณเส้นทางไปยัง ${name}...`, true);
+
+          if (!userLocationCoords) {
+            const ok = await window.locateUserPosition(false);
+            if (!ok || !userLocationCoords) {
+              const center = userMap.getCenter();
+              updateUserLocationMarker(center.lat, center.lng, 20, false);
+              setRouteStatus('ไม่ได้รับสิทธิ์ GPS — ใช้จุดกึ่งกลางแผนที่ชั่วคราว (คลิก "ตั้งจุดเริ่ม" เพื่อเปลี่ยน)', true);
+            }
+          }
+
+          const fromLat = userLocationCoords.lat;
+          const fromLng = userLocationCoords.lng;
+          const osrm = await fetchOsrmRoute(fromLat, fromLng, targetLat, targetLng);
+          let latLngs = [[fromLat, fromLng], [targetLat, targetLng]];
+          let distanceMeters = userMap.distance([fromLat, fromLng], [targetLat, targetLng]);
+          let isFallbackLine = true;
+
+          if (osrm && osrm.latLngs.length > 1) {
+            latLngs = osrm.latLngs;
+            distanceMeters = osrm.distance;
+            isFallbackLine = false;
+          }
+
+          if (activeRouteLine) userMap.removeLayer(activeRouteLine);
+          activeRouteLine = L.polyline(latLngs, {
+            color: isFallbackLine ? '#16a34a' : '#2563eb',
+            weight: 6, opacity: 0.95, dashArray: isFallbackLine ? '8, 8' : null
+          }).addTo(userMap);
+          activeRouteLine.bringToFront();
+
+          const walkMin = osrm && osrm.duration ? ` (~${Math.max(1, Math.round(osrm.duration / 60))} นาที)` : '';
+          const modeLabel = isFallbackLine ? 'เส้นตรง' : 'เส้นทางเดิน';
+          setRouteStatus(`ไปยัง ${name} (${modeLabel}): ${formatDistance(distanceMeters)}${walkMin}`, true);
+
+          if (fitBounds) userMap.fitBounds(L.latLngBounds(latLngs).pad(0.25), { maxZoom: 20 });
+        };
+
+        window.locateUserPosition = function (panToUser = true) {
+          return new Promise((resolve) => {
+            if (!navigator.geolocation) {
+              alert('เบราว์เซอร์นี้ไม่รองรับการระบุตำแหน่ง GPS');
+              resolve(false);
+              return;
+            }
+            const btn = document.getElementById('btnLocateUser');
+            if (btn) btn.classList.add('active');
+
+            navigator.geolocation.getCurrentPosition(
+              (pos) => {
+                updateUserLocationMarker(pos.coords.latitude, pos.coords.longitude, pos.coords.accuracy || 0, panToUser);
+                if (btn && !geoWatchId) btn.classList.remove('active');
+                resolve(true);
+              },
+              () => {
+                if (btn) btn.classList.remove('active');
+                setRouteStatus('ไม่พบสิทธิ์ GPS — กด "ตั้งจุดเริ่ม" เพื่อจิ้มตำแหน่งบนแผนที่', true);
+                resolve(false);
+              },
+              { enableHighAccuracy: true, timeout: 10000, maximumAge: 15000 }
+            );
+
+            if (!geoWatchId) {
+              geoWatchId = navigator.geolocation.watchPosition(
+                (pos) => updateUserLocationMarker(pos.coords.latitude, pos.coords.longitude, pos.coords.accuracy || 0, false),
+                () => {},
+                { enableHighAccuracy: true, maximumAge: 10000 }
+              );
+            }
+          });
+        };
+
+        function buildGoogleMapsUrl(lat, lng, label = '') {
+          const q = label ? `${lat},${lng} (${label})` : `${lat},${lng}`;
+          return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(q)}`;
+        }
+
+        window.copyCoords = function (coordsText) {
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(coordsText).then(() => alert(`คัดลอกพิกัด ${coordsText} แล้ว`));
+          }
+        };
+
+        window.toggleGoogleMapPinMode = function () {
+          isPinMode = !isPinMode;
+          const btn = document.getElementById('btnPinGoogleMap');
+          const mapEl = document.getElementById('userMapContainer');
+          if (isPinMode) {
+            btn.classList.add('active');
+            btn.innerHTML = '<i class="fa-solid fa-location-crosshairs mr-1"></i> คลิกบนแผนที่เพื่อปักหมุด';
+            mapEl.classList.add('pin-mode');
+          } else {
+            btn.classList.remove('active');
+            btn.innerHTML = '<i class="fa-solid fa-map-pin mr-1"></i> ปักหมุด Google Maps';
+            mapEl.classList.remove('pin-mode');
+          }
+        };
+
+        window.clearGoogleMapPin = function () {
+          if (userPinnedMarker) { userMap.removeLayer(userPinnedMarker); userPinnedMarker = null; }
+          document.getElementById('btnClearPin').style.display = 'none';
+        };
+
+        userMap.on('click', function (e) {
+          if (!isPinMode) return;
+          const lat = e.latlng.lat.toFixed(6);
+          const lng = e.latlng.lng.toFixed(6);
+          const coords = `${lat}, ${lng}`;
+          const gmapsUrl = buildGoogleMapsUrl(lat, lng, 'หมุดที่ปักจาก Scientry');
+
+          if (userPinnedMarker) userMap.removeLayer(userPinnedMarker);
+
+          userPinnedMarker = L.marker([e.latlng.lat, e.latlng.lng], { draggable: true })
+            .addTo(userMap)
+            .bindPopup(`
+              <div style="padding:12px;font-family:'Sarabun',sans-serif;">
+                <div style="font-weight:700;color:#1f2937;margin-bottom:4px;"><i class="fa-solid fa-map-pin text-primary mr-1"></i> หมุด Google Maps</div>
+                <div style="font-size:12px;color:#4b5563;margin-bottom:10px;">พิกัด: ${coords}</div>
+                <div style="display:flex;gap:6px;flex-wrap:wrap;">
+                  <a href="${gmapsUrl}" target="_blank" rel="noopener" class="gmap-link-btn"><i class="fa-solid fa-arrow-up-right-from-square"></i> เปิดใน Google Maps</a>
+                  <button type="button" onclick="copyCoords('${coords}')" class="btn btn-sm btn-outline-secondary" style="font-size:11px;padding:3px 8px;">คัดลอกพิกัด</button>
+                </div>
+              </div>
+            `)
+            .openPopup();
+
+          userPinnedMarker.on('dragend', function (ev) {
+            const pos = ev.target.getLatLng();
+            const newCoords = `${pos.lat.toFixed(6)}, ${pos.lng.toFixed(6)}`;
+            ev.target.setPopupContent(`
+              <div style="padding:12px;font-family:'Sarabun',sans-serif;">
+                <div style="font-weight:700;color:#1f2937;margin-bottom:4px;"><i class="fa-solid fa-map-pin text-primary mr-1"></i> หมุด Google Maps</div>
+                <div style="font-size:12px;color:#4b5563;margin-bottom:10px;">พิกัด: ${newCoords}</div>
+                <div style="display:flex;gap:6px;flex-wrap:wrap;">
+                  <a href="${buildGoogleMapsUrl(pos.lat.toFixed(6), pos.lng.toFixed(6), 'หมุดที่ปักจาก Scientry')}" target="_blank" rel="noopener" class="gmap-link-btn"><i class="fa-solid fa-arrow-up-right-from-square"></i> เปิดใน Google Maps</a>
+                  <button type="button" onclick="copyCoords('${newCoords}')" class="btn btn-sm btn-outline-secondary" style="font-size:11px;padding:3px 8px;">คัดลอกพิกัด</button>
+                </div>
+              </div>
+            `).openPopup();
+          });
+
+          document.getElementById('btnClearPin').style.display = 'inline-block';
+          toggleGoogleMapPinMode();
+        });
+
+        const defaultTreeIcon = L.icon({
+          iconUrl: 'https://cdnjs.cloudflare.com/ajax/libs/twemoji/14.0.2/72x72/1f333.png',
+          iconSize: [36, 36], iconAnchor: [18, 36], popupAnchor: [0, -36]
+        });
+
+        const sproutTreeIcon = L.icon({
+          iconUrl: 'https://cdnjs.cloudflare.com/ajax/libs/twemoji/14.0.2/72x72/1f331.png',
+          iconSize: [38, 38], iconAnchor: [19, 38], popupAnchor: [0, -38]
+        });
+
+        const thaiMonths = [
+          "มกราคม", "กุมภาพันธ์", "มีนาคม", "เมษายน", "พฤษภาคม", "มิถุนายน",
+          "กรกฎาคม", "สิงหาคม", "กันยายน", "ตุลาคม", "พฤศจิกายน", "ธันวาคม"
+        ];
+
+        const TREE_IMAGE_FOLDER = 'TreeSciNUPic';
+        const TREE_IMAGE_EXTS = ['jpg', 'jpeg', 'png', 'webp', 'JPG', 'PNG'];
+
+        function getTreeImageCandidates(tree) {
+          const candidates = [];
+          const pushUrl = (u) => { if (u && !candidates.includes(u)) candidates.push(u); };
+          if (tree.image) {
+            if (/^(https?:\/\/|data:|\/)/i.test(tree.image) || tree.image.includes('/')) pushUrl(tree.image);
+            else pushUrl(`${TREE_IMAGE_FOLDER}/${tree.image}`);
+          }
+          const keys = [tree.tagNumber, tree.name, tree.sciName].map(v => (v ? String(v).trim() : '')).filter(Boolean);
+          keys.forEach(key => {
+            const safeKey = key.replace(/[\/:*?"<>|]/g, '_').replace(/\s+/g, '_');
+            const rawKey = key.replace(/[\/:*?"<>|]/g, '_');
+            TREE_IMAGE_EXTS.forEach(ext => {
+              pushUrl(`${TREE_IMAGE_FOLDER}/${encodeURIComponent(rawKey)}.${ext}`);
+              if (safeKey !== rawKey) pushUrl(`${TREE_IMAGE_FOLDER}/${encodeURIComponent(safeKey)}.${ext}`);
+            });
+          });
+          return candidates;
+        }
+
+        window.handleTreeImgError = function (imgEl) {
+          try {
+            const queue = JSON.parse(imgEl.dataset.fallbacks || '[]');
+            if (queue.length > 0) {
+              const nextSrc = queue.shift();
+              imgEl.dataset.fallbacks = JSON.stringify(queue);
+              imgEl.src = nextSrc;
+              return;
+            }
+          } catch (e) {}
+          const thumbWrap = imgEl.closest('.tree-card-thumb-wrap');
+          if (thumbWrap) { thumbWrap.innerHTML = '<i class="fa-solid fa-seedling"></i>'; return; }
+          const container = imgEl.closest('.tree-popup-img-container');
+          if (container) container.style.display = 'none';
+          else imgEl.style.display = 'none';
+        };
+
+        let globalTreesData = [];
+        let mapMarkers = {};
+        let treeRecordsWithPopup = [];
+        const treeLayerGroup = L.layerGroup().addTo(userMap);
+        const INDIVIDUAL_TREE_ZOOM = 20;
+
+        const ZONE_PALETTE = {
+          A1: '#16a34a', A2: '#0d9488', A3: '#2563eb', A4: '#7c3aed',
+          A5: '#db2777', A6: '#ea580c', A7: '#ca8a04', A8: '#0891b2',
+          A9: '#4f46e5', A10: '#65a30d', OTHER: '#4b5563'
+        };
+
+        function getZoneKey(tree) {
+          if (tree.zone) return tree.zone;
+          const match = String(tree.tagNumber || '').match(/^([A-Za-z]+)(\d+)/);
+          return match ? `${match[1]}${match[2][0]}` : 'OTHER';
+        }
+
+        function getZoneColor(zone) { return ZONE_PALETTE[zone] || '#16a34a'; }
+
+        function renderZoneLegend(trees) {
+          const counts = {};
+          trees.forEach(t => {
+            if (!t.latitude || !t.longitude) return;
+            const z = getZoneKey(t);
+            counts[z] = (counts[z] || 0) + 1;
+          });
+          const sortedZones = Object.keys(counts).sort((a, b) => (parseInt(a.replace(/\D+/g, ''), 10) || 999) - (parseInt(b.replace(/\D+/g, ''), 10) || 999));
+          const grid = document.getElementById('zoneLegendGrid');
+          if (!grid) return;
+          grid.innerHTML = sortedZones.map(z => `
+            <div class="zone-legend-item" onclick="focusZone('${z}')">
+              <span class="zone-swatch" style="background:${getZoneColor(z)};"></span>
+              <span>โซน ${z} (${counts[z]})</span>
+            </div>
+          `).join('');
+        }
+
+        window.focusZone = function (zoneKey) {
+          const matches = treeRecordsWithPopup.filter(item => item.zone === zoneKey);
+          if (!matches.length) return;
+          userMap.fitBounds(L.latLngBounds(matches.map(m => [m.tree.latitude, m.tree.longitude])).pad(0.25), { maxZoom: 20 });
+        };
+
+        function bindPopupSwiperAndChart(marker, treeId, tree) {
+          marker.on('popupopen', function () {
+            if (tree && tree.latitude && tree.longitude) window.drawRouteToTree(tree.name, tree.latitude, tree.longitude, false);
+            new Swiper(`#swiper-${treeId}`, {
+              loop: false, pagination: { el: '.swiper-pagination', clickable: true },
+              nested: true, observer: true, observeParents: true
+            });
+            renderBellCurveChart(treeId);
+          });
+        }
+
+        function renderZoomAwareMarkers() {
+          treeLayerGroup.clearLayers();
+          mapMarkers = {};
+          const currentZoom = userMap.getZoom();
+          const zoomBadge = document.getElementById('zoomLevelBadge');
+          const zoomHint = document.getElementById('zoomHintText');
+          if (zoomBadge) zoomBadge.textContent = `Z${currentZoom}`;
+
+          if (currentZoom >= INDIVIDUAL_TREE_ZOOM) {
+            if (zoomHint) zoomHint.innerHTML = '<span style="color:#16a34a;font-weight:600;">โหมดไอคอนต้นไม้เดี่ยว (คลิกดูรายละเอียดได้)</span>';
+            treeRecordsWithPopup.forEach(({ tree, treeId, popupContent, selectedIcon }) => {
+              const marker = L.marker([tree.latitude, tree.longitude], { icon: selectedIcon }).addTo(treeLayerGroup).bindPopup(popupContent);
+              bindPopupSwiperAndChart(marker, treeId, tree);
+              const k = tree.name.trim().toLowerCase();
+              if (!mapMarkers[k]) mapMarkers[k] = marker;
+            });
+            return;
+          }
+
+          if (zoomHint) zoomHint.textContent = `ซูมเข้าใกล้ (≥ ${INDIVIDUAL_TREE_ZOOM}) เพื่อดูไอคอนต้นไม้แยกเดี่ยว`;
+
+          const gridDeg = currentZoom <= 17 ? 0.00055 : currentZoom === 18 ? 0.00032 : 0.00018;
+          const buckets = new Map();
+          treeRecordsWithPopup.forEach(item => {
+            const { tree, zone } = item;
+            const bucketKey = `${zone}|${Math.round(tree.longitude / gridDeg)}|${Math.round(tree.latitude / gridDeg)}`;
+            if (!buckets.has(bucketKey)) buckets.set(bucketKey, { zone, items: [] });
+            buckets.get(bucketKey).items.push(item);
+          });
+
+          buckets.forEach(bucket => {
+            const { zone, items } = bucket;
+            const avgLat = items.reduce((s, x) => s + x.tree.latitude, 0) / items.length;
+            const avgLng = items.reduce((s, x) => s + x.tree.longitude, 0) / items.length;
+            const color = getZoneColor(zone);
+            const count = items.length;
+            const size = count >= 20 ? 52 : count >= 8 ? 46 : 40;
+
+            const clusterIcon = L.divIcon({
+              className: 'zone-cluster-icon',
+              iconSize: [size, size], iconAnchor: [size / 2, size / 2],
+              html: `<div class="zone-cluster-bubble" style="--zone-color:${color};--bubble-size:${size}px;"><span class="zone-cluster-count">${count}</span><span class="zone-cluster-label">${zone}</span></div>`
+            });
+
+            const clusterMarker = L.marker([avgLat, avgLng], { icon: clusterIcon }).addTo(treeLayerGroup);
+            clusterMarker.on('click', function () {
+              const bounds = L.latLngBounds(items.map(x => [x.tree.latitude, x.tree.longitude]));
+              const nextZoom = Math.min(userMap.getMaxZoom() || 22, Math.max(currentZoom + 2, INDIVIDUAL_TREE_ZOOM));
+              if (items.length === 1) userMap.setView([avgLat, avgLng], INDIVIDUAL_TREE_ZOOM);
+              else userMap.fitBounds(bounds.pad(0.2), { maxZoom: nextZoom });
+            });
+
+            items.forEach(({ tree }) => {
+              const k = tree.name.trim().toLowerCase();
+              if (!mapMarkers[k]) mapMarkers[k] = clusterMarker;
+            });
+          });
+        }
+
+        userMap.options.maxZoom = 22;
+        userMap.on('zoomend moveend', () => { if (treeRecordsWithPopup.length > 0) renderZoomAwareMarkers(); });
+
+        async function loadCsvTreesFromIndex() {
+          try {
+            const res = await fetch('index.html', { cache: 'no-store' });
+            if (!res.ok) return null;
+            const text = await res.text();
+            const match = text.match(/const csvTreesData\s*=\s*(\[[\s\S]*?\]);/);
+            if (!match) return null;
+            return JSON.parse(match[1]);
+          } catch (e) { return null; }
+        }
+
+        let sidebarSelectedId = null;
+
+        function populateSidebarFilters(trees) {
+          const zoneSelect = document.getElementById('sidebarZoneFilter');
+          const familySelect = document.getElementById('sidebarFamilyFilter');
+          if (!zoneSelect || !familySelect) return;
+
+          const zoneCounts = {}, familyCounts = {};
+          trees.forEach(t => {
+            if (!t.latitude || !t.longitude) return;
+            const z = getZoneKey(t);
+            if (z) zoneCounts[z] = (zoneCounts[z] || 0) + 1;
+            const f = (t.family || '').trim();
+            if (f) familyCounts[f] = (familyCounts[f] || 0) + 1;
+          });
+
+          const zones = Object.keys(zoneCounts).sort((a, b) => (parseInt(a.replace(/\D+/g, ''), 10) || 999) - (parseInt(b.replace(/\D+/g, ''), 10) || 999));
+          const families = Object.keys(familyCounts).sort((a, b) => a.localeCompare(b, 'th'));
+
+          zoneSelect.innerHTML = '<option value="">ทุกโซน (Zone)</option>' + zones.map(z => `<option value="${z}">โซน ${z} (${zoneCounts[z]})</option>`).join('');
+          familySelect.innerHTML = '<option value="">ทุกวงศ์ (Family)</option>' + families.map(f => `<option value="${f}">${f} (${familyCounts[f]})</option>`).join('');
+        }
+
+        function renderSidebarList(trees) {
+          const listEl = document.getElementById('sidebarTreeList');
+          const countEl = document.getElementById('sidebarResultCount');
+          if (!listEl || !countEl) return;
+          countEl.textContent = `พบ ${trees.length} รายการ`;
+          if (!trees.length) {
+            listEl.innerHTML = '<div class="text-center text-muted py-4" style="font-size:12px;">ไม่พบพรรณไม้ที่ตรงกับเงื่อนไข</div>';
+            return;
+          }
+          listEl.innerHTML = trees.map(t => {
+            const id = t._id || t.id || t.localId || '';
+            const zone = getZoneKey(t);
+            const tag = t.tagNumber || '';
+            const isActive = sidebarSelectedId && String(sidebarSelectedId) === String(id);
+            const safeName = String(t.name || '').replace(/'/g, "\\'");
+            const imageCandidates = getTreeImageCandidates(t);
+            const primaryImage = imageCandidates[0] || '';
+            const fallbackQueue = JSON.stringify(imageCandidates.slice(1)).replace(/"/g, '&quot;');
+            return `
+              <div class="tree-list-card ${isActive ? 'active' : ''}" data-tree-id="${id}" onclick="selectTreeFromSidebar('${id}', '${safeName}', ${t.latitude}, ${t.longitude})">
+                <div class="tree-card-thumb-wrap">
+                  ${primaryImage
+                    ? `<img class="tree-card-thumb" src="${primaryImage}" data-fallbacks="${fallbackQueue}" alt="${t.name || 'ต้นไม้'}" loading="lazy" onerror="handleTreeImgError(this)">`
+                    : `<i class="fa-solid fa-seedling"></i>`
+                  }
+                </div>
+                <div class="tree-card-content">
+                  <div class="tree-card-top">
+                    <h4 class="tree-card-name">${t.name || 'ไม่ระบุชื่อ'}</h4>
+                    ${tag ? `<span class="tree-tag-badge">${tag}</span>` : ''}
+                  </div>
+                  <div class="tree-card-sci">${t.sciName || '-'}</div>
+                  <div class="tree-card-meta">
+                    <span class="tree-zone-pill">โซน ${zone}</span>
+                    <span class="tree-family-text">${t.family || '-'}</span>
+                  </div>
+                </div>
+              </div>
+            `;
+          }).join('');
+        }
+
+        window.filterSidebarTrees = function () {
+          const q = (document.getElementById('sidebarSearchInput')?.value || '').trim().toLowerCase();
+          const zoneVal = document.getElementById('sidebarZoneFilter')?.value || '';
+          const familyVal = document.getElementById('sidebarFamilyFilter')?.value || '';
+          const filtered = globalTreesData.filter(t => {
+            if (!t.latitude || !t.longitude) return false;
+            if (zoneVal && getZoneKey(t) !== zoneVal) return false;
+            if (familyVal && (t.family || '').trim() !== familyVal) return false;
+            if (q) {
+              const hay = `${t.name || ''} ${t.tagNumber || ''} ${t.sciName || ''} ${t.family || ''}`.toLowerCase();
+              if (!hay.includes(q)) return false;
+            }
+            return true;
+          });
+          renderSidebarList(filtered);
+        };
+
+        window.selectTreeFromSidebar = function (id, name, lat, lng) {
+          sidebarSelectedId = id;
+          document.querySelectorAll('.tree-list-card').forEach(el => el.classList.toggle('active', el.dataset.treeId === String(id)));
+          window.navigateToTree(name, lat, lng);
+          window.drawRouteToTree(name, lat, lng, true);
+        };
+
+        async function loadSystemData() {
+          try {
+            let savedTrees = [];
+            const parsedIndexTrees = await loadCsvTreesFromIndex();
+            const csvTreesData = Array.isArray(parsedIndexTrees) && parsedIndexTrees.length > 0
+              ? parsedIndexTrees
+              : [
+                  {"id": "csv-A1001", "tagNumber": "A1001", "zone": "A1", "name": "ชมพู่มะเหมี่ยว", "sciName": "Syzygium malaccense", "family": "Myrtaceae", "latitude": 16.741797, "longitude": 100.194405, "source": "csv"},
+                  {"id": "csv-A1002", "tagNumber": "A1002", "zone": "A1", "name": "ประดู่บ้าน", "sciName": "Pterocarpus indicus", "family": "Fabaceae", "latitude": 16.741939, "longitude": 100.194435, "source": "csv"},
+                  {"id": "csv-A1024", "tagNumber": "A1024", "zone": "A1", "name": "กันเกรา", "sciName": "Cyrtophyllum fragrans", "family": "Gentianaceae", "latitude": 16.741641, "longitude": 100.194475, "source": "csv"}
+                ];
+
+            savedTrees = savedTrees.concat(csvTreesData.map(t => ({
+              ...t, latitude: parseFloat(t.latitude), longitude: parseFloat(t.longitude), isProofApproved: false
+            })));
+
+            try {
+              const treeResponse = await fetch('http://127.0.0.1:5000/api/trees');
+              if (treeResponse.ok) {
+                const apiTrees = await treeResponse.json();
+                savedTrees = savedTrees.concat(apiTrees.map(t => ({
+                  ...t, latitude: parseFloat(t.latitude || t.lat || 0), longitude: parseFloat(t.longitude || t.lng || 0), isProofApproved: false
+                })));
+              }
+            } catch (e) {}
+
+            const proofApprovedTrees = JSON.parse(localStorage.getItem('approvedMapTrees')) || [];
+            savedTrees = savedTrees.concat(proofApprovedTrees.map(t => ({
+              ...t, latitude: parseFloat(t.latitude || t.lat || 0), longitude: parseFloat(t.longitude || t.lng || 0), isProofApproved: true
+            })));
+
+            globalTreesData = savedTrees;
+            treeRecordsWithPopup = [];
+            renderZoneLegend(savedTrees);
+            populateSidebarFilters(savedTrees);
+            renderSidebarList(savedTrees);
+
+            savedTrees.forEach(tree => {
+              if (!tree.latitude || !tree.longitude) return;
+              const leafInfo = tree.leaf || '-';
+              const flowerInfo = tree.flower || '-';
+              const trunkInfo = tree.trunk || '-';
+              const localNameInfo = tree.localName || '-';
+              const engNameInfo = tree.engName || '-';
+              const familyInfo = tree.family || '-';
+              const scientificName = tree.sciName || 'ไม่ระบุชื่อวิทยาศาสตร์';
+              const bloomSeason = (tree.bloomStart && tree.bloomEnd)
+                ? `${thaiMonths[tree.bloomStart - 1]} - ${thaiMonths[tree.bloomEnd - 1]}`
+                : '-';
+
+              const treeId = tree._id || tree.id || tree.localId || `local-${Math.random().toString(36).substr(2, 9)}`;
+              const shareUrl = encodeURIComponent(window.location.href);
+              const selectedIcon = tree.isProofApproved ? sproutTreeIcon : defaultTreeIcon;
+              const imageCandidates = getTreeImageCandidates(tree);
+              const primaryImage = imageCandidates[0] || '';
+              const fallbackQueue = JSON.stringify(imageCandidates.slice(1)).replace(/"/g, '&quot;');
+
+              const popupContent = `
+                <div class="tree-popup swiper-container" id="swiper-${treeId}">
+                  <div class="swiper-wrapper">
+                    <div class="swiper-slide">
+                      ${primaryImage ? `<div class="tree-popup-img-container"><img src="${primaryImage}" data-fallbacks="${fallbackQueue}" alt="${tree.name}" onerror="handleTreeImgError(this)"></div>` : ''}
+                      <div class="tree-popup-body">
+                        <div style="display:flex;justify-content:space-between;align-items:center;border-bottom:2px solid #28a745;padding-bottom:6px;margin-bottom:4px;">
+                          <h3 style="font-size:16px;font-weight:600;color:#2c3e50;">${tree.name.startsWith('ต้น') ? tree.name : 'ต้น' + tree.name}</h3>
+                          <span style="font-size:10px;background:#e8f5e9;color:#28a745;padding:2px 6px;border-radius:10px;font-weight:bold;">ปัดขวาดูสถิติ ➡️</span>
+                        </div>
+                        <div class="scientific-name">${scientificName}</div>
+                        <div class="features-grid">
+                          <div class="feature-item"><i class="fa-solid fa-language"></i> <span><b>ชื่อท้องถิ่น:</b> ${localNameInfo}</span></div>
+                          <div class="feature-item"><i class="fa-solid fa-globe"></i> <span><b>English:</b> ${engNameInfo}</span></div>
+                          <div class="feature-item"><i class="fa-solid fa-dna"></i> <span><b>วงศ์/สกุล:</b> ${familyInfo}</span></div>
+                          <div class="feature-item"><i class="fa-solid fa-leaf"></i> <span><b>ใบ:</b> ${leafInfo}</span></div>
+                          <div class="feature-item"><i class="fa-solid fa-sun-plant-wilt"></i> <span><b>ดอก:</b> ${flowerInfo}</span></div>
+                          <div class="feature-item"><i class="fa-solid fa-calendar-days"></i> <span><b>ช่วงออกดอก:</b> ${bloomSeason}</span></div>
+                          <div class="feature-item"><i class="fa-solid fa-tree"></i> <span><b>ลำต้น/ผล:</b> ${trunkInfo}</span></div>
+                        </div>
+                        <div class="info-section"><span class="info-title text-benefit"><i class="fa-solid fa-circle-plus"></i> ประโยชน์:</span> ${tree.benefit || '-'}</div>
+                        <div class="info-section"><span class="info-title text-harm"><i class="fa-solid fa-circle-minus"></i> โทษ/ข้อควรระวัง:</span> ${tree.harm || '-'}</div>
+                        <div class="location-info">
+                          <span><i class="fa-solid fa-location-dot"></i> (${tree.latitude.toFixed(5)}, ${tree.longitude.toFixed(5)})</span>
+                          <a href="${buildGoogleMapsUrl(tree.latitude, tree.longitude, tree.name.startsWith('ต้น') ? tree.name : 'ต้น' + tree.name)}" target="_blank" rel="noopener" class="gmap-link-btn">Google Maps</a>
+                        </div>
+                      </div>
+                    </div>
+                    <div class="swiper-slide" style="background:#fff;">
+                      <div class="chart-slide-container">
+                        <div class="popup-chart-wrapper"><canvas id="chart-${treeId}"></canvas></div>
+                      </div>
+                    </div>
+                    <div class="swiper-slide" style="background:#fff;">
+                      <div class="tree-popup-body" style="padding:22px 15px;text-align:center;">
+                        <h4 style="margin:0 0 12px 0;font-size:15px;font-weight:600;color:#2c3e50;">แชร์เรื่องราว "ต้น${tree.name}"</h4>
+                        <a href="https://social-plugins.line.me/lineit/share?url=${shareUrl}" target="_blank" class="gmap-link-btn">LINE Share</a>
+                      </div>
+                    </div>
+                  </div>
+                  <div class="swiper-pagination" style="position:relative;bottom:8px;"></div>
+                </div>
+              `;
+              treeRecordsWithPopup.push({ tree, treeId, zone: getZoneKey(tree), popupContent, selectedIcon });
+            });
+
+            renderZoomAwareMarkers();
+          } catch (err) { console.error(err); }
+        }
+
+        function renderBellCurveChart(treeId) {
+          const canvasElement = document.getElementById(`chart-${treeId}`);
+          if (!canvasElement) return;
+          const ctx = canvasElement.getContext('2d');
+          const treeData = globalTreesData.find(t => (t._id === treeId || t.id === treeId || t.localId === treeId));
+          let startMonth = (treeData && treeData.bloomStart) ? parseInt(treeData.bloomStart) : 3;
+          let endMonth = (treeData && treeData.bloomEnd) ? parseInt(treeData.bloomEnd) : 5;
+          if (endMonth < startMonth) endMonth += 12;
+          const mean = (startMonth - 1 + endMonth - 1) / 2;
+          const stdDev = Math.max(0.8, (endMonth - startMonth + 1) / 3.5);
+          const monthsLabels = ["ม.ค.", "ก.พ.", "มี.ค.", "เม.ย.", "พ.ค.", "มิ.ย.", "ก.ค.", "ส.ค.", "ก.ย.", "ต.ค.", "พ.ย.", "ธ.ค."];
+          const chartDataPoints = monthsLabels.map((_, i) => Math.exp(-0.5 * Math.pow((i - mean) / stdDev, 2)));
+          window.activeTreeCharts = window.activeTreeCharts || {};
+          if (window.activeTreeCharts[treeId]) window.activeTreeCharts[treeId].destroy();
+          window.activeTreeCharts[treeId] = new Chart(ctx, {
+            type: 'line',
+            data: { labels: monthsLabels, datasets: [{ data: chartDataPoints, borderColor: '#007bff', borderWidth: 3, fill: true, backgroundColor: 'rgba(135, 206, 250, 0.55)', tension: 0.4 }] },
+            options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } } }
+          });
+        }
+
+        window.navigateToTree = function (name, lat, lng) {
+          userMap.setView([lat, lng], INDIVIDUAL_TREE_ZOOM);
+          setTimeout(() => {
+            const targetKey = name.trim().toLowerCase();
+            if (mapMarkers[targetKey] && mapMarkers[targetKey].getPopup()) mapMarkers[targetKey].openPopup();
+          }, 250);
+        };
+
+        window.closeNearbyTreesPanel = function () {
+          const panel = document.getElementById('nearbyTreesPanel');
+          if (panel) panel.classList.remove('open');
+          if (nearbyRadiusCircle) { userMap.removeLayer(nearbyRadiusCircle); nearbyRadiusCircle = null; }
+        };
+
+        function renderNearbyRadiusCircle(lat, lng, radiusMeters) {
+          if (nearbyRadiusCircle) userMap.removeLayer(nearbyRadiusCircle);
+          nearbyRadiusCircle = L.circle([lat, lng], {
+            radius: radiusMeters, color: '#15803d', weight: 2.5,
+            fillColor: '#22c55e', fillOpacity: 0.16, dashArray: '6, 4'
+          }).addTo(userMap);
+        }
+
+        window.showNearbyTrees = async function (radiusMeters = 5) {
+          const panel = document.getElementById('nearbyTreesPanel');
+          const listEl = document.getElementById('nearbyTreesList');
+          const subEl = document.getElementById('nearbyPanelSub');
+          if (panel) panel.classList.add('open');
+          if (subEl) subEl.textContent = `รัศมี ${radiusMeters} เมตร — กำลังตรวจสอบพิกัด...`;
+          if (listEl) listEl.innerHTML = '<div class="text-muted" style="font-size:12px;">กำลังดึงพิกัดของคุณ...</div>';
+
+          if (!userLocationCoords) {
+            const located = await window.locateUserPosition(false);
+            if (!located || !userLocationCoords) {
+              const center = userMap.getCenter();
+              updateUserLocationMarker(center.lat, center.lng, 10, false);
+              if (subEl) subEl.textContent = `รัศมี ${radiusMeters} เมตร (ใช้จุดกึ่งกลางแผนที่ชั่วคราว)`;
+            }
+          }
+
+          const originLat = userLocationCoords.lat;
+          const originLng = userLocationCoords.lng;
+          renderNearbyRadiusCircle(originLat, originLng, radiusMeters);
+          userMap.setView([originLat, originLng], 20);
+
+          const originLatLng = L.latLng(originLat, originLng);
+          const nearby = globalTreesData
+            .filter(t => Number.isFinite(parseFloat(t.latitude)) && Number.isFinite(parseFloat(t.longitude)))
+            .map(t => {
+              const lat = parseFloat(t.latitude);
+              const lng = parseFloat(t.longitude);
+              return { tree: t, lat, lng, distMeters: originLatLng.distanceTo(L.latLng(lat, lng)) };
+            })
+            .filter(item => item.distMeters <= radiusMeters)
+            .sort((a, b) => a.distMeters - b.distMeters);
+
+          if (subEl) subEl.textContent = `รัศมี ${radiusMeters} เมตร • พบ ${nearby.length} ต้น`;
+
+          if (!nearby.length) {
+            if (listEl) {
+              listEl.innerHTML = `
+                <div style="font-size:12.5px;color:#4b5563;padding:8px 2px;">
+                  ไม่พบพรรณไม้ในรัศมี ${radiusMeters} เมตรจากพิกัดปัจจุบัน
+                  <div style="margin-top:8px;">
+                    <button type="button" class="btn btn-sm btn-outline-success" onclick="enablePickOriginMode()">
+                      จิ้มจุดเริ่มต้นบนแผนที่เพื่อทดสอบ
+                    </button>
+                  </div>
+                </div>
+              `;
+            }
+            return;
+          }
+
+          if (listEl) {
+            listEl.innerHTML = nearby.map(({ tree, lat, lng, distMeters }) => {
+              const safeName = String(tree.name || 'ไม่ระบุชื่อ').replace(/'/g, "\\'");
+              const tagText = tree.tagNumber ? ` • รหัส ${tree.tagNumber}` : '';
+              const zoneText = getZoneKey(tree);
+              return `
+                <div class="nearby-tree-card" onclick="window.navigateToTree('${safeName}', ${lat}, ${lng}); window.drawRouteToTree('${safeName}', ${lat}, ${lng}, false);">
+                  <div class="nearby-tree-top">
+                    <span class="nearby-tree-name">${tree.name || 'ไม่ระบุชื่อ'}</span>
+                    <span class="nearby-dist-pill">${distMeters.toFixed(1)} ม.</span>
+                  </div>
+                  <div class="nearby-tree-meta">โซน ${zoneText}${tagText}${tree.sciName ? ` • <i>${tree.sciName}</i>` : ''}</div>
+                </div>
+              `;
+            }).join('');
+          }
+        };
+
+        setTimeout(function () {
+          userMap.invalidateSize();
+          loadSystemData();
+          if (navigator.geolocation) {
+            navigator.geolocation.getCurrentPosition(
+              (pos) => updateUserLocationMarker(pos.coords.latitude, pos.coords.longitude, pos.coords.accuracy || 0, false),
+              () => {}
+            );
+          }
+        }, 300);
+      });
+    </script>
+  </body>
+</html>

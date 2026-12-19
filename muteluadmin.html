@@ -1,0 +1,383 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Scientry System - เพิ่มข้อมูลต้นไม้สายมู</title>
+    
+    <link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+
+    <style>
+        :root {
+            --primary: #27ae60;
+            --primary-light: #e8f5e9;
+            --dark: #2c3e50;
+            --text-muted: #7f8c8d;
+            --bg-light: #f8f9fa;
+            --radius: 12px;
+            --mutelu: #9b59b6;
+            --mutelu-light: #f3e5f5;
+        }
+
+        * {
+            box-sizing: border-box;
+            font-family: 'Sarabun', sans-serif;
+        }
+
+        body {
+            margin: 0;
+            padding: 0;
+            background-color: #fafafa;
+            color: var(--dark);
+        }
+
+        .top-bar {
+            background-color: white;
+            color: var(--dark);
+            height: 70px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 40px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.04);
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+        }
+        .brand-section {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-size: 20px;
+            font-weight: 600;
+            color: var(--mutelu);
+            text-decoration: none;
+        }
+
+        .main-container {
+            max-width: 700px;
+            margin: 40px auto;
+            padding: 0 20px;
+        }
+
+        .form-card {
+            background: white;
+            padding: 30px;
+            border-radius: var(--radius);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.05);
+            border: 1px solid #eef2f5;
+        }
+
+        .section-title {
+            font-size: 22px;
+            font-weight: 600;
+            margin-bottom: 25px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            color: var(--mutelu);
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            font-size: 14px;
+            font-weight: 500;
+            margin-bottom: 8px;
+            color: var(--dark);
+        }
+
+        .form-control {
+            width: 100%;
+            padding: 12px 16px;
+            font-size: 14px;
+            border-radius: 8px;
+            border: 1px solid #dcdde1;
+            background-color: #ffffff;
+            color: var(--dark);
+            transition: all 0.2s ease;
+        }
+
+        .form-control:focus {
+            outline: none;
+            border-color: var(--mutelu);
+            box-shadow: 0 0 0 3px rgba(155, 89, 182, 0.15);
+        }
+
+        /* 📸 โซนอัปโหลดรูปและพรีวิว */
+        .image-upload-zone {
+            background: #fdfdfd;
+            border: 2px dashed #ccc;
+            padding: 20px;
+            border-radius: 8px;
+            text-align: center;
+            margin-bottom: 10px;
+        }
+        .image-preview {
+            max-width: 100%;
+            height: 180px;
+            object-fit: cover;
+            border-radius: 6px;
+            display: none;
+            margin: 15px auto 0 auto;
+            border: 1px solid #ddd;
+        }
+
+        /* 📊 สไตล์พิเศษสำหรับฟิลด์ข้อมูลกราฟ */
+        .graph-data-box {
+            background-color: #fcf8ff;
+            border: 1px dashed var(--mutelu);
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+        }
+        .graph-input-row {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 10px;
+        }
+        .graph-input-row:last-child {
+            margin-bottom: 0;
+        }
+
+        .btn-submit {
+            background: linear-gradient(135deg, var(--mutelu), #8e44ad);
+            color: white;
+            border: none;
+            padding: 14px 20px;
+            font-size: 15px;
+            font-weight: 600;
+            border-radius: 8px;
+            cursor: pointer;
+            width: 100%;
+            box-shadow: 0 4px 15px rgba(155, 89, 182, 0.3);
+            transition: all 0.2s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .btn-submit:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 6px 20px rgba(155, 89, 182, 0.4);
+        }
+
+        /* 🎉 กล่องแจ้งเตือนความสำเร็จดีไซน์แอปโมเดิร์น */
+        .success-box {
+            margin-top: 30px;
+            display: none;
+            background: #ffffff;
+            color: var(--dark);
+            padding: 25px;
+            border-radius: var(--radius);
+            border: 1px solid #27ae60;
+            box-shadow: 0 10px 30px rgba(39, 174, 96, 0.08);
+            text-align: center;
+        }
+        .success-icon {
+            font-size: 40px;
+            color: #27ae60;
+            margin-bottom: 10px;
+        }
+    </style>
+</head>
+<body>
+
+    <header class="top-bar">
+        <a href="index.html" class="brand-section">
+            <i class="fa-solid fa-wand-magic-sparkles"></i>
+            <span>Scientry Mutelu Admin</span>
+        </a>
+    </header>
+
+    <div class="main-container">
+        <div class="form-card">
+            <h2 class="section-title">
+                <i class="fa-solid fa-circle-plus"></i> เพิ่มข้อมูลชนิดพรรณไม้สายมูใหม่
+            </h2>
+            
+            <form id="muteluForm" onsubmit="sendAndGenerateMuteluCard(event)">
+                <div class="form-group">
+                    <label><i class="fa-solid fa-tree"></i> ชื่อต้นไม้ (เช่น ต้นนางกวัก)</label>
+                    <input type="text" id="treeName" class="form-control" placeholder="กรอกชื่อพรรณไม้..." required>
+                </div>
+
+                <div class="form-group">
+                    <label><i class="fa-solid fa-microscope"></i> ชื่อวิทยาศาสตร์ (เช่น Alocasia cucullata)</label>
+                    <input type="text" id="sciName" class="form-control" placeholder="กรอกชื่อวิทยาศาสตร์..." required>
+                </div>
+
+                <!-- 📸 ส่วนเลือกรูปภาพ (เลือกจากเครื่อง หรือ แปะลิงก์) -->
+                <div class="form-group">
+                    <label><i class="fa-solid fa-image"></i> รูปภาพพรรณไม้</label>
+                    <div class="image-upload-zone">
+                        <span style="font-size: 13px; color: var(--text-muted);">เลือกภาพจากเครื่องคอมพิวเตอร์ของคุณ:</span>
+                        <input type="file" id="imageFile" class="form-control" accept="image/*" onchange="previewFileImage(this)" style="margin: 8px 0;">
+                        
+                        <div style="margin: 10px 0; font-size: 12px; color: #aaa;">-- หรือใส่อาร์แอลรูปภาพกรณีไม่มีไฟล์ --</div>
+                        
+                        <input type="url" id="imgUrl" class="form-control" placeholder="https://images.unsplash.com/..." oninput="previewUrlImage(this.value)">
+                        
+                        <!-- รูปภาพตัวอย่าง -->
+                        <img id="imgPreview" class="image-preview" alt="ตัวอย่างรูปภาพ">
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label><i class="fa-solid fa-gem"></i> ป้ายเด่น/พุทธคุณหลัก (เช่น 🔮 เมตตามหานิยม, 💰 เรียกทรัพย์รับโชค)</label>
+                    <input type="text" id="badgeText" class="form-control" placeholder="ระบุพุทธคุณหลักเสริมมงคล..." required>
+                </div>
+
+                <div class="form-group">
+                    <label><i class="fa-solid fa-scroll"></i> พุทธคุณสายมูและรายละเอียด</label>
+                    <textarea id="fortuneDetail" class="form-control" rows="4" placeholder="อธิบายความเชื่อ พุทธคุณทางใจในการปลูก..." required></textarea>
+                </div>
+
+                <div class="form-group">
+                    <label><i class="fa-solid fa-compass"></i> แหล่งหล้าหาต้นมู (พิกัดของดี)</label>
+                    <input type="text" id="auspiciousDirection" class="form-control" placeholder="ระบุทิศที่เป็นมงคล..." required>
+                </div>
+
+                <div class="form-group">
+                    <label><i class="fa-solid fa-cake-candles"></i> สิ่งที่นิยม / ของไหว้</label>
+                    <input type="text" id="auspiciousDay" class="form-control" placeholder="ระบุของไหว้หรือสิ่งที่ต้นไม้โปรดปราน..." required>
+                </div>
+
+                <!-- 📊 ส่วนข้อมูลกราฟสถิติของไหว้ -->
+                <div class="form-group">
+                    <label><i class="fa-solid fa-chart-bar"></i> ตั้งค่าข้อมูลกราฟความสำเร็จประจำต้นไม้ (สูงสุด 4 รายการ)</label>
+                    <div class="graph-data-box">
+                        <div class="graph-input-row">
+                            <input type="text" class="form-control item-label" placeholder="ของไหว้ชิ้นที่ 1 (เช่น น้ำแดง)" required>
+                            <input type="number" class="form-control item-value" placeholder="โอกาสสำเร็จ % (0-100)" min="0" max="100" style="width: 180px;" required>
+                        </div>
+                        <div class="graph-input-row">
+                            <input type="text" class="form-control item-label" placeholder="ของไหว้ชิ้นที่ 2 (เช่น ขนมไทย)" required>
+                            <input type="number" class="form-control item-value" placeholder="โอกาสสำเร็จ %" min="0" max="100" style="width: 180px;" required>
+                        </div>
+                        <div class="graph-input-row">
+                            <input type="text" class="form-control item-label" placeholder="ของไหว้ชิ้นที่ 3" required>
+                            <input type="number" class="form-control item-value" placeholder="โอกาสสำเร็จ %" min="0" max="100" style="width: 180px;" required>
+                        </div>
+                        <div class="graph-input-row">
+                            <input type="text" class="form-control item-label" placeholder="ของไหว้ชิ้นที่ 4" required>
+                            <input type="number" class="form-control item-value" placeholder="โอกาสสำเร็จ %" min="0" max="100" style="width: 180px;" required>
+                        </div>
+                    </div>
+                </div>
+
+                <button type="submit" class="btn-submit">
+                    <i class="fa-solid fa-paper-plane"></i> บันทึกพรรณไม้เข้าสู่ระบบเรียลไทม์
+                </button>
+            </form>
+        </div>
+
+        <!-- 🟢 ส่วนแสดงผลแบบแอปพลิเคชันยุคใหม่ (ไม่โชว์แผงโค้ด) -->
+        <div class="success-box" id="successBox">
+            <div class="success-icon"><i class="fa-solid fa-circle-check"></i></div>
+            <h3 style="margin: 0 0 8px 0; color: #27ae60;">บันทึกข้อมูลพรรณไม้สำเร็จแล้ว!</h3>
+            <p style="font-size: 13px; color: var(--text-muted); margin: 0 0 15px 0;">ข้อมูลสถิติกราฟและพุทธคุณถูกจัดส่งขึ้นระบบส่วนกลางแล้ว คุณสามารถเปิดหน้าเว็บหลัก <b>muteku.html</b> เพื่อตรวจเช็กการ์ดใบใหม่ได้ทันที</p>
+        </div>
+    </div>
+
+    <script>
+        let finalImageBase64 = ""; // ตัวแปรเก็บข้อมูลภาพตัวเต็ม
+
+        // ฟังก์ชันพรีวิวและแปลงไฟล์รูปภาพจากเครื่องเป็น Base64
+        function previewFileImage(input) {
+            const file = input.files[0];
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    const preview = document.getElementById('imgPreview');
+                    preview.src = e.target.result;
+                    preview.style.display = 'block';
+                    finalImageBase64 = e.target.result; 
+                    document.getElementById('imgUrl').value = ""; 
+                }
+                reader.readAsDataURL(file);
+            }
+        }
+
+        // ฟังก์ชันพรีวิวกรณีผู้ใช้เลือกใส่ URL แทน
+        function previewUrlImage(url) {
+            const preview = document.getElementById('imgPreview');
+            if (url.trim() !== "") {
+                preview.src = url;
+                preview.style.display = 'block';
+                finalImageBase64 = url; 
+                document.getElementById('imageFile').value = ""; 
+            } else {
+                preview.style.display = 'none';
+                finalImageBase64 = "";
+            }
+        }
+
+        async function sendAndGenerateMuteluCard(event) {
+            event.preventDefault();
+
+            // ตรวจสอบว่าเลือกรูปหรือยัง
+            if (!finalImageBase64) {
+                alert("❌ กรุณาเลือกไฟล์ภาพจากเครื่อง หรือ ใส่ลิงก์ URL รูปภาพก่อนครับ");
+                return;
+            }
+
+            const treeName = document.getElementById('treeName').value;
+            const sciName = document.getElementById('sciName').value;
+            const badgeText = document.getElementById('badgeText').value;
+            const fortuneDetail = document.getElementById('fortuneDetail').value;
+            const direction = document.getElementById('auspiciousDirection').value;
+            const day = document.getElementById('auspiciousDay').value;
+
+            const labelsArray = Array.from(document.querySelectorAll('.item-label')).map(input => input.value);
+            const valuesArray = Array.from(document.querySelectorAll('.item-value')).map(input => parseInt(input.value) || 0);
+
+            const payload = {
+                treeName,
+                sciName,
+                imgUrl: finalImageBase64,
+                badgeText,
+                fortuneDetail,
+                direction,
+                day,
+                chartLabels: labelsArray,
+                chartValues: valuesArray
+            };
+
+            try {
+                const response = await fetch('http://127.0.0.1:5000/api/muteku', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify(payload)
+                });
+
+                const result = await response.json();
+
+                if (response.ok) {
+                    // เปิดใช้งานกล่องข้อความสำเร็จแบบคลีน
+                    document.getElementById('successBox').style.display = 'block';
+                    document.getElementById('successBox').scrollIntoView({ behavior: 'smooth' });
+
+                    // รีเซ็ตฟอร์มและรูปพรีวิวทั้งหมดให้พร้อมกรอกต้นถัดไป
+                    document.getElementById('muteluForm').reset();
+                    document.getElementById('imgPreview').style.display = 'none';
+                    finalImageBase64 = "";
+                } else {
+                    alert('❌ ไม่สามารถบันทึกได้: ' + result.message);
+                }
+
+            } catch (error) {
+                console.error('Fetch Error:', error);
+                alert('❌ ไม่สามารถเชื่อมต่อกับเซิร์ฟเวอร์ Backend ได้ กรุณาตรวจสอบการรันเซิร์ฟเวอร์หลังบ้านพอร์ต 5000');
+            }
+        }
+    </script>
+</body>
+</html>

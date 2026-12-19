@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>รายการตรวจสอบ - Minimal Plant Tracker</title>
+    <style>
+        :root {
+            --bg-color: #f4f7f3; 
+            --card-bg: rgba(255, 255, 255, 0.95);
+            --accent-color: #6b8e23; 
+            --text-color: #2e442d;
+            --sidebar-width: 240px;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+
+        body {
+            background-color: var(--bg-color);
+            background-image: radial-gradient(#e3ebe1 1px, transparent 1px);
+            background-size: 20px 20px;
+            color: var(--text-color);
+            display: flex;
+            min-height: 100vh;
+        }
+
+        /* SIDEBAR MENU */
+        .sidebar {
+            width: var(--sidebar-width);
+            background: #ffffff;
+            border-right: 1px solid rgba(107, 142, 35, 0.1);
+            padding: 30px 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 40px;
+            position: fixed;
+            height: 100vh;
+            z-index: 1000;
+        }
+
+        .brand { font-size: 20px; font-weight: 600; color: var(--accent-color); display: flex; align-items: center; gap: 10px; }
+        .menu-list { list-style: none; display: flex; flex-direction: column; gap: 10px; }
+        .menu-link { text-decoration: none; }
+        
+        .menu-item {
+            padding: 12px 18px; border-radius: 12px; cursor: pointer; font-size: 15px;
+            font-weight: 500; transition: all 0.2s ease; color: #617760;
+        }
+
+        .menu-item:hover, .menu-item.active { background-color: #edf2ec; color: var(--accent-color); }
+
+        /* MAIN CONTENT */
+        .main-content { margin-left: var(--sidebar-width); padding: 40px; width: calc(100% - var(--sidebar-width)); max-width: 1200px; }
+        .page-title { font-weight: 500; margin-bottom: 30px; font-size: 26px; letter-spacing: -0.5px; }
+
+        /* PROOF CONTAINER & CARDS */
+        .proof-container { display: flex; flex-direction: column; gap: 20px; }
+        .proof-card { display: grid; grid-template-columns: 200px 1fr auto; gap: 25px; background: var(--card-bg); padding: 25px; border-radius: 20px; box-shadow: 0 8px 20px rgba(107, 142, 35, 0.02); align-items: center; border: 1px solid rgba(107, 142, 35, 0.05); }
+        .plant-img { width: 100%; height: 160px; object-fit: cover; border-radius: 12px; border: 1px solid #e2e8f0; }
+        
+        .plant-details h3 { font-size: 22px; margin-bottom: 12px; color: #2e442d; display: flex; align-items: center; gap: 10px; }
+        .plant-details p { font-size: 14px; margin-bottom: 6px; color: #556b54; line-height: 1.4; }
+        .plant-details strong { color: #3f593e; }
+        
+        .action-btns { display: flex; flex-direction: column; gap: 10px; min-width: 120px; }
+        .btn { padding: 10px 18px; border: none; border-radius: 10px; cursor: pointer; font-weight: 600; font-size: 14px; transition: all 0.2s ease; }
+        .btn-approve { background: #2ecc71; color: white; }
+        .btn-approve:hover { background: #27ae60; }
+        .btn-reject { background: #e74c3c; color: white; }
+        .btn-reject:hover { background: #c0392b; }
+
+        .status-badge { display: inline-block; padding: 4px 12px; border-radius: 20px; font-size: 12px; font-weight: 600; }
+        .status-pending { background: #ffeaa7; color: #d63031; }
+        .status-approved { background: #badc58; color: #2f3542; }
+
+        .empty-message { text-align: center; padding: 60px; color: #8fa88e; font-size: 16px; background: var(--card-bg); border-radius: 20px; }
+
+        @media (max-width: 768px) {
+            body { flex-direction: column; }
+            .sidebar { width: 100%; height: auto; position: relative; padding: 20px; }
+            .main-content { margin-left: 0; width: 100%; padding: 20px; }
+            .proof-card { grid-template-columns: 1fr; text-align: center; }
+            .plant-img { height: 200px; }
+            .plant-details h3 { justify-content: center; }
+            .action-btns { flex-direction: row; justify-content: center; }
+        }
+    </style>
+</head>
+<body>
+
+    <nav class="sidebar">
+        <div class="brand"><span>PlantTracker</span></div>
+        <ul class="menu-list">
+            <a href="proof.html" class="menu-link"><li class="menu-item active">รายการตรวจสอบ (Proof)</li></a>
+        </ul>
+    </nav>
+
+    <main class="main-content">
+        <h2 class="page-title">รายการเสนออนุมัติต้นไม้ใหม่ (Admin Proof)</h2>
+        <div class="proof-container" id="proofContainer">
+            <!-- ข้อมูลจากฝั่ง add-plant จะประมวลผลขึ้นตรงนี้ -->
+        </div>
+    </main>
+
+    <script>
+        let plants = JSON.parse(localStorage.getItem('myPlants')) || [];
+        const container = document.getElementById('proofContainer');
+
+        function renderList() {
+            container.innerHTML = '';
+
+            if (plants.length === 0) {
+                container.innerHTML = '<div class="empty-message">ขณะนี้ยังไม่มีข้อมูลการส่งเสนอต้นไม้ในระบบ</div>';
+                return;
+            }
+
+            plants.forEach((plant, index) => {
+                const card = document.createElement('div');
+                card.className = 'proof-card';
+
+                const currentStatus = plant.status || 'pending';
+                const statusText = currentStatus === 'approved' ? 'อนุมัติแล้ว' : 'รอตรวจสอบ';
+                const statusClass = currentStatus === 'approved' ? 'status-approved' : 'status-pending';
+
+                card.innerHTML = `
+                    <img src="${plant.image}" class="plant-img" alt="${plant.name}">
+                    <div class="plant-details">
+                        <h3>${plant.name} <span class="status-badge ${statusClass}">${statusText}</span></h3>
+                        <p><strong>ลักษณะใบ:</strong> ${plant.leaf || '-'}</p>
+                        <p><strong>ลักษณะต้น:</strong> ${plant.trunk || '-'}</p>
+                        <p><strong>ลักษณะดอก:</strong> ${plant.flower || '-'}</p>
+                        <p><strong>ลักษณะผล:</strong> ${plant.fruit || '-'}</p>
+                        <p><small>📌 พิกัดละติจูด/ลองจิจูด: ${plant.lat || '-'}, ${plant.lng || '-'}</small></p>
+                    </div>
+                    <div class="action-btns">
+                        ${currentStatus === 'pending' ? `
+                            <button class="btn btn-approve" onclick="approvePlant(${index})">อนุมัติ</button>
+                            <button class="btn btn-reject" onclick="deletePlant(${index})">ปฏิเสธ</button>
+                        ` : `
+                            <button class="btn btn-reject" onclick="deletePlant(${index})">ลบรายการ</button>
+                        `}
+                    </div>
+                `;
+                container.appendChild(card);
+            });
+        }
+
+        // 🛠️ ปรับปรุง: อนุมัติข้อมูลและส่งเข้าคลังสำหรับแสดงผลบนแผนที่หลัก
+        function approvePlant(index) {
+            // 1. เปลี่ยนสถานะชิ้นนี้เป็นอนุมัติ
+            plants[index].status = 'approved'; 
+            localStorage.setItem('myPlants', JSON.stringify(plants));
+
+            // 2. โยนเข้ากล่องข้อมูลสำหรับวาดแผนที่หลัก ('approvedMapTrees')
+            let approvedMapTrees = JSON.parse(localStorage.getItem('approvedMapTrees')) || [];
+            approvedMapTrees.push(plants[index]);
+            localStorage.setItem('approvedMapTrees', JSON.stringify(approvedMapTrees));
+            
+            alert('อนุมัติข้อมูลต้นไม้เข้าระบบและส่งพิกัดไปที่แผนที่หลักเรียบร้อย!');
+            renderList();
+        }
+
+        // ลบเฉพาะลำดับที่เลือก
+        function deletePlant(index) {
+            if (confirm('คุณแน่ใจใช่ไหมว่าต้องการปฏิเสธหรือลบรายการต้นไม้นี้?')) {
+                plants.splice(index, 1); 
+                localStorage.setItem('myPlants', JSON.stringify(plants));
+                renderList();
+            }
+        }
+
+        window.onload = renderList;
+    </script>
+</body>
+</html>

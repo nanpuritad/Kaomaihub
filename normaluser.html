@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>รายชื่อสมาชิกทั่วไป - Normal User Directory</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gray-50 font-sans min-h-screen text-gray-800">
+
+    <nav class="bg-slate-800 text-white py-4 px-8 flex justify-between items-center sticky top-0 z-50 shadow-sm">
+        <div class="flex items-center space-x-3">
+            <span class="text-xl font-bold tracking-wide">🌱 User Directory</span>
+            <span class="text-xs font-medium text-emerald-400 bg-emerald-950 px-2.5 py-1 rounded-full border border-emerald-500/20">
+                Regular Member
+            </span>
+        </div>
+        <a href="register.html" class="text-xs font-medium bg-white/10 hover:bg-white/20 text-white py-2 px-4 rounded-xl transition-all">
+            ← กลับหน้าสมัครสมาชิก
+        </a>
+    </nav>
+
+    <main class="max-w-4xl mx-auto p-6 space-y-6">
+        
+        <div class="bg-white rounded-3xl p-6 shadow-sm border border-gray-100 space-y-4">
+            <div class="flex justify-between items-center">
+                <div>
+                    <h2 class="text-lg font-bold text-gray-800">📋 รายชื่อสมาชิกทั่วไป (Regular Members)</h2>
+                    <p class="text-xs text-gray-400 mt-0.5">รายชื่อของผู้ใช้งานระบบทั่วไปที่ลงทะเบียนผ่านแบบฟอร์ม</p>
+                </div>
+                <button onclick="clearRegularData()" class="text-xs font-medium text-red-600 bg-red-50 px-3 py-2 rounded-xl hover:bg-red-100 transition-colors">
+                    🗑️ ล้างข้อมูลทั้งหมด
+                </button>
+            </div>
+
+            <div class="overflow-x-auto border border-gray-100 rounded-2xl">
+                <table class="w-full text-left border-collapse">
+                    <thead>
+                        <tr class="bg-gray-50 text-xs font-semibold text-gray-500 uppercase tracking-wider border-b border-gray-100">
+                            <th class="p-4">รายชื่อผู้สมัคร</th>
+                            <th class="p-4">ระดับผู้ใช้งาน</th>
+                            <th class="p-4">วันที่สมัคร</th>
+                            <th class="p-4 text-center">สถานะระบบ</th>
+                        </tr>
+                    </thead>
+                    <tbody id="user-table-body" class="text-sm text-gray-700 divide-y divide-gray-50">
+                        </tbody>
+                </table>
+            </div>
+        </div>
+
+    </main>
+
+    <script>
+        // 🔄 ฟังก์ชันดึงข้อมูลจาก localStorage มาแสดงผลในตาราง
+        function loadRegularUsers() {
+            const tableBody = document.getElementById('user-table-body');
+            // ดึงข้อมูลอาเรย์ของสมาชิกทั่วไปที่ register.html บันทึกไว้ในเครื่อง
+            const users = JSON.parse(localStorage.getItem('regularUsers')) || [];
+
+            tableBody.innerHTML = '';
+
+            // กรณีไม่มีข้อมูลสมาชิกเลย
+            if (users.length === 0) {
+                tableBody.innerHTML = `
+                    <tr>
+                        <td colspan="4" class="p-8 text-center text-gray-400">
+                            ยังไม่มีรายชื่อผู้ใช้งานทั่วไปถูกบันทึกในระบบขณะนี้
+                        </td>
+                    </tr>`;
+                return;
+            }
+
+            // วนลูปข้อมูลมาวาดแถวตาราง (Row)
+            users.forEach(user => {
+                const row = `
+                    <tr class="hover:bg-gray-50/60 transition-colors">
+                        <td class="p-4">
+                            <div class="font-semibold text-gray-800">${user.fullname}</div>
+                            <div class="text-xs text-gray-400">${user.email}</div>
+                        </td>
+                        <td class="p-4">
+                            <span class="px-2.5 py-1 text-xs font-semibold bg-slate-100 text-slate-700 border border-slate-200 rounded-full">${user.tier}</span>
+                        </td>
+                        <td class="p-4 text-gray-500 text-xs">${user.date}</td>
+                        <td class="p-4 text-center">
+                            <span class="px-2.5 py-1 text-xs font-medium bg-emerald-50 text-emerald-700 rounded-full">เปิดใช้งานปกติ</span>
+                        </td>
+                    </tr>
+                `;
+                tableBody.innerHTML += row;
+            });
+        }
+
+        // 🗑️ ฟังก์ชันสำหรับล้างข้อมูลสมาชิกทั่วไปทั้งหมดออกไปจากเครื่อง
+        function clearRegularData() {
+            if (confirm('คุณต้องการลบรายชื่อสมาชิกทั่วไปทั้งหมดใช่หรือไม่?')) {
+                localStorage.removeItem('regularUsers');
+                loadRegularUsers();
+            }
+        }
+
+        // ทำการเรียกโหลดข้อมูลทันทีเมื่อเปิดหน้าเว็บสำเร็จ
+        window.onload = loadRegularUsers;
+    </script>
+</body>
+</html>

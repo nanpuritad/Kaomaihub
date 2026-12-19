@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Quiz Game - Player</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gray-50 font-sans min-h-screen flex flex-col justify-between relative">
+
+    <div class="absolute inset-0 z-0 bg-cover bg-center bg-no-repeat opacity-[0.4] pointer-events-none" 
+         style="background-image: url('https://media.istockphoto.com/id/1136653083/id/vektor/taman-pixel-retro-8-bit-permainan-langit-biru-piksel-pohon-dan-taman-bangku-vektor-ilustrasi.jpg?s=612x612&w=0&k=20&c=wxEwHk7uXtU1b6EUs3t_zivhP3DJjtm6ospBZgGgKQo=');">
+    </div>
+
+    <div class="relative z-10 min-h-screen flex flex-col justify-between w-full">
+
+        <nav class="bg-white/90 backdrop-blur-sm border-b border-gray-100 py-4 px-8 flex justify-between items-center">
+            <span class="text-xl font-bold text-gray-800 tracking-wide"> Gamemai Hub </span>
+            <div class="flex items-center space-x-4">
+                <input type="text" id="player-name" class="rounded-xl border border-gray-200 px-3 py-1.5 text-sm focus:outline-none focus:border-indigo-500" placeholder="ใส่ชื่อของคุณ" value="Player_Guest">
+                <span class="text-sm text-gray-500">Score: <span id="score" class="font-bold text-indigo-600">0</span></span>
+            </div>
+        </nav>
+
+        <main class="max-w-2xl mx-auto my-auto p-6 w-full">
+            <div class="bg-white rounded-3xl p-8 shadow-md border border-gray-100 space-y-8">
+                
+                <div class="text-center space-y-2">
+                    <span class="text-xs font-semibold uppercase tracking-wider text-indigo-500 bg-indigo-50 px-3 py-1 rounded-full">คำถามปัจจุบัน</span>
+                    <h1 id="question-text" class="text-2xl font-bold text-gray-800 pt-2">กำลังโหลดคำถามจากเซิร์ฟเวอร์...</h1>
+                </div>
+
+                <div class="flex flex-col items-center justify-center border-2 border-dashed border-gray-200 rounded-2xl p-6 bg-gray-50 hover:bg-gray-100 transition-colors cursor-pointer group" onclick="document.getElementById('file-input').click()">
+                    <input type="file" id="file-input" class="hidden" accept="image/*" onchange="previewImage(event)">
+                    
+                    <div id="upload-placeholder" class="text-center space-y-2">
+                        <svg class="mx-auto h-12 w-12 text-gray-400 group-hover:text-indigo-500 transition-colors" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 002-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"></path></svg>
+                        <p class="text-sm text-gray-600 font-medium">คลิกเพื่ออัปโหลดรูปภาพคำตอบ</p>
+                        <p class="text-xs text-gray-400">PNG, JPG รองรับสูงสุด 5MB</p>
+                    </div>
+                    
+                    <img id="image-preview" class="hidden max-h-64 rounded-xl shadow-inner" src="" alt="Preview">
+                </div>
+
+                <div class="space-y-4">
+                    <button onclick="submitAnswer()" id="submit-btn" class="w-full bg-gray-900 text-white font-medium py-3.5 px-4 rounded-xl hover:bg-gray-800 transition-all focus:outline-none disabled:opacity-50" disabled>
+                        ส่งคำตอบ
+                    </button>
+
+                    <div id="result-box" class="hidden p-4 rounded-xl text-center font-medium transition-all"></div>
+                </div>
+            </div>
+        </main>
+
+        <footer class="text-center py-4 text-xs text-gray-400">
+            Powered by Ultralytics YOLO & Tailwind CSS
+        </footer>
+
+    </div>
+
+    <script>
+        const BACKEND_URL = 'http://127.0.0.1:5000';
+        
+        async function fetchCurrentQuestion() {
+            try {
+                const response = await fetch(`${BACKEND_URL}/api/get-question`);
+                if (!response.ok) throw new Error('Network response was not ok');
+                const data = await response.json();
+                document.getElementById('question-text').innerText = data.question;
+                console.log("คำถามถูกอัปเดตแล้ว เฉลยคือ:", data.answer_key);
+            } catch (error) {
+                console.error("ไม่สามารถโหลดคำถามได้:", error);
+                document.getElementById('question-text').innerText = "ต้นที่มีใบสีเขียว";
+            }
+        }
+
+        function previewImage(event) {
+            const input = event.target;
+            if (input.files && input.files[0]) {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    document.getElementById('upload-placeholder').classList.add('hidden');
+                    const img = document.getElementById('image-preview');
+                    img.src = e.target.result;
+                    img.classList.remove('hidden');
+                    document.getElementById('submit-btn').disabled = false;
+                }
+                reader.readAsDataURL(input.files[0]);
+            }
+        }
+
+        async function submitAnswer() {
+            const fileInput = document.getElementById('file-input');
+            const playerNameInput = document.getElementById('player-name');
+            if (fileInput.files.length === 0) return;
+
+            const btn = document.getElementById('submit-btn');
+            const resultBox = document.getElementById('result-box');
+            
+            btn.innerText = "กำลังตรวจคำตอบ...";
+            btn.disabled = true;
+
+            const formData = new FormData();
+            formData.append('image', fileInput.files[0]);
+            formData.append('player_name', playerNameInput.value || 'Anonymous');
+
+            try {
+                const response = await fetch(`${BACKEND_URL}/check-answer`, {
+                    method: 'POST',
+                    body: formData
+                });
+                const data = await response.json();
+
+                resultBox.classList.remove('hidden', 'bg-green-50', 'text-green-700', 'bg-red-50', 'text-red-700');
+                
+                if (data.is_correct) {
+                    resultBox.innerText = `🎉 ถูกต้อง!: ${data.detected_objects.join(', ')}`;
+                    resultBox.classList.add('bg-green-50', 'text-green-700');
+                    document.getElementById('score').innerText = parseInt(document.getElementById('score').innerText) + 1;
+                } else {
+                    resultBox.innerText = `❌ ยังไม่ถูก! AI ตรวจพบ: ${data.detected_objects.length > 0 ? data.detected_objects.join(', ') : 'ไม่พบวัตถุที่ต้องการ'}`;
+                    resultBox.classList.add('bg-red-50', 'text-red-700');
+                }
+            } catch (error) {
+                console.error(error);
+                alert('เกิดข้อผิดพลาดในการเชื่อมต่อกับเซิร์ฟเวอร์ AI');
+            } finally {
+                btn.innerText = "ส่งคำตอบ";
+                btn.disabled = false;
+            }
+        }
+
+        window.onload = function() {
+            fetchCurrentQuestion();
+            setInterval(fetchCurrentQuestion, 5000);
+        }
+    </script>
+</body>
+</html>

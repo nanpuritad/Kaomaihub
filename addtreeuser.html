@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>บันทึกเพิ่มเติม - Minimal Plant Tracker</title>
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin=""/>
+    <style>
+        :root {
+            --bg-color: #f4f7f3; 
+            --card-bg: rgba(255, 255, 255, 0.95);
+            --accent-color: #6b8e23; 
+            --text-color: #2e442d;
+            --input-border: #e2e8f0;
+            --sidebar-width: 240px;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+
+        body {
+            background-color: var(--bg-color);
+            background-image: radial-gradient(#e3ebe1 1px, transparent 1px);
+            background-size: 20px 20px;
+            color: var(--text-color);
+            display: flex;
+            min-height: 100vh;
+        }
+
+        /* SIDEBAR MENU */
+        .sidebar {
+            width: var(--sidebar-width);
+            background: #ffffff;
+            border-right: 1px solid rgba(107, 142, 35, 0.1);
+            padding: 30px 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 40px;
+            position: fixed;
+            height: 100vh;
+            z-index: 1000;
+        }
+
+        .brand { font-size: 20px; font-weight: 600; color: var(--accent-color); display: flex; align-items: center; gap: 10px; }
+        .menu-list { list-style: none; display: flex; flex-direction: column; gap: 10px; }
+        .menu-link { text-decoration: none; }
+        
+        .menu-item {
+            padding: 12px 18px; border-radius: 12px; cursor: pointer; font-size: 15px;
+            font-weight: 500; transition: all 0.2s ease; color: #617760;
+        }
+
+        .menu-item:hover, .menu-item.active { background-color: #edf2ec; color: var(--accent-color); }
+
+        /* MAIN CONTENT */
+        .main-content { margin-left: var(--sidebar-width); padding: 40px; width: calc(100% - var(--sidebar-width)); max-width: 1300px; }
+        .page-title { font-weight: 500; margin-bottom: 30px; font-size: 26px; letter-spacing: -0.5px; }
+
+        .form-container { display: grid; grid-template-columns: 1fr 1fr; gap: 30px; background: var(--card-bg); padding: 30px; border-radius: 24px; box-shadow: 0 10px 30px rgba(107, 142, 35, 0.03); backdrop-filter: blur(10px); }
+        .camera-section { display: flex; flex-direction: column; align-items: center; justify-content: center; background: #ffffff; border-radius: 16px; overflow: hidden; border: 1px solid rgba(107, 142, 35, 0.1); position: relative; min-height: 500px; }
+        #video, #photoPreview { width: 100%; height: 100%; object-fit: cover; transform: scaleX(-1); display: none; }
+        .camera-placeholder { position: absolute; display: flex; flex-direction: column; align-items: center; gap: 15px; color: #8fa88e; text-align: center; padding: 20px; }
+        
+        /* สไตล์ปุ่มต่างๆ */
+        .btn-camera, .btn-capture, .btn-retake { padding: 12px 24px; color: white; border: none; border-radius: 30px; cursor: pointer; font-size: 14px; transition: all 0.3s ease; font-weight: 500; }
+        .btn-camera { background-color: var(--accent-color); }
+        .btn-capture { background-color: #e74c3c; position: absolute; bottom: 20px; z-index: 10; }
+        .btn-retake { background-color: #f39c12; position: absolute; bottom: 20px; z-index: 10; display: none; }
+
+        .form-section { display: flex; flex-direction: column; }
+        .form-group { margin-bottom: 16px; }
+        .form-group label { display: block; font-size: 12px; font-weight: 600; margin-bottom: 6px; color: #5c755b; text-transform: uppercase; }
+        .form-group input, .form-group textarea { width: 100%; padding: 12px 16px; border: 1px solid var(--input-border); border-radius: 12px; background-color: #fafdfa; color: #2d3748; font-size: 15px; outline: none; }
+        .form-group input:focus, .form-section textarea:focus { border-color: var(--accent-color); background-color: #ffffff; }
+        .form-group textarea { resize: vertical; min-height: 50px; }
+        
+        #map { height: 180px; width: 100%; border-radius: 12px; border: 1px solid var(--input-border); }
+        
+        /* ส่วนปุ่มส่งข้อมูลแบบคู่ */
+        .submit-buttons-container { display: flex; gap: 15px; margin-top: 10px; }
+        .btn-submit { flex: 1; padding: 14px; color: white; border: none; border-radius: 12px; font-size: 15px; cursor: pointer; font-weight: 500; transition: all 0.2s; }
+        .btn-save-local { background-color: #7f8c8d; }
+        .btn-save-local:hover { background-color: #6c7a7b; }
+        .btn-send-admin { background-color: #3f593e; }
+        .btn-send-admin:hover { background-color: #2d402c; }
+
+        #canvas { display: none; }
+
+        @media (max-width: 900px) {
+            body { flex-direction: column; }
+            .sidebar { width: 100%; height: auto; position: relative; padding: 20px; }
+            .main-content { margin-left: 0; width: 100%; padding: 20px; }
+            .form-container { grid-template-columns: 1fr; }
+            .camera-section { min-height: 300px; height: 300px; }
+            .submit-buttons-container { flex-direction: column; gap: 10px; }
+        }
+    </style>
+</head>
+<body>
+
+    <nav class="sidebar">
+        <div class="brand"><span>PlantTracker</span></div>
+        <ul class="menu-list">
+            <a href="mycokkerction.html" class="menu-link"><li class="menu-item">ต้นไม้ของฉัน</li></a>
+            <a href="add-plant.html" class="menu-link"><li class="menu-item active">+ บันทึกเพิ่มเติม</li></a>
+        </ul>
+    </nav>
+
+    <main class="main-content">
+        <h2 class="page-title">บันทึกต้นไม้ต้นใหม่</h2>
+        <div class="form-container">
+            <div class="camera-section">
+                <div class="camera-placeholder" id="placeholder">
+                    <p>กรุณาเปิดกล้องเพื่อถ่ายภาพต้นไม้</p>
+                    <button class="btn-camera" onclick="startCamera()">เปิดกล้องถ่ายภาพ</button>
+                </div>
+                <video id="video" autoplay playsinline></video>
+                <img id="photoPreview" alt="ตัวอย่างรูปถ่าย">
+                
+                <button id="captureBtn" class="btn-capture" onclick="takeSnapshot()" style="display: none;">ถ่ายรูป</button>
+                <button id="retakeBtn" class="btn-retake" onclick="retakePhoto()" style="display: none;">ถ่ายใหม่</button>
+                
+                <canvas id="canvas"></canvas>
+            </div>
+
+            <div class="form-section">
+                <form id="plantForm">
+                    <div class="form-group"><label>ชื่อสามัญ</label><input type="text" id="common-name" required></div>
+                    <div class="form-group"><label>ลักษณะใบ</label><textarea id="leaf-style"></textarea></div>
+                    <div class="form-group"><label>ลักษณะต้น</label><textarea id="trunk-style"></textarea></div>
+                    <div class="form-group"><label>ลักษณะดอก</label><textarea id="flower-style"></textarea></div>
+                    <div class="form-group"><label>ลักษณะผล</label><textarea id="fruit-style"></textarea></div>
+                    
+                    <input type="hidden" id="plant-image" name="plant-image">
+
+                    <div class="form-group">
+                        <label>พิกัดตำแหน่งที่พบ</label>
+                        <div id="map"></div>
+                        <input type="hidden" id="latitude"><input type="hidden" id="longitude">
+                    </div>
+
+                    <div class="submit-buttons-container">
+                        <button type="button" class="btn-submit btn-save-local" onclick="processForm('saved')">💾 บันทึกในเครื่อง</button>
+                        <button type="button" class="btn-submit btn-send-admin" onclick="processForm('pending')">🚀 บันทึกและส่งให้แอดมิน</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </main>
+
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+    <script>
+        let videoStream; 
+
+        const video = document.getElementById('video');
+        const canvas = document.getElementById('canvas');
+        const photoPreview = document.getElementById('photoPreview');
+        const placeholder = document.getElementById('placeholder');
+        const captureBtn = document.getElementById('captureBtn');
+        const retakeBtn = document.getElementById('retakeBtn');
+        const imageInput = document.getElementById('plant-image');
+        const form = document.getElementById('plantForm');
+
+        async function startCamera() {
+            try {
+                videoStream = await navigator.mediaDevices.getUserMedia({ 
+                    video: { facingMode: "environment" }, 
+                    audio: false 
+                });
+                video.srcObject = videoStream;
+                
+                video.style.display = 'block';
+                placeholder.style.display = 'none';
+                captureBtn.style.display = 'block';
+                photoPreview.style.display = 'none';
+                retakeBtn.style.display = 'none';
+
+            } catch (err) { 
+                console.error("Error accessing camera:", err);
+                alert("เข้าถึงกล้องไม่ได้: " + err.message); 
+            }
+        }
+
+        function takeSnapshot() {
+            const context = canvas.getContext('2d');
+            const MAX_WIDTH = 800;
+            const MAX_HEIGHT = 800;
+            let width = video.videoWidth;
+            let height = video.videoHeight;
+
+            if (width > height) {
+                if (width > MAX_WIDTH) {
+                    height *= MAX_WIDTH / width;
+                    width = MAX_WIDTH;
+                }
+            } else {
+                if (height > MAX_HEIGHT) {
+                    width *= MAX_HEIGHT / height;
+                    height = MAX_HEIGHT;
+                }
+            }
+
+            canvas.width = width;
+            canvas.height = height;
+            
+            context.translate(canvas.width, 0);
+            context.scale(-1, 1);
+            context.drawImage(video, 0, 0, width, height);
+            
+            const imageDataUrl = canvas.toDataURL('image/jpeg', 0.7);
+            imageInput.value = imageDataUrl;
+            
+            photoPreview.src = imageDataUrl;
+            photoPreview.style.display = 'block';
+            video.style.display = 'none';
+            captureBtn.style.display = 'none';
+            retakeBtn.style.display = 'block';
+            
+            stopCamera();
+        }
+
+        function retakePhoto() {
+            imageInput.value = '';
+            startCamera();
+        }
+
+        function stopCamera() {
+            if (videoStream) {
+                videoStream.getTracks().forEach(track => track.stop());
+            }
+        }
+
+        function processForm(statusType) {
+            if (!form.checkValidity()) {
+                form.reportValidity();
+                return;
+            }
+            
+            if (!imageInput.value) {
+                alert("กรุณาถ่ายภาพต้นไม้ก่อนบันทึกข้อมูล");
+                return;
+            }
+
+            const newPlant = {
+                id: Date.now(),
+                status: statusType, 
+                name: document.getElementById('common-name').value,
+                leaf: document.getElementById('leaf-style').value,
+                trunk: document.getElementById('trunk-style').value,
+                flower: document.getElementById('flower-style').value,
+                fruit: document.getElementById('fruit-style').value,
+                lat: document.getElementById('latitude').value,
+                lng: document.getElementById('longitude').value,
+                image: imageInput.value 
+            };
+            
+            try {
+                if (statusType === 'pending') {
+                    // 1. ส่งเข้าคลังของแอดมิน เพื่อแสดงผลหน้า proof
+                    let adminPlants = JSON.parse(localStorage.getItem('myPlants')) || [];
+                    adminPlants.push(newPlant);
+                    localStorage.setItem('myPlants', JSON.stringify(adminPlants));
+                    
+                    // 💡 ไฮไลท์แก้ไข: บันทึกสำเนาลงสมุดสะสมส่วนตัว (myPersonalCollection) ของตัวเองด้วยทันที
+                    let personalPlants = JSON.parse(localStorage.getItem('myPersonalCollection')) || [];
+                    personalPlants.push(newPlant);
+                    localStorage.setItem('myPersonalCollection', JSON.stringify(personalPlants));
+                    
+                    alert("บันทึกและส่งข้อมูลให้แอดมินตรวจสอบเรียบร้อยแล้ว! (ข้อมูลถูกเพิ่มเข้าสมุดสะสมแล้ว)");
+                    window.location.href = "addtreeuser.html"; 
+                } else {
+                    // โหมดบันทึกเก็บไว้ดูส่วนตัวในเครื่องอย่างเดียว ไม่ส่งหาแอดมิน
+                    let personalPlants = JSON.parse(localStorage.getItem('myPersonalCollection')) || [];
+                    personalPlants.push(newPlant);
+                    localStorage.setItem('myPersonalCollection', JSON.stringify(personalPlants));
+                    
+                    alert("บันทึกข้อมูลลงสมุดสะสมเรียบร้อย! สามารถกรอกต้นต่อไปได้ทันที");
+                    
+                    form.reset();
+                    imageInput.value = '';
+                    photoPreview.style.display = 'none';
+                    placeholder.style.display = 'flex';
+                    retakeBtn.style.display = 'none';
+                    captureBtn.style.display = 'none';
+                }
+            } catch (error) {
+                console.error("Error saving to localStorage:", error);
+                alert("ไม่สามารถบันทึกข้อมูลได้ เนื่องจากไฟล์ข้อมูลภาพใหญ่เกินไปสำหรับเบราว์เซอร์");
+            }
+        }
+
+        let map, marker;
+        function initMap() {
+            map = L.map('map').setView([13.7563, 100.5018], 12);
+            L.tileLayer('https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png').addTo(map);
+            marker = L.marker([13.7563, 100.5018], { draggable: true }).addTo(map);
+            updateCoords(13.7563, 100.5018);
+
+            marker.on('dragend', function (e) { updateCoords(marker.getLatLng().lat, marker.getLatLng().lng); });
+            map.on('click', function (e) { marker.setLatLng(e.latlng); updateCoords(e.latlng.lat, e.latlng.lng); });
+
+            if (navigator.geolocation) {
+                navigator.geolocation.getCurrentPosition(function(pos) {
+                    map.setView([pos.coords.latitude, pos.coords.longitude], 15);
+                    marker.setLatLng([pos.coords.latitude, pos.coords.longitude]);
+                    updateCoords(pos.coords.latitude, pos.coords.longitude);
+                }, function(error) {
+                    console.warn("Geolocation error:", error.message);
+                });
+            }
+        }
+
+        function updateCoords(lat, lng) {
+            document.getElementById('latitude').value = lat.toFixed(6);
+            document.getElementById('longitude').value = lng.toFixed(6);
+        }
+
+        window.onload = initMap;
+        window.onbeforeunload = stopCamera;
+    </script>
+</body>
+</html>

@@ -1,0 +1,526 @@
+<!DOCTYPE html>
+<html lang="th">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Kaomai Hub - หน้าสำหรับนักเรียน (std.html)</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+    <link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+    <style>
+      :root {
+        --nav-height: 60px;
+        --primary: #1e7e34;
+        --primary-dark: #155d27;
+        --primary-light: #e8f5e9;
+        --bg: #f4f7f6;
+        --card: #ffffff;
+        --text: #1f2937;
+        --muted: #6b7280;
+        --border: #e5e7eb;
+        --warn: #d97706;
+        --warn-bg: #fef3c7;
+        --danger: #dc2626;
+        --danger-bg: #fee2e2;
+        --info: #2563eb;
+        --info-bg: #dbeafe;
+      }
+
+      * { box-sizing: border-box; }
+
+      body {
+        margin: 0;
+        font-family: 'Sarabun', sans-serif;
+        background: var(--bg);
+        color: var(--text);
+        padding-top: calc(var(--nav-height) + 16px);
+        padding-bottom: 40px;
+      }
+
+      /* --- Top Navbar --- */
+      .top-navbar {
+        position: fixed;
+        top: 0; left: 0; right: 0;
+        height: var(--nav-height);
+        background: rgba(255, 255, 255, 0.96);
+        backdrop-filter: blur(10px);
+        border-bottom: 1px solid var(--border);
+        box-shadow: 0 2px 12px rgba(0, 0, 0, 0.06);
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 0 16px;
+        z-index: 2000;
+      }
+      .navbar-left { display: flex; align-items: center; gap: 10px; }
+      .menu-btn {
+        width: 38px; height: 38px;
+        border-radius: 10px;
+        border: 1px solid #d1d5db;
+        background: #fff; color: var(--primary);
+        font-size: 17px; cursor: pointer;
+        display: inline-flex; align-items: center; justify-content: center;
+      }
+      .menu-btn:hover { background: var(--primary-light); }
+      .brand-logo {
+        display: inline-flex; align-items: center; gap: 8px;
+        font-size: 17px; font-weight: 700;
+        color: var(--primary); text-decoration: none;
+      }
+      .nav-links { display: flex; align-items: center; gap: 6px; }
+      .nav-link {
+        display: inline-flex; align-items: center; gap: 6px;
+        padding: 7px 12px; border-radius: 10px;
+        font-size: 13.5px; font-weight: 600;
+        color: #374151; text-decoration: none; white-space: nowrap;
+      }
+      .nav-link:hover { background: #f0fdf4; color: var(--primary); }
+      .nav-link.active { background: var(--primary); color: #fff; }
+
+      /* --- Drawer --- */
+      .drawer-backdrop {
+        position: fixed; inset: 0;
+        background: rgba(15, 23, 42, 0.38);
+        z-index: 2990; display: none;
+      }
+      .drawer-backdrop.open { display: block; }
+      .drawer {
+        position: fixed; top: 0; left: 0; bottom: 0;
+        width: min(280px, 84vw);
+        background: #fff; z-index: 3000;
+        transform: translateX(-100%);
+        transition: transform 0.22s ease;
+        box-shadow: 8px 0 28px rgba(0, 0, 0, 0.16);
+        padding: 16px;
+        display: flex; flex-direction: column; gap: 6px;
+      }
+      .drawer.open { transform: translateX(0); }
+      .drawer-header {
+        display: flex; justify-content: space-between; align-items: center;
+        padding-bottom: 10px; margin-bottom: 4px;
+        border-bottom: 1px solid var(--border);
+        font-weight: 700; color: var(--primary);
+      }
+      .drawer-close {
+        border: none; background: transparent;
+        font-size: 18px; color: var(--muted); cursor: pointer;
+      }
+      .drawer a {
+        display: flex; align-items: center; gap: 10px;
+        padding: 10px 12px; border-radius: 10px;
+        color: #374151; text-decoration: none;
+        font-weight: 600; font-size: 14px;
+      }
+      .drawer a:hover, .drawer a.active { background: #f0fdf4; color: var(--primary); }
+
+      /* --- Layout --- */
+      .container { max-width: 1060px; margin: 0 auto; padding: 0 16px; }
+      .page-header { margin-bottom: 18px; }
+      .page-header h1 { margin: 0; font-size: 24px; color: var(--primary-dark); }
+      .page-header p { margin: 4px 0 0; color: var(--muted); font-size: 14px; }
+
+      .split-grid {
+        display: grid;
+        grid-template-columns: 380px 1fr;
+        gap: 16px;
+        align-items: start;
+      }
+      .card {
+        background: var(--card);
+        border: 1px solid var(--border);
+        border-radius: 16px;
+        padding: 18px;
+        box-shadow: 0 4px 16px rgba(0, 0, 0, 0.04);
+      }
+      .card-title {
+        margin: 0 0 14px;
+        font-size: 17px; font-weight: 700;
+        color: var(--primary-dark);
+        display: flex; align-items: center; gap: 8px;
+      }
+
+      /* --- Collapsible Toggle Header --- */
+      .card-title-toggle {
+        margin: 0;
+        width: 100%;
+        border: none;
+        background: transparent;
+        padding: 0;
+        font-family: inherit;
+        font-size: 17px;
+        font-weight: 700;
+        color: var(--primary-dark);
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        cursor: pointer;
+        text-align: left;
+      }
+      .card-title-toggle:hover {
+        opacity: 0.85;
+      }
+      .toggle-label-wrap {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+      }
+      .toggle-chevron {
+        font-size: 14px;
+        color: var(--muted);
+        transition: transform 0.2s ease;
+      }
+      .card-title-toggle[aria-expanded="true"] .toggle-chevron {
+        transform: rotate(180deg);
+      }
+      .collapsible-body {
+        margin-top: 14px;
+      }
+
+      .form-group { margin-bottom: 12px; }
+      .form-group label {
+        display: block; font-size: 13px; font-weight: 600;
+        margin-bottom: 5px; color: #374151;
+      }
+      .form-control {
+        width: 100%; padding: 9px 12px;
+        border: 1px solid #d1d5db; border-radius: 10px;
+        font-family: inherit; font-size: 14px;
+        outline: none; background: #fff;
+      }
+      .form-control:focus {
+        border-color: var(--primary);
+        box-shadow: 0 0 0 3px rgba(30, 126, 52, 0.12);
+      }
+      textarea.form-control { min-height: 95px; resize: vertical; }
+
+      .btn {
+        border: none; border-radius: 10px;
+        padding: 10px 14px;
+        font-family: inherit; font-size: 13.5px; font-weight: 700;
+        cursor: pointer;
+        display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      }
+      .btn-primary { background: var(--primary); color: #fff; width: 100%; }
+      .btn-primary:hover { background: var(--primary-dark); }
+
+      .list-stack { display: flex; flex-direction: column; gap: 10px; }
+      .item-card {
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        padding: 12px 14px;
+        background: #fff;
+      }
+      .item-top {
+        display: flex; justify-content: space-between;
+        align-items: flex-start; gap: 8px; flex-wrap: wrap;
+      }
+      .item-title { font-weight: 700; font-size: 15px; margin: 0; }
+      .item-meta {
+        font-size: 12.5px; color: var(--muted);
+        margin-top: 4px; display: flex; flex-wrap: wrap; gap: 10px;
+      }
+      .item-desc { font-size: 13.5px; color: #374151; margin: 8px 0 0; line-height: 1.45; }
+
+      .badge {
+        display: inline-flex; align-items: center; gap: 4px;
+        padding: 3px 9px; border-radius: 999px;
+        font-size: 11.5px; font-weight: 700;
+      }
+      .badge-green { background: var(--primary-light); color: var(--primary-dark); }
+      .badge-warn { background: var(--warn-bg); color: var(--warn); }
+      .badge-danger { background: var(--danger-bg); color: var(--danger); }
+      .badge-info { background: var(--info-bg); color: var(--info); }
+
+      .feedback-box {
+        margin-top: 8px;
+        padding: 8px 10px;
+        background: #f0fdf4;
+        border-radius: 8px;
+        font-size: 12.5px;
+        color: #166534;
+      }
+
+      .toast {
+        position: fixed; bottom: 20px; right: 20px;
+        background: #111827; color: #fff;
+        padding: 10px 16px; border-radius: 10px;
+        font-size: 13.5px; z-index: 4000; display: none;
+      }
+
+      @media (max-width: 900px) {
+        .nav-links { display: none; }
+        .split-grid { grid-template-columns: 1fr; }
+      }
+    </style>
+  </head>
+  <body>
+    <header class="top-navbar">
+      <div class="navbar-left">
+        <button type="button" class="menu-btn" aria-label="เปิดเมนู" onclick="toggleDrawer()">
+          <i class="fa-solid fa-bars"></i>
+        </button>
+        <a href="index.html" class="brand-logo">
+          <i class="fa-solid fa-leaf"></i>
+          <span>Kaomai Hub</span>
+        </a>
+      </div>
+      <nav class="nav-links" aria-label="เมนูหลัก">
+        <a href="index.html" class="nav-link"><i class="fa-solid fa-house"></i> หน้าแรก</a>
+        <a href="map.html" class="nav-link"><i class="fa-solid fa-map-location-dot"></i> แผนที่พรรณไม้</a>
+        <a href="std.html" class="nav-link active"><i class="fa-solid fa-user-graduate"></i> ส่งงานนักเรียน</a>
+        <a href="tch.html" class="nav-link"><i class="fa-solid fa-chalkboard-user"></i> สำหรับอาจารย์</a>
+      </nav>
+    </header>
+
+    <div id="drawerBackdrop" class="drawer-backdrop" onclick="toggleDrawer(false)"></div>
+    <aside id="drawer" class="drawer" aria-label="เมนูนำทาง">
+      <div class="drawer-header">
+        <span><i class="fa-solid fa-user-graduate"></i> เมนูนักเรียน</span>
+        <button type="button" class="drawer-close" onclick="toggleDrawer(false)">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+      <a href="index.html"><i class="fa-solid fa-house"></i> หน้าแรก</a>
+      <a href="map.html"><i class="fa-solid fa-map-location-dot"></i> แผนที่พรรณไม้</a>
+      <a href="std.html" class="active"><i class="fa-solid fa-user-graduate"></i> ส่งงานนักเรียน</a>
+      <a href="tch.html"><i class="fa-solid fa-chalkboard-user"></i> สำหรับอาจารย์</a>
+    </aside>
+
+    <main class="container">
+      <div class="page-header">
+        <h1><i class="fa-solid fa-paper-plane"></i> ส่งงานสำรวจพรรณไม้</h1>
+        <p>รับคำสั่งงานจากหน้าอาจารย์ (tch.html) ส่งงาน และติดตามคะแนน/ข้อเสนอแนะได้ทันที</p>
+      </div>
+
+      <div class="split-grid">
+        <!-- ฟอร์มส่งงาน -->
+        <div class="card">
+          <h2 class="card-title"><i class="fa-solid fa-upload"></i> ส่งงานให้อาจารย์ตรวจ</h2>
+          <form id="submitForm" onsubmit="submitWork(event)">
+            <div class="form-group">
+              <label for="stdAssignment">เลือกหัวข้องาน *</label>
+              <select id="stdAssignment" class="form-control" required></select>
+            </div>
+            <div class="form-group">
+              <label for="stdId">รหัสนิสิต / นักเรียน *</label>
+              <input id="stdId" type="text" class="form-control" placeholder="เช่น 6600105" required />
+            </div>
+            <div class="form-group">
+              <label for="stdName">ชื่อ - นามสกุล *</label>
+              <input id="stdName" type="text" class="form-control" placeholder="เช่น นายกิตติพงศ์ ใจดี" required />
+            </div>
+            <div class="form-group">
+              <label for="stdNote">คำอธิบาย / ผลการสำรวจ *</label>
+              <textarea id="stdNote" class="form-control" placeholder="ระบุรหัสต้นไม้ ชื่อวิทยาศาสตร์ หรือสรุปสิ่งที่สำรวจ..." required></textarea>
+            </div>
+            <div class="form-group">
+              <label for="stdLink">ลิงก์ไฟล์ / รูปภาพ (Google Drive, Canva ฯลฯ)</label>
+              <input id="stdLink" type="url" class="form-control" placeholder="https://..." />
+            </div>
+            <button type="submit" class="btn btn-primary">
+              <i class="fa-solid fa-paper-plane"></i> ส่งงานไปที่ tch.html
+            </button>
+          </form>
+        </div>
+
+        <!-- รายการงานที่มอบหมาย + ประวัติการส่ง -->
+        <div style="display:flex;flex-direction:column;gap:16px;">
+          <div class="card">
+            <button
+              type="button"
+              id="btnToggleAssignments"
+              class="card-title-toggle"
+              aria-expanded="false"
+              aria-controls="assignmentListWrapper"
+              onclick="toggleSection('btnToggleAssignments', 'assignmentListWrapper')"
+            >
+              <span class="toggle-label-wrap">
+                <i class="fa-solid fa-clipboard-list"></i>
+                <span>คำสั่งงานจากอาจารย์ (tch.html)</span>
+              </span>
+              <i class="fa-solid fa-chevron-down toggle-chevron"></i>
+            </button>
+            <div id="assignmentListWrapper" class="collapsible-body" style="display: none;">
+              <div id="assignmentList" class="list-stack"></div>
+            </div>
+          </div>
+
+          <div class="card">
+            <button
+              type="button"
+              id="btnToggleSubmissions"
+              class="card-title-toggle"
+              aria-expanded="false"
+              aria-controls="submissionsListWrapper"
+              onclick="toggleSection('btnToggleSubmissions', 'submissionsListWrapper')"
+            >
+              <span class="toggle-label-wrap">
+                <i class="fa-solid fa-clock-rotate-left"></i>
+                <span>ประวัติการส่งงานและผลตรวจ</span>
+              </span>
+              <i class="fa-solid fa-chevron-down toggle-chevron"></i>
+            </button>
+            <div id="submissionsListWrapper" class="collapsible-body" style="display: none;">
+              <div id="mySubmissions" class="list-stack"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </main>
+
+    <div id="toast" class="toast"></div>
+
+    <script>
+      const STORE_ASSIGNMENTS = 'kaomai_teacher_assignments_v1';
+      const STORE_SUBMISSIONS = 'kaomai_teacher_submissions_v1';
+
+      function getAssignments() {
+        return JSON.parse(localStorage.getItem(STORE_ASSIGNMENTS) || '[]');
+      }
+
+      function getSubmissions() {
+        return JSON.parse(localStorage.getItem(STORE_SUBMISSIONS) || '[]');
+      }
+
+      function showToast(msg) {
+        const el = document.getElementById('toast');
+        el.textContent = msg;
+        el.style.display = 'block';
+        clearTimeout(showToast._t);
+        showToast._t = setTimeout(() => { el.style.display = 'none'; }, 2400);
+      }
+
+      function toggleDrawer(force) {
+        const drawer = document.getElementById('drawer');
+        const backdrop = document.getElementById('drawerBackdrop');
+        const open = typeof force === 'boolean' ? force : !drawer.classList.contains('open');
+        drawer.classList.toggle('open', open);
+        backdrop.classList.toggle('open', open);
+      }
+
+      function toggleSection(btnId, wrapperId) {
+        const btn = document.getElementById(btnId);
+        const wrapper = document.getElementById(wrapperId);
+        const isHidden = wrapper.style.display === 'none';
+        wrapper.style.display = isHidden ? 'block' : 'none';
+        btn.setAttribute('aria-expanded', String(isHidden));
+      }
+
+      function getStatusBadge(status) {
+        if (status === 'graded') return '<span class="badge badge-green">ตรวจแล้ว</span>';
+        if (status === 'revision') return '<span class="badge badge-danger">ให้แก้ไข</span>';
+        return '<span class="badge badge-warn">รอตรวจ</span>';
+      }
+
+      function renderAssignments() {
+        const list = getAssignments();
+        const selectEl = document.getElementById('stdAssignment');
+        const listEl = document.getElementById('assignmentList');
+
+        if (!list.length) {
+          selectEl.innerHTML = '<option value="">-- ยังไม่มีงานที่อาจารย์มอบหมาย --</option>';
+          listEl.innerHTML = '<p style="color:#6b7280;font-size:14px;">ยังไม่มีคำสั่งงานในระบบ (ลองสร้างงานในหน้า tch.html ก่อนครับ)</p>';
+          return;
+        }
+
+        selectEl.innerHTML = list.map(a => `<option value="${a.id}">${a.title} (เต็ม ${a.maxPoints} คะแนน)</option>`).join('');
+        listEl.innerHTML = list.map(a => `
+          <div class="item-card">
+            <div class="item-top">
+              <h3 class="item-title">${a.title}</h3>
+              <span class="badge badge-info">โซน: ${a.zone === 'ALL' ? 'ทุกโซน' : a.zone}</span>
+            </div>
+            <div class="item-meta">
+              <span><i class="fa-solid fa-calendar-day"></i> กำหนดส่ง: ${a.dueDate}</span>
+              <span><i class="fa-solid fa-star"></i> ${a.maxPoints} คะแนน</span>
+            </div>
+            <p class="item-desc">${a.desc}</p>
+          </div>
+        `).join('');
+      }
+
+      function renderSubmissions() {
+        const assignments = getAssignments();
+        const subs = getSubmissions();
+        const container = document.getElementById('mySubmissions');
+
+        if (!subs.length) {
+          container.innerHTML = '<p style="color:#6b7280;font-size:14px;">ยังไม่มีรายการส่งงาน</p>';
+          return;
+        }
+
+        container.innerHTML = subs.map(s => {
+          const asg = assignments.find(a => a.id === s.assignmentId);
+          const asgTitle = asg ? asg.title : '(งานถูกลบแล้ว)';
+          const maxPts = asg ? asg.maxPoints : '-';
+          const scoreText = s.score !== null && s.score !== undefined ? `${s.score} / ${maxPts} คะแนน` : 'รออาจารย์ตรวจ';
+
+          return `
+            <div class="item-card">
+              <div class="item-top">
+                <div>
+                  <h3 class="item-title">${asgTitle}</h3>
+                  <div class="item-meta">
+                    <span><i class="fa-solid fa-user"></i> ${s.studentName} (${s.studentId})</span>
+                    <span><i class="fa-solid fa-clock"></i> ${s.submittedAt}</span>
+                    <span><i class="fa-solid fa-award"></i> ${scoreText}</span>
+                  </div>
+                </div>
+                ${getStatusBadge(s.status)}
+              </div>
+              <p class="item-desc">${s.note || '-'}</p>
+              ${s.linkUrl ? `<div style="margin-top:6px;font-size:12.5px;"><a href="${s.linkUrl}" target="_blank" rel="noopener" style="color:var(--info);text-decoration:none;"><i class="fa-solid fa-arrow-up-right-from-square"></i> เปิดดูลิงก์งานที่ส่ง</a></div>` : ''}
+              ${s.feedback ? `<div class="feedback-box"><b>ข้อเสนอแนะจากอาจารย์:</b> ${s.feedback}</div>` : ''}
+            </div>
+          `;
+        }).join('');
+      }
+
+      function submitWork(e) {
+        e.preventDefault();
+        const assignmentId = document.getElementById('stdAssignment').value;
+        if (!assignmentId) {
+          showToast('ยังไม่มีงานให้เลือกส่ง');
+          return;
+        }
+
+        const now = new Date();
+        const pad = n => String(n).padStart(2, '0');
+        const submittedAt = `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())} ${pad(now.getHours())}:${pad(now.getMinutes())}`;
+
+        const subs = getSubmissions();
+        subs.unshift({
+          id: 'SUB-' + Date.now().toString().slice(-5),
+          assignmentId,
+          studentId: document.getElementById('stdId').value.trim(),
+          studentName: document.getElementById('stdName').value.trim(),
+          submittedAt,
+          note: document.getElementById('stdNote').value.trim(),
+          linkUrl: document.getElementById('stdLink').value.trim(),
+          status: 'pending',
+          score: null,
+          feedback: ''
+        });
+
+        localStorage.setItem(STORE_SUBMISSIONS, JSON.stringify(subs));
+        document.getElementById('submitForm').reset();
+        renderSubmissions();
+        showToast('ส่งงานไปที่ tch.html เรียบร้อยแล้ว');
+      }
+
+      // อัปเดตหน้าจออัตโนมัติเมื่ออาจารย์สร้างงานหรือตรวจงานใน tch.html
+      window.addEventListener('storage', () => {
+        renderAssignments();
+        renderSubmissions();
+      });
+
+      document.addEventListener('keydown', e => {
+        if (e.key === 'Escape') toggleDrawer(false);
+      });
+
+      renderAssignments();
+      renderSubmissions();
+    </script>
+  </body>
+</html>

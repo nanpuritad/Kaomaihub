@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Scientry System - คลังข้อมูลต้นไม้ในระบบ</title>
+
+    <link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+
+    <style>
+        :root {
+            --primary: #27ae60;
+            --primary-light: #e8f5e9;
+            --dark: #2c3e50;
+            --border: #e2e8f0;
+            --radius: 12px;
+        }
+
+        *, *::before, *::after {
+            box-sizing: border-box;
+            font-family: 'Sarabun', sans-serif;
+        }
+
+        body {
+            margin: 0;
+            padding: 0;
+            background-color: #f8fafc;
+            color: var(--dark);
+        }
+
+        .container {
+            max-width: 1000px;
+            margin: 40px auto;
+            padding: 0 20px;
+        }
+
+        .header-card {
+            background: #ffffff;
+            border-radius: var(--radius);
+            padding: 24px 30px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.05);
+            border: 1px solid var(--border);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 24px;
+            gap: 12px;
+        }
+
+        .header-title {
+            font-size: 20px;
+            font-weight: 600;
+            color: var(--dark);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .header-title i {
+            color: var(--primary);
+        }
+
+        .header-actions {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .btn-refresh {
+            border: 1px solid var(--border);
+            background: #ffffff;
+            color: var(--dark);
+            padding: 8px 14px;
+            border-radius: 30px;
+            font-size: 14px;
+            font-weight: 500;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .btn-refresh:hover {
+            background: #f1f5f9;
+        }
+
+        .counter-badge {
+            background-color: var(--primary-light);
+            color: var(--primary);
+            padding: 8px 18px;
+            border-radius: 30px;
+            font-size: 15px;
+            font-weight: 600;
+        }
+
+        .table-card {
+            background: #ffffff;
+            border-radius: var(--radius);
+            padding: 24px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.05);
+            border: 1px solid var(--border);
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            text-align: left;
+        }
+
+        th {
+            background-color: #f1f5f9;
+            color: var(--dark);
+            padding: 14px 16px;
+            font-size: 14.5px;
+            font-weight: 600;
+            border-bottom: 2px solid var(--border);
+        }
+
+        td {
+            padding: 14px 16px;
+            font-size: 14px;
+            border-bottom: 1px solid var(--border);
+            color: #334155;
+        }
+
+        tr:hover td {
+            background-color: #f8fafc;
+        }
+
+        .tree-code {
+            font-family: monospace;
+            background: #f1f5f9;
+            padding: 3px 8px;
+            border-radius: 6px;
+            color: #475569;
+            font-size: 13px;
+        }
+
+        .badge-quantity {
+            display: inline-block;
+            background: #e2e8f0;
+            color: #334155;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-weight: 600;
+            font-size: 13px;
+        }
+
+        @media (max-width: 600px) {
+            .header-card {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 12px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+
+        <!-- แผงส่วนหัวแสดงจำนวนรวม -->
+        <div class="header-card">
+            <div class="header-title">
+                <i class="fa-solid fa-database"></i> คลังข้อมูลต้นไม้ในระบบ (Scientry Data)
+            </div>
+            <div class="header-actions">
+                <button type="button" class="btn-refresh" onclick="loadTreesData()">
+                    <i class="fa-solid fa-rotate-right"></i> รีเฟรช
+                </button>
+                <div class="counter-badge">
+                    จำนวนทั้งหมด: <span id="total-tree-count">0</span> ต้น
+                </div>
+            </div>
+        </div>
+
+        <!-- ตารางแสดงรายการข้อมูล 5 คอลัมน์ที่กำหนด -->
+        <div class="table-card">
+            <table>
+                <thead>
+                    <tr>
+                        <th style="width: 80px; text-align: center;">ลำดับ</th>
+                        <th>ชื่อ</th>
+                        <th style="width: 160px;">รหัส</th>
+                        <th style="width: 220px;">ตำแหน่ง (Lat, Lng)</th>
+                        <th style="width: 100px; text-align: center;">จำนวน</th>
+                    </tr>
+                </thead>
+                <tbody id="tree-table-body">
+                    <tr>
+                        <td colspan="5" style="text-align: center; color: #94a3b8; padding: 30px;">
+                            <i class="fa-solid fa-spinner fa-spin"></i> กำลังโหลดข้อมูลต้นไม้...
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+    </div>
+
+    <!-- ไฟล์ข้อมูลกลางจาก trees-data.js -->
+    <script src="tree-data.js"></script>
+    <script>
+        async function loadTreesData() {
+            const tbody = document.getElementById('tree-table-body');
+            const totalCountElement = document.getElementById('total-tree-count');
+            let allTrees = [];
+
+            // 1. ดึงข้อมูลหลักจากไฟล์กลาง trees-data.js (window.SCIENTRY_TREES)
+            if (Array.isArray(window.SCIENTRY_TREES)) {
+                allTrees = allTrees.concat(window.SCIENTRY_TREES);
+            }
+
+            // 2. ดึงข้อมูลเพิ่มเติมจาก API Backend (ถ้าเปิดใช้งานอยู่)
+            try {
+                const response = await fetch('http://127.0.0.1:5000/api/trees');
+                if (response.ok) {
+                    const apiData = await response.json();
+                    if (Array.isArray(apiData)) {
+                        allTrees = allTrees.concat(apiData);
+                    }
+                }
+            } catch (error) {
+                console.warn("ไม่สามารถดึงข้อมูลจาก API ได้ จะใช้ข้อมูลจาก trees-data.js และ LocalStorage แทน");
+            }
+
+            // 3. ดึงข้อมูลที่อนุมัติ/เพิ่มไว้ใน LocalStorage ('approvedMapTrees')
+            const localApprovedTrees = JSON.parse(localStorage.getItem('approvedMapTrees') || '[]');
+            if (Array.isArray(localApprovedTrees)) {
+                allTrees = allTrees.concat(localApprovedTrees);
+            }
+
+            // รวมรายการซ้ำตาม tagNumber / id (ให้ข้อมูลจาก API หรือ LocalStorage ทับข้อมูลตั้งต้นได้)
+            const dedupedMap = new Map();
+            allTrees.forEach((tree, idx) => {
+                const key = String(tree.tagNumber || tree.id || tree._id || tree.localId || `idx-${idx}`);
+                const existing = dedupedMap.get(key);
+                dedupedMap.set(key, existing ? { ...existing, ...tree } : tree);
+            });
+            const finalTrees = Array.from(dedupedMap.values());
+
+            // อัปเดตตัวเลขจำนวนต้นไม้ทั้งหมด
+            totalCountElement.innerText = finalTrees.length;
+
+            if (finalTrees.length === 0) {
+                tbody.innerHTML = `
+                    <tr>
+                        <td colspan="5" style="text-align: center; color: #94a3b8; padding: 30px;">
+                            ไม่พบข้อมูลต้นไม้ในระบบขณะนี้
+                        </td>
+                    </tr>
+                `;
+                return;
+            }
+
+            tbody.innerHTML = '';
+
+            // 4. วนลูปวาดตารางเฉพาะข้อมูล ลำดับ / ชื่อ / รหัส / ตำแหน่ง / จำนวน
+            finalTrees.forEach((tree, index) => {
+                const row = document.createElement('tr');
+
+                const treeId = tree.tagNumber || tree.id || tree._id || tree.localId || `TREE-${index + 1}`;
+                const rawName = String(tree.name || 'ไม่ระบุชื่อ').trim();
+                const displayName = rawName.startsWith('ต้น') ? rawName : 'ต้น' + rawName;
+
+                const latNum = parseFloat(tree.latitude ?? tree.lat ?? 0);
+                const lngNum = parseFloat(tree.longitude ?? tree.lng ?? 0);
+                const locationText = (latNum && lngNum) ? `${latNum.toFixed(5)}, ${lngNum.toFixed(5)}` : 'ไม่ระบุพิกัด';
+                const quantity = tree.quantity || tree.count || 1;
+
+                row.innerHTML = `
+                    <td style="text-align: center; font-weight: 600; color: #64748b;">${index + 1}</td>
+                    <td><strong>${displayName}</strong></td>
+                    <td><span class="tree-code">${treeId}</span></td>
+                    <td><i class="fa-solid fa-location-dot" style="color: #e74c3c; margin-right: 6px;"></i>${locationText}</td>
+                    <td style="text-align: center;"><span class="badge-quantity">${quantity}</span></td>
+                `;
+
+                tbody.appendChild(row);
+            });
+        }
+
+        window.addEventListener('storage', (e) => {
+            if (e.key === 'approvedMapTrees') loadTreesData();
+        });
+
+        window.onload = loadTreesData;
+    </script>
+</body>
+</html>

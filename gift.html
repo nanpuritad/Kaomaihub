@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>เพิ่มและจัดการของขวัญสำหรับแลกรางวัล</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f4f7f6;
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-height: 100vh;
+        }
+        .container {
+            width: 100%;
+            max-width: 500px;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+        .form-container, .manage-container {
+            background-color: #ffffff;
+            padding: 25px;
+            border-radius: 10px;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+        }
+        h2, h3 {
+            text-align: center;
+            color: #333;
+            margin-bottom: 20px;
+        }
+        .form-group {
+            margin-bottom: 15px;
+        }
+        label {
+            display: block;
+            margin-bottom: 6px;
+            font-weight: bold;
+            color: #555;
+            font-size: 14px;
+        }
+        input[type="text"],
+        input[type="number"],
+        input[type="file"] {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+            box-sizing: border-box;
+            font-size: 15px;
+        }
+        button {
+            width: 100%;
+            padding: 12px;
+            background-color: #2ecc71;
+            border: none;
+            border-radius: 5px;
+            color: white;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: background 0.3s ease;
+        }
+        button:hover {
+            background-color: #27ae60;
+        }
+        .btn-clear-out {
+            background-color: #e74c3c;
+            margin-bottom: 15px;
+        }
+        .btn-clear-out:hover {
+            background-color: #c0392b;
+        }
+        .btn-delete-item {
+            background-color: #ff7675;
+            color: white;
+            border: none;
+            padding: 5px 10px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 12px;
+        }
+        .btn-delete-item:hover {
+            background-color: #d63031;
+        }
+        .preview-img {
+            max-width: 100%;
+            height: auto;
+            margin-top: 10px;
+            border-radius: 5px;
+            display: none;
+        }
+        /* รายการจัดการสินค้า */
+        .gift-list {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            max-height: 300px;
+            overflow-y: auto;
+        }
+        .gift-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 10px;
+            border: 1px solid #eee;
+            border-radius: 6px;
+            background-color: #fafafa;
+        }
+        .gift-info {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .gift-thumb {
+            width: 40px;
+            height: 40px;
+            object-fit: cover;
+            border-radius: 4px;
+        }
+        .badge-out {
+            background-color: #ff7675;
+            color: white;
+            font-size: 11px;
+            padding: 2px 6px;
+            border-radius: 10px;
+            margin-left: 5px;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <!-- ฟอร์มเพิ่มของขวัญ -->
+    <div class="form-container">
+        <h2>🎁 เพิ่มของขวัญใหม่</h2>
+        <form id="giftForm">
+            <div class="form-group">
+                <label for="giftImage">เลือกรูปภาพของขวัญ:</label>
+                <input type="file" id="giftImage" accept="image/*" required>
+                <img id="imagePreview" class="preview-img" alt="ตัวอย่างรูปภาพ">
+            </div>
+
+            <div class="form-group">
+                <label for="giftName">ชื่อของขวัญ:</label>
+                <input type="text" id="giftName" placeholder="เช่น ตุ๊กตาหมี, บัตรสตาร์บัคส์" required>
+            </div>
+
+            <div class="form-group">
+                <label for="giftQuantity">จำนวน (ชิ้น):</label>
+                <input type="number" id="giftQuantity" min="1" placeholder="เช่น 10" required>
+            </div>
+
+            <div class="form-group">
+                <label for="giftPoints">คะแนนที่ใช้แลก (คะแนน):</label>
+                <input type="number" id="giftPoints" min="0" placeholder="เช่น 500" required>
+            </div>
+
+            <button type="submit">บันทึกและไปยังหน้าแลกของขวัญ</button>
+        </form>
+    </div>
+
+    <!-- แผงจัดการลบสินค้า -->
+    <div class="manage-container">
+        <h3>🗑️ จัดการคลังของขวัญ</h3>
+        <button class="btn-clear-out" onclick="clearOutOfStock()">🧹 ลบรายการที่หมดแล้วทั้งหมด</button>
+        
+        <div id="giftListContainer" class="gift-list">
+            <!-- แสดงรายการของขวัญทั้งหมดที่นี่ -->
+        </div>
+    </div>
+</div>
+
+<script>
+    const giftImageInput = document.getElementById('giftImage');
+    const imagePreview = document.getElementById('imagePreview');
+    let base64Image = "";
+
+    // แสดงตัวอย่างรูปภาพเมื่อเลือกไฟล์
+    giftImageInput.addEventListener('change', function() {
+        const file = this.files[0];
+        if (file) {
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                imagePreview.src = e.target.result;
+                imagePreview.style.display = 'block';
+                base64Image = e.target.result;
+            }
+            reader.readAsDataURL(file);
+        }
+    });
+
+    // บันทึกข้อมูล
+    document.getElementById('giftForm').addEventListener('submit', function(e) {
+        e.preventDefault();
+
+        const newGift = {
+            id: 'gift-' + Date.now(),
+            name: document.getElementById('giftName').value,
+            quantity: document.getElementById('giftQuantity').value,
+            points: document.getElementById('giftPoints').value,
+            image: base64Image
+        };
+
+        let giftList = JSON.parse(localStorage.getItem('sharedGiftList')) || [];
+        giftList.push(newGift);
+        localStorage.setItem('sharedGiftList', JSON.stringify(giftList));
+
+        alert('✅ บันทึกของขวัญเรียบร้อยแล้ว!');
+        renderManageList();
+        this.reset();
+        imagePreview.style.display = 'none';
+    });
+
+    // แสดงรายการของขวัญในแผงจัดการ
+    function renderManageList() {
+        const listContainer = document.getElementById('giftListContainer');
+        let giftList = JSON.parse(localStorage.getItem('sharedGiftList')) || [];
+        
+        listContainer.innerHTML = '';
+
+        if (giftList.length === 0) {
+            listContainer.innerHTML = '<div style="text-align:center; color:#999; font-size:14px;">ไม่มีของขวัญในระบบ</div>';
+            return;
+        }
+
+        giftList.forEach((gift, index) => {
+            const isOut = parseInt(gift.quantity) <= 0;
+            const itemDiv = document.createElement('div');
+            itemDiv.className = 'gift-item';
+            itemDiv.innerHTML = `
+                <div class="gift-info">
+                    <img src="${gift.image || 'https://via.placeholder.com/40'}" class="gift-thumb">
+                    <div>
+                        <strong style="font-size:14px;">${gift.name}</strong> 
+                        ${isOut ? '<span class="badge-out">หมด</span>' : ''}
+                        <div style="font-size:12px; color:#666;">เหลือ: ${gift.quantity} ชิ้น | ${gift.points} P</div>
+                    </div>
+                </div>
+                <button class="btn-delete-item" onclick="deleteSingleItem(${index})">ลบ</button>
+            `;
+            listContainer.appendChild(itemDiv);
+        });
+    }
+
+    // 1. ลบของขวัญที่สต๊อกหมดแล้ว (quantity <= 0) ทั้งหมด
+    function clearOutOfStock() {
+        let giftList = JSON.parse(localStorage.getItem('sharedGiftList')) || [];
+        const initialCount = giftList.length;
+
+        // กรองเอาเฉพาะชิ้นที่ยังมีสต๊อกเหลือ
+        giftList = giftList.filter(gift => parseInt(gift.quantity) > 0);
+
+        const removedCount = initialCount - giftList.length;
+
+        if (removedCount > 0) {
+            localStorage.setItem('sharedGiftList', JSON.stringify(giftList));
+            alert(`🗑️ ลบของขวัญที่หมดสต๊อกออกแล้ว ${removedCount} รายการ`);
+            renderManageList();
+        } else {
+            alert('ℹ️ ไม่มีของขวัญที่หมดสต๊อกในขณะนี้');
+        }
+    }
+
+    // 2. ลบของขวัญแบบรายชิ้น
+    function deleteSingleItem(index) {
+        if (confirm('คุณต้องการลบรายการนี้ใช่หรือไม่?')) {
+            let giftList = JSON.parse(localStorage.getItem('sharedGiftList')) || [];
+            giftList.splice(index, 1);
+            localStorage.setItem('sharedGiftList', JSON.stringify(giftList));
+            renderManageList();
+        }
+    }
+
+    // โหลดรายการเมื่อเปิดหน้าเว็บ
+    window.onload = renderManageList;
+</script>
+
+</body>
+</html>

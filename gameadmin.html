@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Quiz - Admin Dashboard</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gray-50 font-sans min-h-screen">
+
+    <nav class="bg-white border-b border-gray-100 py-4 px-8 flex justify-between items-center sticky top-0 z-50">
+        <div class="flex items-center space-x-3">
+            <span class="text-xl font-bold text-gray-800 tracking-wide">🧠 AI Quest</span>
+            <span class="text-xs font-semibold uppercase tracking-wider text-red-500 bg-red-50 px-2.5 py-1 rounded-full">Admin Console</span>
+        </div>
+        <div class="flex items-center space-x-4 text-sm text-gray-500">
+            <span>สถานะระบบ AI: <span class="text-green-500 font-medium">● Online</span></span>
+        </div>
+    </nav>
+
+    <main class="max-w-7xl mx-auto p-6 grid grid-cols-1 lg:grid-cols-3 gap-8">
+        
+        <div class="space-y-6 lg:col-span-1">
+            
+            <div class="bg-slate-900 text-white rounded-3xl p-6 shadow-sm space-y-3">
+                <span class="text-[10px] font-bold uppercase tracking-widest text-indigo-300 bg-indigo-950/80 px-2.5 py-1 rounded-full">Live On Server</span>
+                <h3 class="text-xs font-semibold text-gray-400 uppercase tracking-wider">คำถามที่ผู้เล่นเห็นขณะนี้:</h3>
+                <p id="live-question-text" class="text-base font-medium text-white">กำลังโหลดคำถาม...</p>
+                <p class="text-xs text-gray-400 border-t border-slate-800 pt-2 mt-2">
+                    เฉลย (YOLO Class): <span id="live-answer-key" class="font-mono font-bold text-yellow-400">กำลังโหลด...</span>
+                </p>
+            </div>
+
+            <div class="bg-white rounded-3xl p-6 shadow-sm border border-gray-100 space-y-6">
+                <h2 class="text-lg font-bold text-gray-800 flex items-center gap-2">
+                    📝 จัดการคำถามปัจจุบัน
+                </h2>
+                <hr class="border-gray-100">
+                
+                <form id="question-form" class="space-y-4" onsubmit="updateQuestion(event)">
+                    <div>
+                        <label class="block text-xs font-semibold text-gray-500 uppercase tracking-wider mb-2">หัวข้อ/คำถามสำหรับผู้เล่น</label>
+                        <textarea id="admin-question" rows="3" class="w-full rounded-xl border border-gray-200 p-3 text-sm focus:outline-none focus:border-indigo-500 transition-colors bg-gray-50 resize-none" placeholder="เช่น จงถ่ายรูปสิ่งมีชีวิตที่ร้อง 'เหมียวๆ' มาส่ง" required></textarea>
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-semibold text-gray-500 uppercase tracking-wider mb-2">คำเฉลย (YOLO Class Name)</label>
+                        <input type="text" id="admin-answer-key" class="w-full rounded-xl border border-gray-200 p-3 text-sm focus:outline-none focus:border-indigo-500 transition-colors bg-gray-50" placeholder="เช่น cat" required>
+                        <p class="text-xs text-gray-400 mt-1">คีย์เวิร์ดภาษาอังกฤษที่ต้องการให้โมเดล YOLO ตรวจจับ</p>
+                    </div>
+
+                    <button type="submit" id="update-btn" class="w-full bg-indigo-600 text-white font-medium py-3 px-4 rounded-xl hover:bg-indigo-700 transition-all focus:outline-none">
+                        อัปเดตและส่งคำถาม
+                    </button>
+                </form>
+            </div>
+        </div>
+
+        <div class="lg:col-span-2 space-y-6">
+            <div class="bg-white rounded-3xl p-6 shadow-sm border border-gray-100 space-y-4">
+                <div class="flex justify-between items-center">
+                    <div>
+                        <h2 class="text-lg font-bold text-gray-800">📊 ข้อมูลการตอบกลับจากผู้เล่น</h2>
+                        <p class="text-xs text-gray-400 mt-0.5">รายการอัปเดตล่าสุดจากผู้เข้าแข่งขันในเกม</p>
+                    </div>
+                    <button onclick="fetchSubmissions()" class="text-xs font-medium text-indigo-600 bg-indigo-50 px-3 py-2 rounded-xl hover:bg-indigo-100 transition-colors">
+                        🔄 รีเฟรชข้อมูล
+                    </button>
+                </div>
+
+                <div class="overflow-x-auto border border-gray-100 rounded-2xl">
+                    <table class="w-full text-left border-collapse">
+                        <thead>
+                            <tr class="bg-gray-50 text-xs font-semibold text-gray-500 uppercase tracking-wider border-b border-gray-100">
+                                <th class="p-4">ผู้เล่น</th>
+                                <th class="p-4">รูปภาพที่ส่ง</th>
+                                <th class="p-4">ผลลัพธ์จาก AI</th>
+                                <th class="p-4 text-center">สถานะ</th>
+                            </tr>
+                        </thead>
+                        <tbody id="submission-table-body" class="text-sm text-gray-700 divide-y divide-gray-50">
+                            <tr>
+                                <td colspan="4" class="p-8 text-center text-gray-400">กำลังโหลดข้อมูลประวัติ...</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+    </main>
+
+    <script>
+        const BACKEND_URL = 'http://127.0.0.1:5000';
+
+        // 1. ฟังก์ชันดึงสถานะคำถามปัจจุบันที่กำลังใช้งานอยู่บน Server มาแสดงผล
+        async function fetchLiveQuestion() {
+            try {
+                const response = await fetch(`${BACKEND_URL}/api/get-question`);
+                if (response.ok) {
+                    const data = await response.json();
+                    document.getElementById('live-question-text').innerText = data.question;
+                    document.getElementById('live-answer-key').innerText = data.answer_key;
+                }
+            } catch (error) {
+                console.error("Error fetching live question:", error);
+            }
+        }
+
+        // 2. ฟังก์ชันแก้ไขสำหรับการส่ง JSON ไปอัปเดตคำถามบนเซิร์ฟเวอร์ให้ฝั่งผู้เล่นใช้งานต่อได้
+        async function updateQuestion(event) {
+            event.preventDefault();
+            const btn = document.getElementById('update-btn');
+            const question = document.getElementById('admin-question').value;
+            const answerKey = document.getElementById('admin-answer-key').value;
+
+            btn.innerText = "กำลังบันทึก...";
+            btn.disabled = true;
+
+            try {
+                const response = await fetch(`${BACKEND_URL}/api/question`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ question: question, answer_key: answerKey })
+                });
+                
+                if (response.ok) {
+                    alert('🚀 อัปเดตคำถามใหม่เข้าสู่ระบบเรียบร้อยแล้ว!');
+                    document.getElementById('question-form').reset(); // ล้างฟอร์ม
+                    fetchLiveQuestion(); // อัปเดตกล่อง Live Status ทันที
+                } else {
+                    alert('ไม่สามารถบันทึกข้อมูลได้ กรุณาตรวจสอบสถานะเซิร์ฟเวอร์');
+                }
+            } catch (error) {
+                console.error(error);
+                alert('เกิดข้อผิดพลาดในการเชื่อมต่อเซิร์ฟเวอร์');
+            } finally {
+                btn.innerText = "อัปเดตและส่งคำถาม";
+                btn.disabled = false;
+            }
+        }
+
+        // 3. ฟังก์ชันดึงประวัติผู้เล่นที่ส่งข้อมูลเข้ามาตรวจ
+        async function fetchSubmissions() {
+            const tableBody = document.getElementById('submission-table-body');
+            
+            try {
+                const response = await fetch(`${BACKEND_URL}/api/submissions`);
+                const data = await response.json();
+
+                tableBody.innerHTML = ''; 
+
+                if (data.length === 0) {
+                    tableBody.innerHTML = `<tr><td colspan="4" class="p-8 text-center text-gray-400">ยังไม่มีประวัติการส่งคำตอบเข้ามาในขณะนี้</td></tr>`;
+                    return;
+                }
+
+                data.forEach(item => {
+                    const statusBadge = item.is_correct 
+                        ? `<span class="px-2.5 py-1 text-xs font-medium bg-green-50 text-green-700 rounded-full">ถูกต้อง</span>`
+                        : `<span class="px-2.5 py-1 text-xs font-medium bg-red-50 text-red-700 rounded-full">ไม่ถูกต้อง</span>`;
+
+                    const row = `
+                        <tr>
+                            <td class="p-4 font-medium text-gray-800">${item.player_name || 'Anonymous'}</td>
+                            <td class="p-4 text-xs text-indigo-600 underline">
+                                <a href="${BACKEND_URL}/uploads/${item.filename}" target="_blank" class="hover:text-indigo-800">ดูรูปภาพ</a>
+                            </td>
+                            <td class="p-4 text-xs font-mono text-gray-500">${JSON.stringify(item.detected_objects)}</td>
+                            <td class="p-4 text-center">${statusBadge}</td>
+                        </tr>
+                    `;
+                    tableBody.innerHTML += row;
+                });
+
+            } catch (error) {
+                console.error("Error fetching logs:", error);
+            }
+        }
+
+        // ตั้งเวลาดึงข้อมูลใหม่มาอัปเดตบนแดชบอร์ดอัตโนมัติ ทุกๆ 5 วินาที
+        window.onload = function() {
+            fetchLiveQuestion();
+            fetchSubmissions();
+            
+            setInterval(() => {
+                fetchLiveQuestion();
+                fetchSubmissions();
+            }, 5000);
+        }
+    </script>
+</body>
+</html>

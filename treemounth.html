@@ -1,0 +1,531 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Scientry System - จัดการพรรณไม้แนะนำประจำเดือน</title>
+    
+    <link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+
+    <style>
+        :root {
+            --primary: #27ae60;
+            --primary-light: #e8f5e9;
+            --danger: #e74c3c;
+            --danger-light: #fff5f5;
+            --dark: #2c3e50;
+            --gray: #64748b;
+            --border: #e2e8f0;
+            --radius: 12px;
+        }
+
+        * {
+            box-sizing: border-box;
+            font-family: 'Sarabun', sans-serif;
+        }
+
+        body {
+            margin: 0;
+            padding: 0;
+            background-color: #f8fafc;
+            color: var(--dark);
+        }
+
+        .admin-container {
+            display: grid;
+            grid-template-columns: 400px 1fr;
+            gap: 30px;
+            max-width: 1400px;
+            margin: 40px auto;
+            padding: 0 20px;
+        }
+
+        .management-card {
+            background: #ffffff;
+            border-radius: var(--radius);
+            padding: 26px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.05);
+            border: 1px solid var(--border);
+            height: fit-content;
+        }
+
+        .card-title {
+            font-size: 16px;
+            font-weight: 600;
+            color: var(--primary);
+            margin-top: 0;
+            margin-bottom: 20px;
+            border-bottom: 1px dashed var(--border);
+            padding-bottom: 10px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .card-title.delete-title {
+            color: var(--danger);
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            margin-bottom: 18px;
+        }
+
+        .form-group label {
+            color: #4a5568;
+            font-size: 13.5px;
+            font-weight: 500;
+        }
+
+        .form-control {
+            width: 100%;
+            padding: 10px 14px;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            font-size: 14px;
+            background-color: #f8fafc;
+            color: #334155;
+            outline: none;
+            transition: all 0.2s;
+        }
+
+        .form-control:focus {
+            border-color: var(--primary);
+            background-color: #ffffff;
+            box-shadow: 0 0 0 3px rgba(39, 174, 96, 0.1);
+        }
+
+        .auto-preview-card {
+            display: none;
+            background: #f8fafc;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 12px;
+            margin-bottom: 18px;
+        }
+
+        .auto-preview-card img {
+            width: 100%;
+            height: 160px;
+            object-fit: cover;
+            border-radius: 6px;
+            margin-bottom: 8px;
+            border: 1px solid var(--border);
+        }
+
+        .auto-preview-info {
+            font-size: 12px;
+            color: #475569;
+            line-height: 1.4;
+        }
+
+        .btn-submit {
+            background-color: var(--primary);
+            color: white;
+            border: none;
+            width: 100%;
+            padding: 12px;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.2s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .btn-submit:hover {
+            background-color: #219653;
+        }
+
+        .table-responsive {
+            background: #ffffff;
+            border-radius: var(--radius);
+            padding: 26px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.05);
+            border: 1px solid var(--border);
+            max-height: 85vh;
+            overflow-y: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            text-align: left;
+        }
+
+        th {
+            background-color: #f1f5f9;
+            color: var(--dark);
+            padding: 12px 16px;
+            font-size: 14px;
+            font-weight: 600;
+            border-bottom: 2px solid var(--border);
+        }
+
+        td {
+            padding: 14px 16px;
+            font-size: 13.5px;
+            border-bottom: 1px solid var(--border);
+            color: #334155;
+            vertical-align: top;
+        }
+
+        tr:hover td {
+            background-color: #f8fafc;
+        }
+
+        .badge-month {
+            display: inline-block;
+            background-color: var(--primary-light);
+            color: var(--primary);
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .table-img {
+            width: 60px;
+            height: 60px;
+            object-fit: cover;
+            border-radius: 6px;
+            border: 1px solid var(--border);
+        }
+
+        .btn-delete {
+            background-color: var(--danger-light);
+            color: var(--danger);
+            border: 1px solid #fee2e2;
+            padding: 6px 12px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 12px;
+            font-weight: 600;
+            transition: all 0.2s;
+        }
+
+        .btn-delete:hover {
+            background-color: var(--danger);
+            color: white;
+        }
+
+        @media (max-width: 992px) {
+            .admin-container {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="admin-container">
+
+        <div class="management-card">
+            <h2 class="card-title"><i class="fa-solid fa-calendar-plus"></i> เพิ่มพรรณไม้แนะนำเดือนนี้</h2>
+            <form id="highlight-form" onsubmit="handleCreateHighlight(event)">
+                
+                <div class="form-group">
+                    <label>ประจำเดือน</label>
+                    <select id="highlight-month" class="form-control" required>
+                        <option value="">-- เลือกเดือน --</option>
+                        <option value="มกราคม">มกราคม</option>
+                        <option value="กุมภาพันธ์">กุมภาพันธ์</option>
+                        <option value="มีนาคม">มีนาคม</option>
+                        <option value="เมษายน">เมษายน</option>
+                        <option value="พฤษภาคม">พฤษภาคม</option>
+                        <option value="มิถุนายน">มิถุนายน</option>
+                        <option value="กรกฎาคม">กรกฎาคม</option>
+                        <option value="สิงหาคม">สิงหาคม</option>
+                        <option value="กันยายน">กันยายน</option>
+                        <option value="ตุลาคม">ตุลาคม</option>
+                        <option value="พฤศจิกายน">พฤศจิกายน</option>
+                        <option value="ธันวาคม">ธันวาคม</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label>เลือกพรรณไม้จากระบบ</label>
+                    <select id="highlight-tree-select" class="form-control" required onchange="handleSelectTree(this.value)">
+                        <option value="">-- กำลังโหลดรายชื่อต้นไม้... --</option>
+                    </select>
+                </div>
+
+                <div id="auto-preview-card" class="auto-preview-card">
+                    <img id="preview-img" src="#" alt="รูปต้นไม้">
+                    <div class="auto-preview-info">
+                        <strong>รายละเอียดที่ดึงมาจากฐานข้อมูล:</strong>
+                        <div id="preview-detail-text" style="margin-top: 4px; color: #64748b;">-</div>
+                    </div>
+                </div>
+
+                <button type="submit" class="btn-submit">
+                    <i class="fa-solid fa-floppy-disk"></i> บันทึกข้อมูลแนะนำประจำเดือน
+                </button>
+            </form>
+        </div>
+
+        <div class="table-responsive">
+            <h2 class="card-title delete-title"><i class="fa-solid fa-list-check"></i> รายการพรรณไม้แนะนำในระบบปัจจุบัน</h2>
+            <table>
+                <thead>
+                    <tr>
+                        <th style="width: 100px;">เดือน</th>
+                        <th style="width: 90px;">รูปภาพ</th>
+                        <th style="width: 160px;">ชื่อพรรณไม้เป้าหมาย</th>
+                        <th>รายละเอียด / ข้อความ</th>
+                        <th style="width: 90px; text-align: center;">จัดการ</th>
+                    </tr>
+                </thead>
+                <tbody id="highlight-table-body">
+                    <tr>
+                        <td colspan="5" style="text-align: center; color: var(--gray); padding: 30px;">กำลังโหลดข้อมูลพรรณไม้แนะนำ...</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+    </div>
+
+    <script>
+        let availableTreesList = [];
+
+        document.addEventListener('DOMContentLoaded', async () => {
+            await loadTreesDatabaseOptions();
+            await loadHighlightsList();
+            
+            // ใช้ Event Delegation ดักฟังการกดปุ่มลบ
+            document.getElementById('highlight-table-body').addEventListener('click', function(e) {
+                const btn = e.target.closest('.btn-delete');
+                if (btn) {
+                    const id = btn.getAttribute('data-id');
+                    const name = btn.getAttribute('data-name');
+                    const month = btn.getAttribute('data-month');
+                    handleDeleteHighlight(id, name, month, btn.closest('tr'));
+                }
+            });
+        });
+
+        async function loadTreesDatabaseOptions() {
+            const selectElement = document.getElementById('highlight-tree-select');
+            let trees = [];
+
+            try {
+                const response = await fetch('http://127.0.0.1:5000/api/trees');
+                if (response.ok) {
+                    const apiTrees = await response.json();
+                    trees = trees.concat(apiTrees);
+                }
+            } catch (e) {
+                console.warn("ไม่สามารถดึงข้อมูลจาก API ได้ ดึงจาก LocalStorage แทน");
+            }
+
+            const localApprovedTrees = JSON.parse(localStorage.getItem('approvedMapTrees')) || [];
+            trees = trees.concat(localApprovedTrees);
+
+            availableTreesList = trees;
+
+            selectElement.innerHTML = '<option value="">-- คลิกเลือกต้นไม้ในระบบ --</option>';
+
+            if (trees.length === 0) {
+                selectElement.innerHTML = '<option value="">-- ไม่พบข้อมูลต้นไม้ในระบบ --</option>';
+                return;
+            }
+
+            trees.forEach((tree, index) => {
+                const option = document.createElement('option');
+                const displayName = tree.name.startsWith('ต้น') ? tree.name : 'ต้น' + tree.name;
+                option.value = index;
+                option.textContent = `${displayName} (${tree.sciName || 'ไม่ระบุชื่อวิทยาศาสตร์'})`;
+                selectElement.appendChild(option);
+            });
+        }
+
+        function handleSelectTree(selectedIndex) {
+            const previewCard = document.getElementById('auto-preview-card');
+            const previewImg = document.getElementById('preview-img');
+            const previewDetail = document.getElementById('preview-detail-text');
+
+            if (selectedIndex === '') {
+                previewCard.style.display = 'none';
+                return;
+            }
+
+            const selectedTree = availableTreesList[selectedIndex];
+            if (selectedTree) {
+                previewImg.src = selectedTree.image || 'https://images.unsplash.com/photo-1502082553048-f009c37129b9?auto=format&fit=crop&w=600&q=80';
+                const detailText = selectedTree.botanyDetail || selectedTree.detail || selectedTree.benefit || 'ต้นไม้เด่นประจำเดือน';
+                previewDetail.innerText = detailText;
+                previewCard.style.display = 'block';
+            }
+        }
+
+        // 🛠️ แก้ไข: แยกการโหลดข้อมูลระหว่าง API กับ LocalStorage เพื่อป้องกันข้อมูลซ้ำ
+        async function loadHighlightsList() {
+            const tbody = document.getElementById('highlight-table-body');
+            let highlights = [];
+            let loadedFromApi = false;
+
+            try {
+                const response = await fetch('http://127.0.0.1:5000/api/highlights');
+                if (response.ok) {
+                    highlights = await response.json();
+                    loadedFromApi = true;
+                }
+            } catch (e) {
+                console.warn("ไม่สามารถดึงข้อมูลไฮไลท์จาก API ได้");
+            }
+
+            // ถ้า API ล้มเหลว ค่อยใช้ LocalStorage เป็นข้อมูลสำรอง
+            if (!loadedFromApi) {
+                highlights = JSON.parse(localStorage.getItem('systemHighlights')) || [];
+            }
+
+            tbody.innerHTML = '';
+
+            if (highlights.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="5" style="text-align: center; color: var(--gray); padding: 30px;">ไม่มีข้อมูลพรรณไม้แนะนำในระบบขณะนี้</td></tr>`;
+                return;
+            }
+
+            const monthOrder = ["มกราคม", "กุมภาพันธ์", "มีนาคม", "เมษายน", "พฤษภาคม", "มิถุนายน", "กรกฎาคม", "สิงหาคม", "กันยายน", "ตุลาคม", "พฤศจิกายน", "ธันวาคม"];
+            highlights.sort((a, b) => monthOrder.indexOf(a.month) - monthOrder.indexOf(b.month));
+
+            highlights.forEach((item, index) => {
+                const id = item._id || item.id || item.localId || `hl-idx-${index}`;
+                const tr = document.createElement('tr');
+                const imgUrl = item.imageUrl || item.image || 'https://via.placeholder.com/60?text=No+Img';
+                const treeTarget = item.treeTarget || item.name || '';
+                const displayName = treeTarget.startsWith('ต้น') ? treeTarget : 'ต้น' + treeTarget;
+
+                tr.innerHTML = `
+                    <td><span class="badge-month">${item.month}</span></td>
+                    <td><img src="${imgUrl}" class="table-img" alt="tree" onerror="this.src='https://via.placeholder.com/60?text=No+Img'"></td>
+                    <td><strong>${displayName}</strong></td>
+                    <td style="line-height: 1.4; color: #4a5568;">${item.detail || '-'}</td>
+                    <td style="text-align: center;">
+                        <button class="btn-delete" data-id="${id}" data-name="${treeTarget}" data-month="${item.month}">
+                            <i class="fa-solid fa-trash-can"></i> ลบ
+                        </button>
+                    </td>
+                `;
+                tbody.appendChild(tr);
+            });
+        }
+
+        async function handleCreateHighlight(event) {
+            event.preventDefault();
+
+            const selectedIndex = document.getElementById('highlight-tree-select').value;
+            if (selectedIndex === '') {
+                alert('กรุณาเลือกต้นไม้เป้าหมายจากรายการในระบบก่อนครับ');
+                return;
+            }
+
+            const selectedTree = availableTreesList[selectedIndex];
+            const month = document.getElementById('highlight-month').value;
+            const treeTargetName = selectedTree.name.replace(/^ต้น/, '').trim();
+            const autoDetail = selectedTree.botanyDetail || selectedTree.detail || selectedTree.benefit || 'ต้นไม้แนะนำออกดอกสมบูรณ์ประจำเดือน';
+            const autoImage = selectedTree.image || 'https://images.unsplash.com/photo-1502082553048-f009c37129b9?auto=format&fit=crop&w=600&q=80';
+
+            const newHighlightLocal = {
+                localId: 'hl-' + Date.now(),
+                month: month,
+                treeTarget: treeTargetName,
+                detail: autoDetail,
+                imageUrl: autoImage,
+                sciName: selectedTree.sciName || ''
+            };
+
+            let isSavedToApi = false;
+
+            try {
+                const formData = new FormData();
+                formData.append('month', month);
+                formData.append('treeTarget', treeTargetName);
+                formData.append('detail', autoDetail);
+                formData.append('image', autoImage);
+
+                const response = await fetch('http://127.0.0.1:5000/api/highlights', {
+                    method: 'POST',
+                    body: formData
+                });
+
+                if (response.ok) {
+                    isSavedToApi = true;
+                }
+            } catch (error) {
+                console.warn("ไม่สามารถบันทึกไป API ได้ บันทึกลง LocalStorage แทน");
+            }
+
+            if (!isSavedToApi) {
+                let localHighlights = JSON.parse(localStorage.getItem('systemHighlights')) || [];
+                localHighlights.push(newHighlightLocal);
+                localStorage.setItem('systemHighlights', JSON.stringify(localHighlights));
+            }
+
+            alert('✅ บันทึกข้อมูลพรรณไม้แนะนำประจำเดือนเรียบร้อยแล้ว!');
+            document.getElementById('highlight-form').reset();
+            document.getElementById('auto-preview-card').style.display = 'none';
+            loadHighlightsList();
+        }
+
+        // 🛠️ แก้ไข: เช็กสถานะการลบจาก API ให้แน่นอน ก่อนดำเนินการลบแถวออกจากหน้าจอ
+        async function handleDeleteHighlight(id, name, month, rowElement) {
+            const cleanName = name.replace(/^ต้น/, '').trim();
+            if (!confirm(`คุณต้องการลบรายการพรรณไม้แนะนำของ "ต้น${cleanName}" ประจำเดือน${month} ออกจากระบบใช่หรือไม่?`)) return;
+
+            let isApiDeleted = false;
+
+            // 1. ลองลบออกจาก API ก่อน
+            try {
+                const response = await fetch(`http://127.0.0.1:5000/api/highlights/${id}`, { 
+                    method: 'DELETE' 
+                });
+                
+                if (response.ok) {
+                    isApiDeleted = true;
+                } else {
+                    console.error("API ส่งสถานะขัดข้อง:", response.status);
+                }
+            } catch (e) {
+                console.warn("ไม่สามารถส่งคำสั่งลบไปยัง API ได้");
+            }
+
+            // 2. ลบออกจาก LocalStorage
+            let localHighlights = JSON.parse(localStorage.getItem('systemHighlights')) || [];
+            const initialLength = localHighlights.length;
+            
+            localHighlights = localHighlights.filter(h => {
+                const matchId = String(h.localId || h.id || h._id) === String(id);
+                const matchNameAndMonth = (h.treeTarget && h.treeTarget.replace(/^ต้น/, '').trim() === cleanName) && (h.month === month);
+                return !matchId && !matchNameAndMonth;
+            });
+            localStorage.setItem('systemHighlights', JSON.stringify(localHighlights));
+
+            const isLocalDeleted = localHighlights.length < initialLength;
+
+            // 3. ตรวจสอบว่าสำเร็จจากฝั่งใดฝั่งหนึ่งหรือไม่
+            if (isApiDeleted || isLocalDeleted) {
+                if (rowElement) {
+                    rowElement.remove();
+                }
+
+                const tbody = document.getElementById('highlight-table-body');
+                if (tbody.children.length === 0) {
+                    tbody.innerHTML = `<tr><td colspan="5" style="text-align: center; color: var(--gray); padding: 30px;">ไม่มีข้อมูลพรรณไม้แนะนำในระบบขณะนี้</td></tr>`;
+                }
+
+                alert('✅ ลบข้อมูลสำเร็จเรียบร้อย!');
+            } else {
+                alert('❌ เกิดข้อผิดพลาด: ไม่สามารถลบข้อมูลจากระบบได้ (ตรวจสอบว่า Backend รองรับ DELETE /api/highlights/:id หรือไม่)');
+            }
+        }
+    </script>
+</body>
+</html>

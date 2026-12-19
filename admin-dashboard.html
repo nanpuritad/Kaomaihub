@@ -1,0 +1,488 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Scientry System - Admin Panel</title>
+    <link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+
+    <style>
+        .admin-container {
+            font-family: 'Sarabun', sans-serif;
+            display: grid;
+            grid-template-columns: 420px 1fr;
+            gap: 24px;
+            max-width: 1400px;
+            margin: 20px auto;
+            padding: 0 20px;
+            box-sizing: border-box;
+        }
+        .admin-panel {
+            background: #ffffff;
+            border-radius: 16px;
+            padding: 24px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.05);
+            border: 1px solid #edf2f7;
+            max-height: 85vh;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+        }
+        .action-tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+            background: #f1f5f9;
+            padding: 6px;
+            border-radius: 10px;
+        }
+        .tab-btn {
+            flex: 1;
+            border: none;
+            padding: 10px;
+            font-size: 14px;
+            font-weight: 600;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            background: transparent;
+            color: #64748b;
+        }
+        .tab-btn.active {
+            background: #ffffff;
+            color: #27ae60;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.05);
+        }
+        .tab-btn.tab-delete-btn.active { color: #c62828; }
+        .tab-content { display: none; }
+        .tab-content.active { display: flex; flex-direction: column; gap: 16px; }
+        #add-tree-form { display: flex; flex-direction: column; gap: 16px; }
+        .form-section-title {
+            font-size: 14px;
+            font-weight: 600;
+            color: #27ae60;
+            margin-top: 8px;
+            margin-bottom: -4px;
+            border-bottom: 1px dashed #e2e8f0;
+            padding-bottom: 4px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+        .form-group { display: flex; flex-direction: column; gap: 6px; }
+        .form-group-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+        #add-tree-form label { color: #4a5568; font-size: 13px; font-weight: 500; }
+        #add-tree-form input, #add-tree-form textarea, #add-tree-form select {
+            width: 100%; padding: 10px 14px; border: 1px solid #e2e8f0;
+            border-radius: 8px; font-size: 14px; background-color: #f8fafc; color: #334155; box-sizing: border-box;
+        }
+        #add-tree-form input:focus, #add-tree-form textarea:focus, #add-tree-form select:focus {
+            outline: none; border-color: #27ae60; background-color: #ffffff; box-shadow: 0 0 0 3px rgba(39, 174, 96, 0.1);
+        }
+        #add-tree-form input[readonly] { background-color: #f1f5f9; color: #64748b; cursor: not-allowed; border-style: dashed; }
+        #add-tree-form button[type="submit"] {
+            background-color: #27ae60; color: white; border: none; padding: 14px;
+            border-radius: 8px; font-size: 15px; font-weight: 600; cursor: pointer;
+        }
+        .tree-delete-list { display: flex; flex-direction: column; gap: 10px; margin-top: 10px; }
+        .delete-item {
+            display: flex; align-items: center; justify-content: space-between;
+            padding: 12px; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px;
+        }
+        .delete-item:hover { border-color: #fee2e2; background: #fff5f5; }
+        .delete-item-info { display: flex; flex-direction: column; gap: 2px; }
+        .delete-item-name { font-size: 14px; font-weight: 600; color: #334155; }
+        .delete-item-sci { font-size: 12px; color: #64748b; }
+        .delete-item-sci i { font-style: italic; }
+        .btn-delete-action {
+            background: #fee2e2; color: #ef4444; border: none; padding: 8px 12px; border-radius: 6px; cursor: pointer; font-weight: 600;
+        }
+        .btn-delete-action:hover { background: #ef4444; color: white; }
+        .map-wrapper { display: flex; flex-direction: column; gap: 8px; }
+        .map-hint { font-size: 13px; color: #718096; display: flex; align-items: center; gap: 6px; }
+        #admin-map { height: 680px; border-radius: 16px; box-shadow: 0 4px 20px rgba(0, 0, 0, 0.05); border: 1px solid #edf2f7; }
+        .admin-panel::-webkit-scrollbar { width: 6px; }
+        .admin-panel::-webkit-scrollbar-track { background: #f1f5f9; }
+        .admin-panel::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 10px; }
+
+        .image-type-selector {
+            display: flex;
+            gap: 16px;
+            margin-bottom: 4px;
+        }
+        .image-type-selector label {
+            display: flex !important;
+            align-items: center;
+            gap: 6px;
+            cursor: pointer;
+            font-size: 13px !important;
+        }
+        .image-type-selector input[type="radio"] {
+            width: auto !important;
+            margin: 0;
+            cursor: pointer;
+        }
+        .image-input-container {
+            display: none;
+        }
+        .image-input-container.active {
+            display: block;
+        }
+    </style>
+</head>
+<body>
+
+<div class="admin-container">
+    <div class="admin-panel">
+        <div class="action-tabs">
+            <button class="tab-btn active" onclick="switchMode('add')"><i class="fa-solid fa-plus-circle"></i> เพิ่มต้นไม้</button>
+            <button class="tab-btn tab-delete-btn" onclick="switchMode('delete')"><i class="fa-solid fa-trash-can"></i> ลบต้นไม้</button>
+        </div>
+
+        <div id="add-mode-content" class="tab-content active">
+            <form id="add-tree-form" onsubmit="handleCreateTree(event)">
+                <div class="form-section-title"><i class="fa-solid fa-info-circle"></i> ข้อมูลทั่วไป</div>
+                <div class="form-group"><label>ชื่อสามัญ</label><input type="text" id="tree-name" required placeholder="เช่น ต้นนนทรี"></div>
+                <div class="form-group"><label>ชื่อท้องถิ่น / ชื่อทั่วไป</label><input type="text" id="tree-local-name" placeholder="เช่น นนทรีป่า"></div>
+                <div class="form-group"><label>ชื่อภาษาอังกฤษ</label><input type="text" id="tree-eng-name" placeholder="เช่น Yellow Flamboyant"></div>
+                <div class="form-group"><label>ชื่อวิทยาศาสตร์ / ชนิดพันธุ์ไม้</label><input type="text" id="tree-sci" placeholder="เช่น Peltophorum pterocarpum"></div>
+                <div class="form-group"><label>วงศ์ / สกุล</label><input type="text" id="tree-family" placeholder="เช่น Fabaceae"></div>
+                
+                <div class="form-group">
+                    <label>รูปภาพต้นไม้</label>
+                    <div class="image-type-selector">
+                        <label><input type="radio" name="image-source" value="url" checked onclick="toggleImageInput('url')"> ใช้ URL รูปภาพ</label>
+                        <label><input type="radio" name="image-source" value="file" onclick="toggleImageInput('file')"> อัปโหลดจากเครื่อง</label>
+                    </div>
+                    
+                    <div id="url-input-wrap" class="image-input-container active">
+                        <input type="url" id="tree-image-url" placeholder="https://example.com/tree.jpg">
+                    </div>
+                    
+                    <div id="file-input-wrap" class="image-input-container">
+                        <input type="file" id="tree-image-file" accept="image/*">
+                    </div>
+                </div>
+
+                <div class="form-section-title"><i class="fa-solid fa-seedling"></i> ลักษณะทางพฤกษศาสตร์</div>
+                <div class="form-group"><label>ลักษณะใบ</label><input type="text" id="feature-leaf" placeholder="เช่น ใบประกอบแบบขนนกสองชั้น"></div>
+                <div class="form-group"><label>ลักษณะดอก</label><input type="text" id="feature-flower" placeholder="เช่น ออกช่อสีเหลืองที่ปลายกิ่ง"></div>
+                <div class="form-group"><label>ลักษณะผล / ลำต้น</label><input type="text" id="feature-trunk" placeholder="เช่น เปลือกต้นสีเทาแตกเป็นร่อง"></div>
+
+                <div class="form-group-row">
+                    <div class="form-group">
+                        <label>เริ่มออกดอก (เดือน)</label>
+                        <select id="bloom-start" required>
+                            <option value="">-- เลือกเดือน --</option>
+                            <option value="1">มกราคม</option>
+                            <option value="2">กุมภาพันธ์</option>
+                            <option value="3">มีนาคม</option>
+                            <option value="4">เมษายน</option>
+                            <option value="5">พฤษภาคม</option>
+                            <option value="6">มิถุนายน</option>
+                            <option value="7">กรกฎาคม</option>
+                            <option value="8">สิงหาคม</option>
+                            <option value="9">กันยายน</option>
+                            <option value="10">ตุลาคม</option>
+                            <option value="11">พฤศจิกายน</option>
+                            <option value="12">ธันวาคม</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>สิ้นสุดการออกดอก (เดือน)</label>
+                        <select id="bloom-end" required>
+                            <option value="">-- เลือกเดือน --</option>
+                            <option value="1">มกราคม</option>
+                            <option value="2">กุมภาพันธ์</option>
+                            <option value="3">มีนาคม</option>
+                            <option value="4">เมษายน</option>
+                            <option value="5">พฤษภาคม</option>
+                            <option value="6">มิถุนายน</option>
+                            <option value="7">กรกฎาคม</option>
+                            <option value="8">สิงหาคม</option>
+                            <option value="9">กันยายน</option>
+                            <option value="10">ตุลาคม</option>
+                            <option value="11">พฤศจิกายน</option>
+                            <option value="12">ธันวาคม</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="form-group"><label><i class="fa-solid fa-microscope" style="color:#27ae60;"></i> รายละเอียดเชิงวิทยาศาสตร์</label><textarea id="tree-botany-detail" rows="3" placeholder="ระบุข้อมูลโครงสร้าง สภาพนิเวศวิทยา..."></textarea></div>
+
+                <div class="form-section-title"><i class="fa-solid fa-heart-pulse"></i> คุณประโยชน์และข้อควรระวัง</div>
+                <div class="form-group"><label>ประโยชน์</label><textarea id="tree-benefit" rows="2" placeholder="ประโยชน์..."></textarea></div>
+                <div class="form-group"><label>โทษ / ข้อควรระวัง</label><textarea id="tree-harm" rows="2" placeholder="โทษ..."></textarea></div>
+                <div class="form-group"><label>รายละเอียดเพิ่มเติม</label><textarea id="tree-detail" rows="2" placeholder="รายละเอียดอื่นๆ..."></textarea></div>
+
+                <div class="form-section-title"><i class="fa-solid fa-map-pin"></i> ตำแหน่งพิกัด</div>
+                <div class="form-group-row">
+                    <div class="form-group"><label>ละติจูด (Lat)</label><input type="number" step="any" id="tree-lat" required readonly placeholder="⚠️ ต้องคลิกเลือกบนแผนที่"></div>
+                    <div class="form-group"><label>ลองจิจูด (Lng)</label><input type="number" step="any" id="tree-lng" required readonly placeholder="⚠️ ต้องคลิกเลือกบนแผนที่"></div>
+                </div>
+                <button type="submit"><i class="fa-solid fa-floppy-disk"></i> บันทึกข้อมูลลงแผนที่</button>
+            </form>
+        </div>
+
+        <div id="delete-mode-content" class="tab-content">
+            <div class="form-section-title" style="color: #c62828;"><i class="fa-solid fa-list-check"></i> รายการต้นไม้ในระบบ</div>
+            <div id="tree-delete-list-container" class="tree-delete-list">
+                <div style="color: #64748b; font-size: 13px; text-align: center; padding: 20px;">กำลังโหลดรายชื่อต้นไม้...</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="map-wrapper">
+        <div class="map-hint"><i class="fa-solid fa-pointer" style="color: #3182ce;"></i> <span id="map-hint-text">คลิกเลือกตำแหน่งบนแผนที่พิกัดจะถูกกรอกลงฟอร์มฝั่งซ้ายอัตโนมัติ</span></div>
+        <div id="admin-map"></div>
+    </div>
+</div>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script>
+    const map = L.map('admin-map').setView([16.7456, 100.1947], 16); 
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png').addTo(map);
+
+    let currentMarker = null;
+    let mapMarkersGroup = L.layerGroup().addTo(map);
+
+    function toggleImageInput(type) {
+        document.querySelectorAll('.image-input-container').forEach(el => el.classList.remove('active'));
+        if (type === 'url') {
+            document.getElementById('url-input-wrap').classList.add('active');
+            document.getElementById('tree-image-file').value = ''; 
+        } else {
+            document.getElementById('file-input-wrap').classList.add('active');
+            document.getElementById('tree-image-url').value = ''; 
+        }
+    }
+
+    function switchMode(mode) {
+        document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+        document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+        if (mode === 'add') {
+            document.querySelectorAll('.tab-btn')[0].classList.add('active');
+            document.getElementById('add-mode-content').classList.add('active');
+            document.getElementById('map-hint-text').innerText = "คลิกเลือกตำแหน่งบนแผนที่พิกัดจะถูกกรอกลงฟอร์มฝั่งซ้ายอัตโนมัติ";
+        } else {
+            document.querySelectorAll('.tab-btn')[1].classList.add('active');
+            document.getElementById('delete-mode-content').classList.add('active');
+            document.getElementById('map-hint-text').innerText = "ดูรายชื่อพรรณไม้และลบข้อมูลที่ต้องการได้จากรายการฝั่งซ้าย";
+            loadTreeListForDelete();
+        }
+        if (currentMarker) map.removeLayer(currentMarker);
+    }
+
+    map.on('click', function(e) {
+        if (!document.getElementById('add-mode-content').classList.contains('active')) return;
+        const lat = e.latlng.lat; const lng = e.latlng.lng;
+        document.getElementById('tree-lat').value = lat; document.getElementById('tree-lng').value = lng;
+        if (currentMarker) map.removeLayer(currentMarker);
+        currentMarker = L.marker([lat, lng]).addTo(map).bindPopup("จุดที่จะเพิ่มต้นไม้").openPopup();
+    });
+
+    // 1. 🛠️ แก้ไข: โหลดข้อมูลต้นไม้มาแสดงในหน้ารายการลบ โดยป้องกันข้อมูลซ้ำซ้อน
+    async function loadTreeListForDelete() {
+        const container = document.getElementById('tree-delete-list-container');
+        let trees = [];
+        let isApiConnected = false;
+
+        // 1.1 ลองดึงข้อมูลจาก API Backend
+        try {
+            const response = await fetch('http://127.0.0.1:5000/api/trees');
+            if (response.ok) {
+                trees = await response.json();
+                isApiConnected = true;
+            }
+        } catch (e) {
+            console.warn("ไม่สามารถเชื่อมต่อ API ได้ จะโหลดข้อมูลจาก LocalStorage แทน");
+        }
+
+        // 1.2 ดึงข้อมูลจาก LocalStorage
+        const localTrees = JSON.parse(localStorage.getItem('approvedMapTrees')) || [];
+        const formattedLocalTrees = localTrees.map(t => ({
+            ...t,
+            id: t.id || t._id || t.localId,
+            latitude: parseFloat(t.latitude || t.lat || 0),
+            longitude: parseFloat(t.longitude || t.lng || 0)
+        }));
+
+        // 1.3 รวมข้อมูลและกรองเอารายการซ้ำออก
+        if (!isApiConnected) {
+            trees = formattedLocalTrees;
+        } else {
+            // เช็กชื่อรายการไม่ให้ซ้ำกัน
+            const existingNames = new Set(trees.map(t => t.name.trim().toLowerCase()));
+            formattedLocalTrees.forEach(localItem => {
+                if (localItem.name && !existingNames.has(localItem.name.trim().toLowerCase())) {
+                    trees.push(localItem);
+                }
+            });
+        }
+
+        container.innerHTML = ''; 
+        mapMarkersGroup.clearLayers();
+
+        if (trees.length === 0) {
+            container.innerHTML = '<div style="color: #64748b; font-size: 13px; text-align: center; padding: 20px;">ไม่มีข้อมูลต้นไม้ในระบบขณะนี้</div>';
+            return;
+        }
+
+        trees.forEach(tree => {
+            const treeId = tree.id || tree._id || tree.localId;
+            const item = document.createElement('div');
+            item.className = 'delete-item';
+            
+            const sciNameHtml = tree.sciName ? `<i>${tree.sciName}</i>` : '<span style="font-style: normal; color: #cbd5e1;">-</span>';
+
+            item.innerHTML = `<div class="delete-item-info"><span class="delete-item-name">${tree.name}</span><span class="delete-item-sci">${sciNameHtml}</span></div>
+                <button class="btn-delete-action" onclick="handleDeleteTree('${treeId}', '${tree.name}')"><i class="fa-solid fa-trash"></i> ลบ</button>`;
+            container.appendChild(item);
+            
+            if (tree.latitude && tree.longitude) {
+                const popupSciHtml = tree.sciName ? `<br><small><i>${tree.sciName}</i></small>` : '';
+                L.marker([tree.latitude, tree.longitude]).addTo(mapMarkersGroup).bindPopup(`<b>${tree.name}</b>${popupSciHtml}`);
+            }
+        });
+    }
+
+    // 2. ฟังก์ชันขอลบข้อมูลต้นไม้
+    async function handleDeleteTree(id, name) {
+        if (!confirm(`คุณแน่ใจหรือว่าต้องการลบข้อมูล "${name}" ออกจากระบบ?`)) return;
+
+        // ลบออกจาก LocalStorage
+        let localApprovedTrees = JSON.parse(localStorage.getItem('approvedMapTrees')) || [];
+        localApprovedTrees = localApprovedTrees.filter(t => String(t.id) !== String(id) && String(t._id) !== String(id) && String(t.localId) !== String(id) && t.name !== name);
+        localStorage.setItem('approvedMapTrees', JSON.stringify(localApprovedTrees));
+
+        // ส่งคำสั่งลบไปยัง API Backend
+        try {
+            await fetch(`http://127.0.0.1:5000/api/trees/${id}`, { method: 'DELETE' });
+        } catch (error) {
+            console.warn("ไม่สามารถส่งคำสั่งลบไปยังเซิร์ฟเวอร์ API ได้");
+        }
+
+        alert('ลบข้อมูลต้นไม้สำเร็จ!');
+        loadTreeListForDelete();
+    }
+
+    // 3. ฟังก์ชันบันทึกข้อมูลต้นไม้ใหม่
+    async function handleCreateTree(event) {
+        event.preventDefault();
+        
+        const latVal = parseFloat(document.getElementById('tree-lat').value);
+        const lngVal = parseFloat(document.getElementById('tree-lng').value);
+        
+        if (!latVal || !lngVal) {
+            alert('❌ กรุณาคลิกเลือกตำแหน่งพิกัดของต้นไม้บนแผนที่ (ฝั่งขวา) ก่อนกดบันทึกข้อมูลครับ!');
+            return;
+        }
+
+        const imageSource = document.querySelector('input[name="image-source"]:checked').value;
+        let imageUrlValue = '';
+        let imageFileObj = null;
+
+        if (imageSource === 'url') {
+            imageUrlValue = document.getElementById('tree-image-url').value || '';
+        } else {
+            const fileInput = document.getElementById('tree-image-file');
+            if (fileInput.files.length > 0) {
+                imageFileObj = fileInput.files[0];
+                imageUrlValue = await readFileAsBase64(imageFileObj);
+            }
+        }
+
+        const newTreeObject = {
+            localId: 'tree-' + Date.now(),
+            name: document.getElementById('tree-name').value.trim(),
+            localName: document.getElementById('tree-local-name').value.trim(),
+            engName: document.getElementById('tree-eng-name').value.trim(),
+            sciName: document.getElementById('tree-sci').value.trim(),
+            family: document.getElementById('tree-family').value.trim(),
+            leaf: document.getElementById('feature-leaf').value.trim(),
+            flower: document.getElementById('feature-flower').value.trim(),
+            trunk: document.getElementById('feature-trunk').value.trim(),
+            bloomStart: document.getElementById('bloom-start').value,
+            bloomEnd: document.getElementById('bloom-end').value,
+            botanyDetail: document.getElementById('tree-botany-detail').value.trim(),
+            benefit: document.getElementById('tree-benefit').value.trim(),
+            harm: document.getElementById('tree-harm').value.trim(),
+            detail: document.getElementById('tree-detail').value.trim(),
+            latitude: latVal,
+            longitude: lngVal,
+            lat: latVal,
+            lng: lngVal,
+            image: imageUrlValue || 'https://images.unsplash.com/photo-1502082553048-f009c37129b9?auto=format&fit=crop&w=600&q=80',
+            status: 'approved',
+            createdAt: new Date().toISOString()
+        };
+
+        // ส่งข้อมูลไปยัง API Backend ก่อน
+        let savedToApi = false;
+        try {
+            const formData = new FormData();
+            formData.append('name', newTreeObject.name);
+            formData.append('localName', newTreeObject.localName);
+            formData.append('engName', newTreeObject.engName);
+            formData.append('sciName', newTreeObject.sciName);
+            formData.append('family', newTreeObject.family);
+            formData.append('leaf', newTreeObject.leaf);
+            formData.append('flower', newTreeObject.flower);
+            formData.append('trunk', newTreeObject.trunk);
+            formData.append('bloomStart', newTreeObject.bloomStart);
+            formData.append('bloomEnd', newTreeObject.bloomEnd);
+            formData.append('botanyDetail', newTreeObject.botanyDetail);
+            formData.append('benefit', newTreeObject.benefit);
+            formData.append('harm', newTreeObject.harm);
+            formData.append('detail', newTreeObject.detail);
+            formData.append('latitude', latVal);
+            formData.append('longitude', lngVal);
+
+            if (imageSource === 'url') {
+                formData.append('image', imageUrlValue);
+            } else if (imageFileObj) {
+                formData.append('image', imageFileObj);
+            }
+
+            const response = await fetch('http://127.0.0.1:5000/api/trees', {
+                method: 'POST',
+                body: formData 
+            });
+
+            if (response.ok) {
+                savedToApi = true;
+            }
+        } catch (error) {
+            console.warn("ไม่สามารถส่งข้อมูลไป API ได้ ระบบจะบันทึกลง LocalStorage ให้แทน");
+        }
+
+        // หากบันทึกเข้า API ไม่ได้ ให้เก็บลง LocalStorage เป็นสำรอง
+        if (!savedToApi) {
+            let approvedMapTrees = JSON.parse(localStorage.getItem('approvedMapTrees')) || [];
+            approvedMapTrees.push(newTreeObject);
+            localStorage.setItem('approvedMapTrees', JSON.stringify(approvedMapTrees));
+        }
+
+        alert('✅ บันทึกข้อมูลต้นไม้ลงคลังข้อมูลแผนที่เรียบร้อยแล้ว!'); 
+        document.getElementById('add-tree-form').reset(); 
+        toggleImageInput('url'); 
+        if (currentMarker) map.removeLayer(currentMarker); 
+    }
+
+    function readFileAsBase64(file) {
+        return new Promise((resolve, reject) => {
+            const reader = new FileReader();
+            reader.onload = () => resolve(reader.result);
+            reader.onerror = error => reject(error);
+            reader.readAsDataURL(file);
+        });
+    }
+</script>
+</body>
+</html>

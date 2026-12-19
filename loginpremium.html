@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Scientry System - Premium Login</title>
+    
+    <link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+
+    <style>
+        :root {
+            --primary: #27ae60;
+            --dark: #2c3e50;
+            --text-muted: #7f8c8d;
+            --bg-light: #f8f9fa;
+            --radius: 12px;
+            /* Premium Theme Colors */
+            --premium-gold: #f1c40f;
+            --premium-dark: #1a1a1a;
+            --premium-hover: #f39c12;
+        }
+
+        *, *::before, *::after {
+            box-sizing: border-box;
+            font-family: 'Sarabun', sans-serif;
+        }
+
+        body {
+            margin: 0;
+            padding: 0;
+            background: linear-gradient(135deg, #1a1a1a 0%, #2c3e50 100%);
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            color: white;
+        }
+
+        /* --- Login Card Container --- */
+        .login-container {
+            background-color: rgba(255, 255, 255, 0.04);
+            border: 1px solid rgba(241, 196, 15, 0.2);
+            backdrop-filter: blur(10px);
+            padding: 40px;
+            width: 100%;
+            max-width: 420px;
+            border-radius: var(--radius);
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.5);
+            text-align: center;
+        }
+
+        /* --- Brand UI --- */
+        .premium-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            background: linear-gradient(90deg, #f1c40f, #f39c12);
+            color: #1a1a1a;
+            padding: 5px 14px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 15px;
+            box-shadow: 0 4px 15px rgba(241, 196, 15, 0.3);
+        }
+
+        .brand-title {
+            font-size: 24px;
+            font-weight: 600;
+            color: #fff;
+            margin: 0 0 8px 0;
+        }
+        .brand-title span {
+            color: var(--premium-gold);
+        }
+        
+        .subtitle {
+            font-size: 14px;
+            color: #b3b3b3;
+            margin-bottom: 35px;
+        }
+
+        /* --- Form Elements --- */
+        .form-group {
+            margin-bottom: 20px;
+            text-align: left;
+            position: relative;
+        }
+
+        .form-group label {
+            display: block;
+            font-size: 13px;
+            font-weight: 500;
+            color: #e0e0e0;
+            margin-bottom: 8px;
+        }
+
+        .input-wrapper {
+            position: relative;
+            display: flex;
+            align-items: center;
+        }
+
+        .input-wrapper i.input-icon {
+            position: absolute;
+            left: 15px;
+            color: rgba(255, 255, 255, 0.4);
+            font-size: 16px;
+        }
+
+        .form-control {
+            width: 100%;
+            padding: 14px 16px 14px 45px;
+            background: rgba(255, 255, 255, 0.07);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 8px;
+            font-size: 14px;
+            color: white;
+            outline: none;
+            transition: all 0.3s ease;
+        }
+
+        .form-control:focus {
+            border-color: var(--premium-gold);
+            background: rgba(255, 255, 255, 0.12);
+            box-shadow: 0 0 10px rgba(241, 196, 15, 0.1);
+        }
+
+        /* Toggle Password View */
+        .toggle-password {
+            position: absolute;
+            right: 15px;
+            color: rgba(255, 255, 255, 0.4);
+            cursor: pointer;
+            transition: color 0.2s;
+        }
+        .toggle-password:hover {
+            color: var(--premium-gold);
+        }
+
+        /* --- Action Buttons --- */
+        .btn-premium-login {
+            background: linear-gradient(90deg, var(--premium-gold), var(--premium-hover));
+            color: #1a1a1a;
+            border: none;
+            width: 100%;
+            padding: 14px;
+            border-radius: 8px;
+            font-size: 15px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            margin-top: 10px;
+            box-shadow: 0 5px 15px rgba(241, 196, 15, 0.2);
+        }
+
+        .btn-premium-login:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 7px 20px rgba(241, 196, 15, 0.4);
+        }
+        
+        .btn-premium-login:active {
+            transform: translateY(0);
+        }
+
+        /* --- Footer Links --- */
+        .login-footer {
+            margin-top: 30px;
+            border-top: 1px solid rgba(255, 255, 255, 0.08);
+            padding-top: 20px;
+            display: flex;
+            justify-content: space-between;
+            font-size: 13px;
+        }
+
+        .login-footer a {
+            color: #b3b3b3;
+            text-decoration: none;
+            transition: color 0.2s;
+        }
+
+        .login-footer a:hover {
+            color: var(--premium-gold);
+        }
+
+        .back-to-home {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="login-container">
+        <div class="premium-badge">
+            <i class="fa-solid fa-crown"></i> Premium Member
+        </div>
+
+        <h2 class="brand-title">Scientry <span>System</span></h2>
+        <p class="subtitle">กรุณาเข้าสู่ระบบเพื่อใช้งานฟีเจอร์พรีเมี่ยมระดับสูง (โหมดทดสอบชั่วคราว)</p>
+
+        <form id="premiumLoginForm">
+            <div class="form-group">
+                <label>บัญชีผู้ใช้ / อีเมลพรีเมี่ยม</label>
+                <div class="input-wrapper">
+                    <i class="fa-solid fa-user input-icon"></i>
+                    <input type="text" id="username" class="form-control" placeholder="example@scientry.com" required autocomplete="username">
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label>รหัสผ่าน (Password)</label>
+                <div class="input-wrapper">
+                    <i class="fa-solid fa-lock input-icon"></i>
+                    <input type="password" id="password" class="form-control" placeholder="••••••••" required autocomplete="current-password">
+                    <i class="fa-solid fa-eye toggle-password" id="togglePassword"></i>
+                </div>
+            </div>
+            <div class="form-group">
+                <label>รหัสพิเศษสมาชิกพรีเมียม (Premium Key)</label>
+                <div class="input-wrapper">
+                    <i class="fa-solid fa-key input-icon"></i>
+                    <input type="password" id="treepass" class="form-control" placeholder="รหัสพิเศษที่ตั้งไว้ตอนสมัคร" required autocomplete="off">
+                    <i class="fa-solid fa-eye toggle-password" id="toggleTreepass"></i>
+                </div>
+            </div>
+
+            <button type="submit" class="btn-premium-login">
+                <i class="fa-solid fa-key"></i> เข้าสู่ระบบพรีเมี่ยม
+            </button>
+        </form>
+
+        <div class="login-footer">
+            <a href="index.html" class="back-to-home">
+                <i class="fa-solid fa-arrow-left-long"></i> กลับหน้าหลัก
+            </a>
+            <a href="#">ลืมรหัสผ่าน?</a>
+        </div>
+    </div>
+
+    <script>
+        // โหมดทดสอบชั่วคราว: กรอกอะไรก็เข้า premium.html ได้เลยโดยไม่รอ backend
+        const DEV_BYPASS_AUTH = true;
+        const BACKEND_URL = 'http://127.0.0.1:5000';
+
+        function setupToggle(toggleId, inputId) {
+            const toggleBtn = document.getElementById(toggleId);
+            const input = document.getElementById(inputId);
+            toggleBtn.addEventListener('click', function () {
+                const type = input.getAttribute('type') === 'password' ? 'text' : 'password';
+                input.setAttribute('type', type);
+                this.classList.toggle('fa-eye');
+                this.classList.toggle('fa-eye-slash');
+            });
+        }
+        setupToggle('togglePassword', 'password');
+        setupToggle('toggleTreepass', 'treepass');
+
+        document.getElementById('premiumLoginForm').addEventListener('submit', async function (e) {
+            e.preventDefault();
+
+            const submitBtn = e.target.querySelector('.btn-premium-login');
+            const username = document.getElementById('username').value.trim();
+            const password = document.getElementById('password').value;
+            const treepass = document.getElementById('treepass').value;
+
+            submitBtn.disabled = true;
+            submitBtn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> กำลังตรวจสอบ...';
+
+            if (DEV_BYPASS_AUTH) {
+                localStorage.setItem('token', 'dev-bypass-token');
+                localStorage.setItem('user_email', username || 'premium@local.dev');
+                localStorage.setItem('user_role', 'premium');
+                localStorage.setItem('user_tier', 'Annual');
+                localStorage.setItem('user_full_name', 'Premium (Dev Bypass)');
+                if (treepass) localStorage.setItem('premium_key', treepass);
+
+                window.location.href = 'premium.html';
+                return;
+            }
+
+            try {
+                const response = await fetch(`${BACKEND_URL}/api/login/premium`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ username: username, password: password, treepass: treepass }),
+                });
+
+                const data = await response.json();
+
+                if (!response.ok) {
+                    alert(`❌ เข้าสู่ระบบไม่สำเร็จ: ${data.error || 'เกิดข้อผิดพลาด'}`);
+                    return;
+                }
+
+                localStorage.setItem('token', data.accessToken);
+                localStorage.setItem('user_email', data.user.email);
+                localStorage.setItem('user_role', data.user.role);
+                localStorage.setItem('user_tier', data.user.tier);
+
+                alert(`ยินดีต้อนรับสมาชิกพรีเมียมคุณ: ${data.user.full_name}
+ระบบกำลังพาท่านเข้าสู่หน้าแดชบอร์ดระดับพรีเมียม...`);
+                window.location.href = 'premium.html';
+            } catch (error) {
+                console.error(error);
+                alert('ไม่สามารถเชื่อมต่อกับเซิร์ฟเวอร์ได้ กรุณาตรวจสอบว่าเปิดเซิร์ฟเวอร์ backend (python app.py) อยู่หรือไม่');
+            } finally {
+                submitBtn.disabled = false;
+                submitBtn.innerHTML = '<i class="fa-solid fa-key"></i> เข้าสู่ระบบพรีเมี่ยม';
+            }
+        });
+    </script>
+</body>
+</html>

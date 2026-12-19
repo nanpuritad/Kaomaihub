@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Premium Membership Dashboard</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gray-50 font-sans min-h-screen text-gray-800">
+
+    <nav class="bg-slate-900 text-white py-4 px-8 flex justify-between items-center sticky top-0 z-50 shadow-md">
+        <div class="flex items-center space-x-3">
+            <span class="text-xl font-bold tracking-wide flex items-center gap-2">
+                👑 <span class="bg-gradient-to-r block from-amber-400 to-orange-500 bg-clip-text text-transparent">NEXUS PREMIUM</span>
+            </span>
+            <span class="text-[10px] font-semibold uppercase tracking-wider text-amber-400 bg-amber-950/60 px-2.5 py-1 rounded-full border border-amber-500/30">
+                Admin Control
+            </span>
+        </div>
+        <div class="flex items-center space-x-4 text-sm text-gray-400">
+            <span>อัปเดตล่าสุด: <span id="current-time" class="text-white font-medium">กำลังโหลด...</span></span>
+        </div>
+    </nav>
+
+    <main class="max-w-7xl mx-auto p-6 space-y-8">
+        
+        <section class="grid grid-cols-1 md:grid-cols-3 gap-6">
+            <div class="bg-white p-6 rounded-3xl border border-gray-100 shadow-sm flex items-center justify-between">
+                <div>
+                    <p class="text-xs font-semibold text-gray-400 uppercase tracking-wider">สมาชิกพรีเมียมทั้งหมด</p>
+                    <h3 id="stat-total" class="text-3xl font-extrabold text-slate-800 mt-1">1 คน</h3>
+                </div>
+                <div class="bg-amber-50 p-3 rounded-2xl text-amber-600 text-2xl">👤</div>
+            </div>
+            <div class="bg-white p-6 rounded-3xl border border-gray-100 shadow-sm flex items-center justify-between">
+                <div>
+                    <p class="text-xs font-semibold text-gray-400 uppercase tracking-wider">รายได้ประมาณการ/เดือน</p>
+                    <h3 id="stat-revenue" class="text-3xl font-extrabold text-slate-800 mt-1">฿299</h3>
+                </div>
+                <div class="bg-green-50 p-3 rounded-2xl text-green-600 text-2xl">💵</div>
+            </div>
+            <div class="bg-white p-6 rounded-3xl border border-gray-100 shadow-sm flex items-center justify-between">
+                <div>
+                    <p class="text-xs font-semibold text-gray-400 uppercase tracking-wider">แพ็กเกจยอดนิยม</p>
+                    <h3 class="text-3xl font-extrabold text-slate-800 mt-1">Annual</h3>
+                </div>
+                <div class="bg-indigo-50 p-3 rounded-2xl text-indigo-600 text-2xl">⭐</div>
+            </div>
+        </section>
+
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+            
+            <div class="lg:col-span-1 bg-white rounded-3xl p-6 shadow-sm border border-gray-100 h-fit space-y-6">
+                <div>
+                    <h2 class="text-lg font-bold text-gray-800 flex items-center gap-2">
+                        📥 บันทึกผู้สมัครใหม่
+                    </h2>
+                    <p class="text-xs text-gray-400 mt-0.5">กรอกข้อมูลผู้สมัครสมาชิกพรีเมียมเพื่อเข้าสู่ระบบ</p>
+                </div>
+                <hr class="border-gray-100">
+                
+                <form id="member-form" class="space-y-4" onsubmit="addMember(event)">
+                    <div>
+                        <label class="block text-xs font-semibold text-gray-500 uppercase tracking-wider mb-2">ชื่อ-นามสกุล</label>
+                        <input type="text" id="fullname" class="w-full rounded-xl border border-gray-200 p-3 text-sm focus:outline-none focus:border-amber-500 transition-colors bg-gray-50" placeholder="เช่น สมชาย ใจดี" required>
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-semibold text-gray-500 uppercase tracking-wider mb-2">อีเมลติดต่อ</label>
+                        <input type="email" id="email" class="w-full rounded-xl border border-gray-200 p-3 text-sm focus:outline-none focus:border-amber-500 transition-colors bg-gray-50" placeholder="somchai@example.com" required>
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-xs font-semibold text-gray-500 uppercase tracking-wider mb-2">ประเภทแพ็กเกจ</label>
+                            <select id="tier" class="w-full rounded-xl border border-gray-200 p-3 text-sm focus:outline-none focus:border-amber-500 transition-colors bg-gray-50 cursor-pointer">
+                                <option value="Monthly">Monthly (฿299/ด)</option>
+                                <option value="Annual" selected>Annual (฿2,990/ป)</option>
+                                <option value="Enterprise">Enterprise</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-gray-500 uppercase tracking-wider mb-2">สถานะการชำระเงิน</label>
+                            <select id="status" class="w-full rounded-xl border border-gray-200 p-3 text-sm focus:outline-none focus:border-amber-500 transition-colors bg-gray-50 cursor-pointer">
+                                <option value="Paid">ชำระเงินแล้ว</option>
+                                <option value="Pending">รอตรวจสอบ</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <button type="submit" class="w-full bg-slate-900 text-white font-medium py-3 px-4 rounded-xl hover:bg-slate-800 transition-all focus:outline-none shadow-sm mt-2">
+                        + เพิ่มรายชื่อผู้สมัคร
+                    </button>
+                </form>
+            </div>
+
+            <div class="lg:col-span-2 bg-white rounded-3xl p-6 shadow-sm border border-gray-100 space-y-4">
+                <div>
+                    <h2 class="text-lg font-bold text-gray-800📋"> รายชื่อผู้สมัครสมาชิก Premium</h2>
+                    <p class="text-xs text-gray-400 mt-0.5">รายชื่อและรายละเอียดการสมัครของสมาชิกทุกคนในระบบ</p>
+                </div>
+
+                <div class="overflow-x-auto border border-gray-100 rounded-2xl">
+                    <table class="w-full text-left border-collapse">
+                        <thead>
+                            <tr class="bg-gray-50 text-xs font-semibold text-gray-500 uppercase tracking-wider border-b border-gray-100">
+                                <th class="p-4">รายชื่อผู้สมัคร</th>
+                                <th class="p-4">แพ็กเกจ (Tier)</th>
+                                <th class="p-4">วันที่สมัคร</th>
+                                <th class="p-4 text-center">สถานะ</th>
+                            </tr>
+                        </thead>
+                        <tbody id="member-table-body" class="text-sm text-gray-700 divide-y divide-gray-50">
+                            <tr>
+                                <td class="p-4">
+                                    <div class="font-semibold text-gray-800">กิตติพงษ์ มั่งมี</div>
+                                    <div class="text-xs text-gray-400">kittipong@premium.com</div>
+                                </td>
+                                <td class="p-4">
+                                    <span class="px-2.5 py-1 text-xs font-semibold bg-amber-50 text-amber-700 border border-amber-200/60 rounded-full">Annual</span>
+                                </td>
+                                <td class="p-4 text-gray-500 text-xs">24 มิ.ย. 2026</td>
+                                <td class="p-4 text-center">
+                                    <span class="px-2.5 py-1 text-xs font-medium bg-green-50 text-green-700 rounded-full">ชำระเงินแล้ว</span>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+        </div>
+    </main>
+
+    <footer class="text-center py-6 text-xs text-gray-400 mt-auto border-t border-gray-100 bg-white">
+        &copy; 2026 Nexus Premium Subscription Management System. All rights reserved.
+    </footer>
+
+    <script>
+        // 💾 คลังข้อมูลจำลองเก็บไว้ใน Memory (Array)
+        let members = [
+            {
+                fullname: "กิตติพงษ์ มั่งมี",
+                email: "kittipong@premium.com",
+                tier: "Annual",
+                date: "24 มิ.ย. 2026",
+                status: "Paid"
+            }
+        ];
+
+        // แสดงเวลาปัจจุบัน
+        document.getElementById('current-time').innerText = new Date().toLocaleDateString('th-TH', {
+            year: 'numeric', month: 'long', day: 'numeric'
+        });
+
+        // 🔄 ฟังก์ชันอัปเดตตารางและตัวเลขสถิติบนหน้าเว็บ
+        function renderDOM() {
+            const tableBody = document.getElementById('member-table-body');
+            tableBody.innerHTML = '';
+
+            let totalRevenue = 0;
+
+            members.forEach(item => {
+                // คำนวณรายได้โดยประมาณต่อเดือน
+                if(item.status === 'Paid') {
+                    if(item.tier === 'Monthly') totalRevenue += 299;
+                    if(item.tier === 'Annual') totalRevenue += Math.round(2990 / 12);
+                    if(item.tier === 'Enterprise') totalRevenue += 1500;
+                }
+
+                // สไตล์ของ Badge สถานะ
+                const statusBadge = item.status === 'Paid' 
+                    ? `<span class="px-2.5 py-1 text-xs font-medium bg-green-50 text-green-700 rounded-full">ชำระเงินแล้ว</span>`
+                    : `<span class="px-2.5 py-1 text-xs font-medium bg-amber-50 text-amber-700 rounded-full">รอตรวจสอบ</span>`;
+
+                // สไตล์ของ Badge แพ็กเกจ
+                let tierClass = "bg-gray-50 text-gray-700 border-gray-200";
+                if(item.tier === 'Monthly') tierClass = "bg-blue-50 text-blue-700 border-blue-100";
+                if(item.tier === 'Annual') tierClass = "bg-amber-50 text-amber-700 border-amber-200/60";
+                if(item.tier === 'Enterprise') tierClass = "bg-purple-50 text-purple-700 border-purple-100";
+
+                const row = `
+                    <tr class="hover:bg-gray-50/80 transition-colors">
+                        <td class="p-4">
+                            <div class="font-semibold text-gray-800">${item.fullname}</div>
+                            <div class="text-xs text-gray-400">${item.email}</div>
+                        </td>
+                        <td class="p-4">
+                            <span class="px-2.5 py-1 text-xs font-semibold border rounded-full ${tierClass}">${item.tier}</span>
+                        </td>
+                        <td class="p-4 text-gray-500 text-xs">${item.date}</td>
+                        <td class="p-4 text-center">${statusBadge}</td>
+                    </tr>
+                `;
+                tableBody.innerHTML += row;
+            });
+
+            // อัปเดตกล่องสถิติด้านบน
+            document.getElementById('stat-total').innerText = `${members.length} คน`;
+            document.getElementById('stat-revenue').innerText = `฿${totalRevenue.toLocaleString()}`;
+        }
+
+        // ➕ ฟังก์ชันรับข้อมูลจากฟอร์มและบันทึก
+        function addMember(event) {
+            event.preventDefault();
+
+            const fullname = document.getElementById('fullname').value;
+            const email = document.getElementById('email').value;
+            const tier = document.getElementById('tier').value;
+            const status = document.getElementById('status').value;
+
+            // จัดรูปแบบวันที่สมัคร
+            const today = new Date();
+            const formattedDate = today.toLocaleDateString('th-TH', { day: 'numeric', month: 'short', year: 'numeric' });
+
+            // เพิ่มข้อมูลลงอาร์เรย์
+            members.unshift({
+                fullname,
+                email,
+                tier,
+                date: formattedDate,
+                status
+            });
+
+            // อัปเดตหน้าจอเว็บ และล้างฟอร์ม
+            renderDOM();
+            document.getElementById('member-form').reset();
+        }
+    </script>
+</body>
+</html>

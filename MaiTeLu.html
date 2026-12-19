@@ -1,0 +1,870 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>MaiTeLu | ไม้เตลู</title>
+  <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #55094f;
+      --card-bg: rgba(88, 9, 69, 0.88);
+      --accent: #edb7f1;
+      --accent-hover: #0ea5e9;
+      --text: #f8fafc;
+      --text-muted: #dccbe1;
+      --nav-bg: rgba(75, 8, 69, 0.9);
+      /* --border-color: rgb(255, 251, 2); */
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Prompt', sans-serif;
+    }
+
+    body {
+      position: relative;
+      min-height: 100vh;
+      color: var(--text);
+      line-height: 1.6;
+      padding-top: 70px;
+      overflow-x: hidden;
+    }
+
+   /* เลเยอร์รูปภาพพร้อมฟิลเตอร์พรางภาพ */
+body::before {
+  content: "";
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  z-index: -2;
+  background: url('TreeSciNUPic/BGMTL.jpg') center/cover no-repeat;
+  filter: blur(2px) brightness(0.4) contrast(0.75);
+  transform: scale(1.05);
+}
+
+/* เลเยอร์สีทับรูปพื้นหลัง (ปรับโทนได้ตามชอบ) */
+body::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background: rgba(95, 58, 92, 0.699);
+}
+    /* Floating Icons Container */
+    .floating-icons-container {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      pointer-events: none; /* คลิกทะลุได้ 100% ไม่บังปุ่ม */
+      z-index: -1;
+    }
+
+    .floating-item {
+      position: absolute;
+      bottom: -60px;
+      user-select: none;
+      opacity: 0;
+      animation: floatUpAnimation linear infinite;
+      filter: drop-shadow(0 0 8px rgba(237, 183, 241, 0.6));
+    }
+
+    @keyframes floatUpAnimation {
+      0% {
+        transform: translateY(0) translateX(0) rotate(0deg) scale(0.7);
+        opacity: 0;
+      }
+      15% {
+        opacity: 0.8;
+      }
+      80% {
+        opacity: 0.8;
+      }
+      100% {
+        transform: translateY(-115vh) translateX(70px) rotate(360deg) scale(1.1);
+        opacity: 0;
+      }
+    }
+
+    /* Navbar */
+    .navbar {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 65px;
+      background: var(--nav-bg);
+      backdrop-filter: blur(10px);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 2rem;
+      z-index: 1000;
+      border-bottom: 1px solid var(--border-color);
+    }
+
+    .navbar-brand {
+      color: #fff;
+      font-weight: 700;
+      font-size: 1.15rem;
+      text-decoration: none;
+    }
+
+    .navbar-menu {
+      display: flex;
+      gap: 1rem;
+      list-style: none;
+    }
+
+    .navbar-menu a {
+      color: var(--text-muted);
+      text-decoration: none;
+      font-size: 0.95rem;
+      padding: 0.4rem 0.8rem;
+      border-radius: 6px;
+      transition: all 0.2s ease;
+    }
+
+    .navbar-menu a:hover {
+      color: #fff;
+      background: rgba(255, 255, 255, 0.08);
+    }
+
+    /* Layout Container */
+    .container {
+      max-width: 1080px;
+      margin: 0 auto;
+      padding: 0 1.5rem 3rem;
+    }
+
+    /* Hero Section */
+    .hero {
+      text-align: center;
+      padding: 3.5rem 1rem 2.5rem;
+    }
+
+    .avatar {
+      width: 130px;
+      height: 130px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 3px solid var(--accent);
+      box-shadow: 0 0 25px rgb(248, 233, 255);
+      margin-bottom: 1.2rem;
+    }
+
+    .hero h1 {
+      font-size: 2.2rem;
+      font-weight: 700;
+      margin-bottom: 0.3rem;
+    }
+
+    .hero p.role {
+      color: var(--accent);
+      font-size: 1.1rem;
+      font-weight: 500;
+      margin-bottom: 0.8rem;
+    }
+
+    .hero p.bio {
+      color: var(--text-muted);
+      max-width: 580px;
+      margin: 0 auto;
+      font-size: 0.98rem;
+    }
+
+    /* Projects Section */
+    .section-title {
+      font-size: 1.5rem;
+      margin: 2.5rem 0 1.5rem;
+      border-left: 4px solid var(--accent);
+      padding-left: 0.8rem;
+      font-weight: 600;
+    }
+
+    .project-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 1.8rem;
+    }
+
+    .card {
+      background: var(--card-bg);
+      backdrop-filter: blur(6px);
+      border-radius: 14px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      border: 1px solid var(--border-color);
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .card:hover {
+      transform: translateY(-5px);
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.4);
+    }
+
+    .card-img {
+      width: 100%;
+      height: 190px;
+      object-fit: cover;
+      background-color: #f6e0ff;
+    }
+
+    .card-body {
+      padding: 1.4rem;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .card-title {
+      font-size: 1.2rem;
+      font-weight: 600;
+      margin-bottom: 0.5rem;
+    }
+
+    .card-desc {
+      color: var(--text-muted);
+      font-size: 0.92rem;
+      margin-bottom: 1.2rem;
+      flex-grow: 1;
+    }
+
+    .tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.4rem;
+      margin-bottom: 1.4rem;
+    }
+
+    .tag {
+      background: rgba(56, 189, 248, 0.12);
+      color: var(--accent);
+      font-size: 0.78rem;
+      font-weight: 500;
+      padding: 0.25rem 0.65rem;
+      border-radius: 999px;
+    }
+
+    .btn {
+      display: inline-block;
+      text-align: center;
+      background: var(--accent);
+      color: #0f172a;
+      text-decoration: none;
+      padding: 0.6rem 1rem;
+      border-radius: 8px;
+      font-weight: 600;
+      font-size: 0.92rem;
+      transition: background 0.2s ease;
+      cursor: pointer;
+      border: none;
+    }
+
+    .btn:hover {
+      background: var(--accent-hover);
+      color: #fff;
+    }
+
+    /* Modal Video Popup */
+    .modal-overlay {
+      display: none;
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background-color: rgba(0, 0, 0, 0.85);
+      z-index: 2000;
+      justify-content: center;
+      align-items: center;
+      backdrop-filter: blur(4px);
+    }
+
+    .modal-overlay.show {
+      display: flex;
+    }
+
+    .modal-content {
+      position: relative;
+      background-color: #000;
+      border-radius: 12px;
+      width: 90%;
+      max-width: 800px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.6);
+      animation: popIn 0.3s ease;
+    }
+
+    .close-btn {
+      position: absolute;
+      top: -45px;
+      right: 0;
+      color: #fff;
+      font-size: 36px;
+      font-weight: bold;
+      cursor: pointer;
+      line-height: 1;
+      transition: color 0.2s;
+    }
+
+    .close-btn:hover {
+      color: #ff4757;
+    }
+
+    .video-container {
+      position: relative;
+      padding-bottom: 56.25%;
+      height: 0;
+      overflow: hidden;
+      border-radius: 12px;
+    }
+
+    .video-container iframe {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+    }
+
+    @keyframes popIn {
+      from {
+        transform: scale(0.85);
+        opacity: 0;
+      }
+      to {
+        transform: scale(1);
+        opacity: 1;
+      }
+    }
+
+    /* --- Google Form Modal Popup (ระบบตรวจรหัสยืนยัน) --- */
+    .form-modal-overlay {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0, 0, 0, 0.75);
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      z-index: 3000;
+      opacity: 0;
+      visibility: hidden;
+      transition: opacity 0.3s ease, visibility 0.3s ease;
+    }
+    .form-modal-overlay.active {
+      opacity: 1 !important;
+      visibility: visible !important;
+    }
+    .form-modal-card {
+      background: rgba(75, 8, 69, 0.98);
+      border: 1px solid rgba(237, 183, 241, 0.5);
+      border-radius: 20px;
+      padding: 2.2rem 1.8rem;
+      max-width: 440px;
+      width: 90%;
+      text-align: center;
+      position: relative;
+      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.6), 0 0 25px rgba(237, 183, 241, 0.3);
+      transform: scale(0.9);
+      transition: transform 0.3s ease;
+    }
+    .form-modal-overlay.active .form-modal-card {
+      transform: scale(1);
+    }
+    .form-modal-close {
+      position: absolute;
+      top: 14px;
+      right: 18px;
+      background: none;
+      border: none;
+      color: #dccbe1;
+      font-size: 1.6rem;
+      cursor: pointer;
+      line-height: 1;
+    }
+    .form-modal-close:hover { color: #ff4757; }
+    .form-modal-icon {
+      font-size: 3rem;
+      margin-bottom: 0.8rem;
+    }
+    .form-modal-title {
+      font-size: 1.4rem;
+      font-weight: 700;
+      color: #ffffff;
+      margin-bottom: 0.5rem;
+    }
+    .form-modal-desc {
+      font-size: 0.95rem;
+      color: #dccbe1;
+      margin-bottom: 1.4rem;
+      line-height: 1.5;
+    }
+    .form-modal-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      width: 100%;
+      padding: 0.85rem 1.2rem;
+      background: var(--accent);
+      color: #0f172a;
+      text-decoration: none;
+      font-weight: 700;
+      font-size: 1rem;
+      border-radius: 12px;
+      transition: all 0.2s ease;
+    }
+    .form-modal-btn:hover {
+      background: #ffffff;
+      color: #55094f;
+      transform: translateY(-2px);
+    }
+
+    /* --- สไตล์ส่วนอิโมจิลอยเด่น (Floating Surprise Modal) --- */
+    .flower-modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.8);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      z-index: 2500;
+      opacity: 0;
+      visibility: hidden;
+      transition: opacity 0.3s ease, visibility 0.3s ease;
+    }
+    .flower-modal-overlay.show {
+      opacity: 1;
+      visibility: visible;
+    }
+    .flower-modal-card {
+      background: radial-gradient(circle at center, rgba(110, 15, 100, 0.95), rgba(55, 6, 50, 0.98));
+      border: 2px solid var(--accent);
+      border-radius: 24px;
+      padding: 2.5rem 1.8rem;
+      max-width: 440px;
+      width: 90%;
+      text-align: center;
+      position: relative;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.8), 0 0 35px rgba(237, 183, 241, 0.4);
+      transform: scale(0.7);
+      transition: transform 0.35s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    }
+    .flower-modal-overlay.show .flower-modal-card {
+      transform: scale(1);
+    }
+    .flower-interactive-box {
+      cursor: pointer;
+      user-select: none;
+      padding: 1.5rem 1rem;
+      border-radius: 18px;
+      transition: all 0.25s ease;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px dashed rgba(237, 183, 241, 0.3);
+      margin: 1rem 0;
+    }
+    .flower-interactive-box:hover {
+      background: rgba(255, 255, 255, 0.1);
+      transform: scale(1.03);
+      box-shadow: 0 0 20px rgba(237, 183, 241, 0.3);
+    }
+    .flower-emoji-hero {
+      font-size: 5.2rem;
+      line-height: 1.1;
+      display: inline-block;
+      filter: drop-shadow(0 0 16px rgba(161, 54, 168, 0.8));
+      animation: pulseFlower 2s ease-in-out infinite;
+    }
+    @keyframes pulseFlower {
+      0%, 100% { transform: scale(1) rotate(0deg); }
+      50% { transform: scale(1.15) rotate(5deg); }
+    }
+    .flower-text-revealed {
+      display: none;
+      animation: popIn 0.3s ease;
+    }
+    .flower-text-name {
+      font-size: 1.35rem;
+      font-weight: 700;
+      color: #fff;
+      margin-bottom: 0.4rem;
+    }
+    .flower-text-blessing {
+      font-size: 0.95rem;
+      color: var(--accent);
+      line-height: 1.6;
+    }
+    .flower-hint-text {
+      font-size: 0.88rem;
+      color: var(--text-muted);
+      margin-top: 0.5rem;
+    }
+
+    /* Footer */
+    footer {
+      text-align: center;
+      margin-top: 4rem;
+      padding-top: 2rem;
+      border-top: 1px solid var(--border-color);
+      color: var(--text-muted);
+      font-size: 0.88rem;
+    }
+
+    @media (max-width: 640px) {
+      .navbar { padding: 0 1rem; }
+      .hero h1 { font-size: 1.8rem; }
+      .project-grid { grid-template-columns: 1fr; }
+      .close-btn {
+        top: -38px;
+        font-size: 30px;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- คอนเทนเนอร์สำหรับไอคอนลอย -->
+  <div class="floating-icons-container" id="floatingContainer"></div>
+
+  <nav class="navbar">
+    <a href="kaomai-tree-map.html" class="navbar-brand">🌳 MaiTeLu</a>
+    <ul class="navbar-menu">
+      <li><a href="index.html">หน้าหลัก</a></li>
+      <li><a href="map.html">แผนที่พรรณไม้</a></li>
+      <li><a href="Phenology Calendar.html">Event พรรณไม้</a></li>
+      <!-- <li><a href="detail.html">ฟีเจอร์</a></li> -->
+    </ul>
+  </nav>
+
+  <div class="container">
+    <header class="hero">
+      <img src="TreeSciNUPic/GaoMai Hub (1)-Photoroom.png" alt="รูปโปรไฟล์" class="avatar">
+      <h1>MaiTeLu</h1>
+      <p class="role">เมนูที่จะพาทุกท่านที่รักธรรมชาติและสาดใจให้สายมู Enjoy ไปกับสิ่งที่ท่านรักได้อย่างเต็มเปี่ยมใน Platform online</p>
+      <p class="bio">
+        <!-- ยินดีต้อนรับสู่พื้นที่รวบรวมผลงานการพัฒนาเว็บไซต์และออกแบบระบบ -->
+      </p>
+    </header>
+
+    <section id="projects">
+      <h2 class="section-title">ไม้เตลูใกล้ฉัน</h2>
+      <div class="project-grid">
+
+        <!-- การ์ดที่ 1: ต้นไทรศักดิ์สิทธิ์ชาวเกียร์ (มี 5 สัญลักษณ์เกียร์/สมอง) -->
+        <article class="card">
+          <img src="TreeSciNUPic/sm.png" alt="game" class="card-img">
+          <div class="card-body">
+            <h3 class="card-title">ต้นไทรศักสิทธิ์ชาวเกียร์</h3>
+            <p class="card-desc">ค้นไทรต้นนี้เชื่อกันว่าขอเรื่องเรียน การงาน เป็นผลดี ชอบความสะอาด สงบ และ คนขยัน อยู๋บริเวณคณะวิศว ติดทางเดิน</p>
+            <div class="tags">
+              <span class="tag">น้ำแดง ไม่ใส่หลอด</span>
+              <span class="tag">อ่านหนังสือให้ฟัง</span>
+              <span class="tag">ของที่ไหว้ไม่ใส่ถุงพลาสติก</span>
+            </div>
+            <a href="javascript:void(0)" class="btn open-fortune-btn" data-category="gear">⚙️ รับพลังปัญญา (5 สัญลักษณ์)</a>
+          </div>
+        </article>
+
+        <!-- การ์ดที่ 2: ต้นโพธิ์แสนวิเศษ (มี 5 สัญลักษณ์เมตตา/สื่อสาร) -->
+        <article class="card">
+          <img src="TreeSciNUPic/po.png" alt="AI Scan" class="card-img">
+          <div class="card-body">
+            <h3 class="card-title">ต้นโพธิ์แสนวิเศษ</h3>
+            <p class="card-desc">เด่นเรื่องการสื่อสารงาน ความรัก สังคม เมตตามหานิยม ชอบคนพูดเพราะ ชอบคนเรียบร้อย ชอบความสะอาด</p>
+            <div class="tags">
+              <span class="tag">ชุดไทย</span>
+              <span class="tag">ตุ๊กตา</span>
+              <span class="tag">น้ำสมุนไพร</span>
+            </div>
+            <a href="javascript:void(0)" class="btn open-fortune-btn" data-category="pho">🍃 รับพลังเมตตา (5 สัญลักษณ์)</a>
+          </div>
+        </article>
+
+        <!-- การ์ดที่ 3: ต้นไม้ใหญ่ผู้ใจดี (มี 5 สัญลักษณ์พรรณไม้สุขภาพ) -->
+        <article class="card">
+          <img src="TreeSciNUPic/tm.png" alt="E-Commerce" class="card-img">
+          <div class="card-body">
+            <h3 class="card-title">ต้นไม้ใหญ่ผู้ใจดี</h3>
+            <p class="card-desc">เด่นเรื่องสุขภาพ กาย และ ใจ ขอความปลอดภัยในการใช้ชีวิต</p>
+            <div class="tags">
+              <span class="tag">ผลไม้</span>
+              <span class="tag">ผัก</span>
+              <span class="tag">การออกกำลังกาย</span>
+            </div>
+            <a href="javascript:void(0)" class="btn open-fortune-btn" data-category="health">🌸 รับพลังสุขภาพ (5 สัญลักษณ์)</a>
+          </div>
+        </article>
+
+      </div>
+    </section>
+
+    <footer id="contact">
+      <!-- <p>ติดต่อ: youremail@example.com | Line: @yourid</p> -->
+      <p style="margin-top: 0.4rem; opacity: 0.7;">© GaoMaiHub สงวนลิขสิทธิ์</p>
+    </footer>
+  </div>
+
+  <!-- Surprise Modal หน้าต่างสุ่มคำทำนายลอยเด่น -->
+  <div class="flower-modal-overlay" id="flowerModal">
+    <div class="flower-modal-card">
+      <button class="form-modal-close" id="closeFlowerBtn">&times;</button>
+      <h3 id="modalHeaderTitle" style="font-size: 1.3rem; font-weight: 700; color: #fff; margin-bottom: 0.3rem;">✨ พลังมงคลประจำวัน ✨</h3>
+      <p id="modalHeaderSub" style="font-size: 0.9rem; color: var(--text-muted);">แตะที่สัญลักษณ์เพื่อเปิดคำทำนายหนุนพลังของคุณ</p>
+      
+      <!-- พื้นที่สำหรับคลิกเพื่อเปิดข้อความ -->
+      <div class="flower-interactive-box" id="flowerCardArea">
+        <div id="flowerEmoji" class="flower-emoji-hero">🌸</div>
+        <div id="flowerRevealedText" class="flower-text-revealed">
+          <div id="flowerNameText" class="flower-text-name">พลังมงคล</div>
+          <div id="flowerDescText" class="flower-text-blessing">คำอวยพร</div>
+        </div>
+      </div>
+
+      <p id="flowerHint" class="flower-hint-text">👆 แตะที่ไอคอนเพื่อเปิดรับพลังมงคล</p>
+      
+      <div style="margin-top: 1.4rem;">
+        <button id="dismissFlowerBtn" class="btn" style="width: 100%; padding: 0.75rem; font-size: 0.95rem; background: var(--accent); color: #0f172a;">ปิดหน้าต่าง</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Google Form Popup Modal (ระบบตรวจรหัสยืนยัน) -->
+  <div class="form-modal-overlay" id="formModal">
+    <div class="form-modal-card">
+      <button class="form-modal-close" id="closeFormBtn">&times;</button>
+      <div class="form-modal-icon">📝</div>
+      <h3 class="form-modal-title">ร่วมตอบแบบประเมิน</h3>
+      <p class="form-modal-desc">
+        กรุณาทำแบบประเมินให้เสร็จสิ้น แล้วนำ <b>รหัสยืนยัน</b> จากหน้าสุดท้ายของแบบฟอร์มมากรอกด้านล่างเพื่อหยุดการแจ้งเตือนครับ
+      </p>
+
+      <!-- ปุ่มเปิดฟอร์ม -->
+      <a href="https://docs.google.com/forms/d/e/1FAIpQLSf6QyItUaE4r6cIOPnRyfLA_sbuMPuvkhwSOYwpcym24tLlqg/viewform?usp=header" target="_blank" rel="noopener noreferrer" class="form-modal-btn">
+        <span>1. คลิกไปทำแบบประเมิน</span> ➔
+      </a>
+
+      <!-- กล่องกรอกรหัสลับ -->
+      <div style="margin-top: 16px; text-align: left;">
+        <label style="font-size: 0.85rem; color: var(--accent); display: block; margin-bottom: 5px;">2. กรอกรหัสยืนยันที่ได้หลังส่งแบบฟอร์ม:</label>
+        <div style="display: flex; gap: 8px;">
+          <input type="text" id="passcodeInput" placeholder="กรอกรหัสที่นี่..." style="flex: 1; padding: 10px 12px; border-radius: 8px; border: 1px solid rgba(255,255,255,0.3); background: rgba(0,0,0,0.3); color: #fff; outline: none; font-size: 0.95rem; text-align: center; text-transform: uppercase;">
+          <button type="button" id="verifyBtn" style="padding: 10px 16px; background: var(--accent); border: none; border-radius: 8px; color: #0f172a; font-weight: 700; cursor: pointer; white-space: nowrap;">ยืนยัน</button>
+        </div>
+        <div id="passcodeError" style="color: #ff6b6b; font-size: 0.8rem; margin-top: 5px; display: none;">รหัสยืนยันไม่ถูกต้อง กรุณาทำแบบประเมินให้จบ</div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // ---------- สร้างไอคอนลอย (Floating Icons) ----------
+    function initFloatingIcons() {
+      const container = document.getElementById('floatingContainer');
+      if (!container) return;
+
+      const icons = ['✨', '🔮', '💎', '🌸', '☘️', '💸', '💰', '📝'];
+      const totalIcons = 20;
+
+      for (let i = 0; i < totalIcons; i++) {
+        const item = document.createElement('div');
+        item.className = 'floating-item';
+        item.textContent = icons[Math.floor(Math.random() * icons.length)];
+
+        item.style.left = `${Math.random() * 95}%`;
+        item.style.fontSize = `${14 + Math.random() * 12}px`;
+        const duration = 8 + Math.random() * 8;
+        item.style.animationDuration = `${duration}s`;
+        item.style.animationDelay = `${Math.random() * 8}s`;
+
+        container.appendChild(item);
+      }
+    }
+
+    initFloatingIcons();
+
+    // ---------- ข้อมูลสุ่มแยกหมวดการ์ดละ 5 อิโมจิ (รวม 15 อิโมจิ) ----------
+    const fortuneData = {
+      // การ์ดที่ 1: ต้นไทรชาวเกียร์ (5 อิโมจิ เน้นการเรียน สมอง ความจำ และวิศวะ)
+      gear: {
+        title: "⚙️ ต้นไทรศักสิทธิ์ชาวเกียร์ ⚙️",
+        sub: "สุ่ม 1 ใน 5 สัญลักษณ์แห่งปัญญาความสำเร็จการงานการเรียน",
+        items: [
+          { emoji: '🎍', name: '🎍 ไผ่มงคล', desc: 'ขอให้ทุกสมมติฐานและความฝัน กลายเป็นผลการทดลองที่สำเร็จงดงาม ราบรื่นในทุกขั้นตอนการลงมือทำ' },
+          { emoji: '🎋', name: '🎋 แคคตัสหลักแหลม', desc: 'ขอให้เจอแต่ตัวแปรที่ควบคุมได้ ทำงานหรือเรียนสิ่งไหน ก็มีแต่ผลลัพธ์ที่เป็นบวกและแม่นยำ' },
+          { emoji: '🌴', name: '🌴 มะพร้อมชุ่มช่ำความรู้', desc: 'ขอให้มีพลังงานขับเคลื่อนเหลือเฟือ พุ่งทะยานไปข้างหน้าได้อย่างมั่นคง ไร้อุปสรรคขัดขวาง' },
+          { emoji: '🌳', name: '🌳 ใบเลี้ยงคู่ดูสง่า', desc: 'ขอให้อยู่ในสภาวะสมดุลที่สมบูรณ์แบบ ทั้งการเรียน การทำงาน และการใช้ชีวิตอย่างลงตัว' },
+          { emoji: '🌲', name: '🌲 ใบเลี้ยงเดี่ยวสุดสง่า', desc: 'ขอให้มีวิวัฒนาการและการเติบโตอย่างไม่หยุดยั้ง ปรับตัวเข้ากับทุกความท้าทายได้อย่างยอดเยี่ยม' }
+        ]
+      },
+
+      // การ์ดที่ 2: ต้นโพธิ์แสนวิเศษ (5 อิโมจิ เน้นเสน่ห์ เมตตา ความสัมพันธ์ และการสื่อสาร)
+      pho: {
+        title: "🍃 พลังเมตตามหานิยม 🍃",
+        sub: "สุ่ม 1 ใน 5 สัญลักษณ์แห่งเสน่ห์การสื่อสารและความสัมพันธ์",
+        items: [
+          { emoji: '💖', name: '💖 หัวใจมหาเสน่ห์', desc: 'ไปไหนก็มีแต่คนรักใคร่เอ็นดู พูดจาเป็นที่ต้องตาต้องใจ ได้รับความเมตตาช่วยเหลือจากทุกทิศทุกทาง' },
+          { emoji: '🕊️', name: '🕊️ นกแต่ไม่นกนะ', desc: 'ขอให้เป็นดั่งแม่เหล็กดึงดูดพลังงานบวก รายล้อมไปด้วยผู้คนที่ดี มิตรภาพที่จริงใจ และความอบอุ่นรอบตัว' },
+          { emoji: '✨', name: '✨ ระยิบระยับจับใจ', desc: 'ขอให้เปี่ยมล้นไปด้วยเสน่ห์และรอยยิ้ม ใครเห็นก็ชื่นชม สบตาใครก็มีแต่ความประทับใจและความปรารถนาดี' },
+          { emoji: '🌈', name: '🌈 สายรุ้งสายใจ', desc: 'ขอให้พบเจอความรักที่เบ่งบานและปลอดภัย เป็นความสัมพันธ์ที่เข้าใจ เติมเต็มพลังใจให้กันเสมอ' },
+          { emoji: '❄️', name: '❄️ หิมะแทนใจ', desc: 'ย่างก้าวไปที่ใดขอให้ราบรื่นไร้ศัตรู เปลี่ยนใจคนให้เอ็นดู มีแต่ผู้ใหญ่คอยหนุนนำเกื้อหนุนตลอดเวลา' }
+        ]
+      },
+
+      // การ์ดที่ 3: ต้นไม้ใหญ่ผู้ใจดี (5 อิโมจิ เน้นสุขภาพ ร่างกาย ภูมิคุ้มกัน และ DNA)
+      health: {
+        title: "🌸 พรรณไม้มงคลสุขภาพ 🌸",
+        sub: "สุ่ม 1 ใน 5 สัญลักษณ์แห่งสุขภาพแข็งแรงและกายใจสมบูรณ์",
+        items: [
+          { emoji: '🌻', name: '🌻 ดอกทานตะวัน (Mitochondria Power)', desc: 'ขอให้ ไมโทคอนเดรีย ในทุกเซลล์สร้าง ATP ได้เต็มประสิทธิภาพ พลังงานล้นเหลือตลอดทั้งวัน' },
+          { emoji: '🌹', name: '🌹 ดอกกุหลาบ (DNA Telomere Guard)', desc: 'ขอให้ เทโลเมียร์ ที่ปลายโครโมโซมคงความยาวไว้ได้นาน ชะลอความเสื่อมของร่างกายในระดับ DNA' },
+          { emoji: '🌼', name: '🌼 ดอกเดซี (Immune Defense)', desc: 'ขอให้ เม็ดเลือดขาวชนิด T-Cell และ B-Cell ทำงานได้อย่างแม่นยำ ภูมิคุ้มกันแข็งแกร่ง กำจัดสิ่งแปลกปลอมได้อยู่หมัด' },
+          { emoji: '🌷', name: '🌷 ดอกทิวลิป (Neurotransmitter Balance)', desc: 'ขอให้ ระบบสารสื่อประสาท ทั้งโดปามีนและเซโรโทนินหลั่งสมดุล อารมณ์ดี ความคิดแล่น ไม่มีสะดุด' },
+          { emoji: '🌺', name: '🌺 ดอกชบา (Gut Microbiome Harmony)', desc: 'ขอให้ ไมโครไบโอม ในลำไส้มีความหลากหลายและสมดุล ระบบย่อยและดูดซึมสารอาหารทำงานได้สมบูรณ์แบบ' }
+        ]
+      }
+    };
+
+    // ---------- ระบบควบคุม Modal การ์ดสุ่ม ----------
+    const fortuneButtons = document.querySelectorAll('.open-fortune-btn');
+    const flowerModal = document.getElementById('flowerModal');
+    const closeFlowerBtn = document.getElementById('closeFlowerBtn');
+    const dismissFlowerBtn = document.getElementById('dismissFlowerBtn');
+    const flowerCardArea = document.getElementById('flowerCardArea');
+    const flowerEmoji = document.getElementById('flowerEmoji');
+    const flowerRevealedText = document.getElementById('flowerRevealedText');
+    const flowerNameText = document.getElementById('flowerNameText');
+    const flowerDescText = document.getElementById('flowerDescText');
+    const flowerHint = document.getElementById('flowerHint');
+    const modalHeaderTitle = document.getElementById('modalHeaderTitle');
+    const modalHeaderSub = document.getElementById('modalHeaderSub');
+
+    let currentFortuneItem = null;
+    let isRevealed = false;
+
+    function openCategoryFortune(categoryKey) {
+      const category = fortuneData[categoryKey] || fortuneData.health;
+      modalHeaderTitle.textContent = category.title;
+      modalHeaderSub.textContent = category.sub;
+
+      // สุ่ม 1 จาก 5 รายการของหมวดการ์ดที่เลือก
+      currentFortuneItem = category.items[Math.floor(Math.random() * category.items.length)];
+      isRevealed = false;
+
+      // รีเซ็ตการแสดงผล
+      flowerEmoji.style.display = 'inline-block';
+      flowerEmoji.textContent = currentFortuneItem.emoji;
+      flowerRevealedText.style.display = 'none';
+      flowerHint.textContent = '👆 แตะที่ไอคอนเพื่อเปิดรับพลังมงคล';
+
+      flowerModal.classList.add('show');
+    }
+
+    function closeFortuneModal() {
+      flowerModal.classList.remove('show');
+    }
+
+    fortuneButtons.forEach(btn => {
+      btn.addEventListener('click', function(e) {
+        e.preventDefault();
+        const category = this.getAttribute('data-category');
+        openCategoryFortune(category);
+      });
+    });
+
+    flowerCardArea.addEventListener('click', () => {
+      if (!isRevealed && currentFortuneItem) {
+        flowerEmoji.style.display = 'none';
+        flowerNameText.textContent = currentFortuneItem.name;
+        flowerDescText.textContent = currentFortuneItem.desc;
+        flowerRevealedText.style.display = 'block';
+        flowerHint.textContent = '✨ คำทำนายหนุนดวงของคุณสมบูรณ์แล้ว ✨';
+        isRevealed = true;
+      }
+    });
+
+    closeFlowerBtn.addEventListener('click', closeFortuneModal);
+    dismissFlowerBtn.addEventListener('click', closeFortuneModal);
+    flowerModal.addEventListener('click', (e) => {
+      if (e.target === flowerModal) closeFortuneModal();
+    });
+
+    // ---------- Form Popup Logic (ระบบเช็ครหัสยืนยัน) ----------
+    const formModal = document.getElementById('formModal');
+    const closeFormBtn = document.getElementById('closeFormBtn');
+    const passcodeInput = document.getElementById('passcodeInput');
+    const verifyBtn = document.getElementById('verifyBtn');
+    const passcodeError = document.getElementById('passcodeError');
+
+    const SECRET_CODE = "KAOMAINU"; 
+    let popupTimer = null;
+
+    function showFormPopup() {
+      if (localStorage.getItem('kaomaiFormVerified') === 'true') {
+        if (popupTimer) clearInterval(popupTimer);
+        return;
+      }
+      if (formModal) {
+        formModal.classList.add('active');
+      }
+    }
+
+    function closeFormPopup() {
+      if (formModal) {
+        formModal.classList.remove('active');
+      }
+    }
+
+setTimeout(showFormPopup, 60000);
+// เด้งซ้ำทุก 30 วินาทีจนกว่าจะยืนยันสำเร็จ
+popupTimer = setInterval(showFormPopup, 40000);
+
+    function checkPasscode() {
+      const enteredCode = passcodeInput.value.trim().toUpperCase();
+      
+      if (enteredCode === SECRET_CODE) {
+        localStorage.setItem('kaomaiFormVerified', 'true');
+        if (popupTimer) clearInterval(popupTimer);
+        passcodeError.style.display = 'none';
+        closeFormPopup();
+        alert('✓ ยืนยันสำเร็จ ขอบคุณที่ร่วมทำแบบประเมินครับ! ระบบจะหยุดการแจ้งเตือนแล้ว');
+      } else {
+        passcodeError.style.display = 'block';
+        passcodeInput.focus();
+      }
+    }
+
+    verifyBtn.addEventListener('click', checkPasscode);
+    passcodeInput.addEventListener('keypress', (e) => {
+      if (e.key === 'Enter') checkPasscode();
+    });
+
+    closeFormBtn.addEventListener('click', closeFormPopup);
+    formModal.addEventListener('click', (e) => {
+      if (e.target === formModal) closeFormPopup();
+    });
+
+    // ดักจับปุ่ม ESC เพื่อปิด Modal
+    document.addEventListener('keydown', function(e) {
+      if (e.key === 'Escape') {
+        if (flowerModal.classList.contains('show')) closeFortuneModal();
+        if (formModal.classList.contains('active')) closeFormPopup();
+      }
+    });
+  </script>
+</body>
+</html>

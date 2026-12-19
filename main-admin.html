@@ -1,0 +1,451 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Scientry System - Admin Dashboard</title>
+    <link rel="stylesheet" href="css/bootstrap.min.css" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+    <link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+    <style>
+      :root {
+        --primary-green: #28a745;
+        --dark-green: #1e7e34;
+        --light-green: #e8f5e9;
+        --bg-white: #f8f9fa;
+        --text-dark: #2c3e50;
+        --text-muted: #7f8c8d;
+        --radius: 12px;
+      }
+
+      body {
+        font-family: 'Sarabun', sans-serif;
+        background-color: var(--bg-white);
+        color: var(--text-dark);
+        overflow-x: hidden;
+      }
+
+      /* 📌 Sidebar Navigation */
+      .sidebar {
+        position: fixed;
+        top: 0;
+        bottom: 0;
+        left: 0;
+        z-index: 100;
+        padding: 24px 0 0;
+        box-shadow: 4px 0 15px rgba(0, 0, 0, 0.05);
+        background-color: #ffffff;
+        width: 260px;
+        transition: all 0.3s;
+      }
+
+      .sidebar-brand {
+        padding: 0 24px 20px;
+        font-size: 20px;
+        font-weight: 700;
+        color: var(--primary-green);
+        border-bottom: 1px solid #dee2e6;
+        margin-bottom: 20px;
+      }
+
+      .sidebar .nav-link {
+        font-weight: 500;
+        color: #6c757d;
+        padding: 12px 24px;
+        margin: 4px 16px;
+        border-radius: 8px;
+        display: flex;
+        align-items: center;
+        transition: all 0.2s;
+      }
+
+      .sidebar .nav-link i {
+        margin-right: 12px;
+        font-size: 18px;
+        width: 24px;
+        text-align: center;
+      }
+
+      .sidebar .nav-link:hover {
+        color: var(--primary-green);
+        background-color: var(--light-green);
+      }
+
+      .sidebar .nav-link.active {
+        color: #ffffff;
+        background-color: var(--primary-green);
+      }
+
+      /* 📌 Main Content Area */
+      .main-content {
+        margin-left: 260px;
+        padding: 40px;
+      }
+
+      /* 📌 Top Navbar Box */
+      .top-profile-box {
+        background: #ffffff;
+        padding: 15px 30px;
+        border-radius: 12px;
+        box-shadow: 0 4px 12px rgba(0,0,0,0.03);
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 30px;
+      }
+
+      /* 📌 Dashboard Cards */
+      .stat-card {
+        background: #ffffff;
+        border-radius: 12px;
+        padding: 24px;
+        box-shadow: 0 4px 12px rgba(0,0,0,0.03);
+        border-left: 4px solid var(--primary-green);
+        transition: transform 0.2s;
+      }
+      .stat-card:hover {
+        transform: translateY(-3px);
+      }
+
+      /* 📌 Form Styling Modifications */
+      .modern-card {
+        background: white;
+        border-radius: var(--radius);
+        padding: 35px;
+        box-shadow: 0 10px 30px rgba(0,0,0,0.04);
+        border: none;
+      }
+      .form-group label {
+        font-size: 14px;
+        font-weight: 600;
+        color: var(--text-dark);
+        margin-bottom: 8px;
+      }
+      .form-control {
+        border: 1px solid #e2e8f0;
+        border-radius: 8px;
+        padding: 12px 16px;
+        font-size: 14px;
+        color: var(--text-dark);
+        transition: all 0.2s ease;
+      }
+      .form-control:focus {
+        border-color: var(--primary-green);
+        box-shadow: 0 0 0 3px rgba(40, 167, 69, 0.1);
+      }
+
+      /* 📸 Modern Image Upload UI */
+      .image-upload-container {
+        border: 2px dashed #cbd5e1;
+        border-radius: 8px;
+        padding: 30px 20px;
+        text-align: center;
+        background: #f8fafc;
+        cursor: pointer;
+        transition: all 0.2s ease;
+        position: relative;
+        height: 100%;
+        min-height: 220px;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        align-items: center;
+      }
+      .image-upload-container:hover {
+        border-color: var(--primary-green);
+        background: #ffffff;
+      }
+      .image-upload-container i {
+        font-size: 40px;
+        color: var(--text-muted);
+        margin-bottom: 12px;
+      }
+      .image-upload-container p {
+        font-size: 13px;
+        color: var(--text-muted);
+        margin: 0;
+      }
+      .preview-image {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        border-radius: 6px;
+        display: none;
+      }
+
+      /* 📌 Section Visibility Control */
+      .admin-section {
+        display: none;
+      }
+      .admin-section.active-section {
+        display: block;
+        animation: fadeIn 0.4s ease-in-out;
+      }
+
+      @keyframes fadeIn {
+        from { opacity: 0; transform: translateY(10px); }
+        to { opacity: 1; transform: translateY(0); }
+      }
+    </style>
+  </head>
+  <body>
+
+    <nav class="sidebar">
+      <div class="sidebar-brand">
+        <i class="fa-solid fa-leaf mr-2"></i>KaoMai Hub Admin
+      </div>
+      <div class="nav flex-column">
+        <a class="nav-link active" href="updatetree.html" onclick="switchSection('dashboard', this)">
+          <i class="fa-solid fa-chart-pie"></i> สมาชิกสีเขียว
+        </a>
+        <a class="nav-link" href="admin-dashboard.html" onclick="switchSection('manage-trees', this)">
+            <i class="fa-solid fa-tree"></i> เพิ่มและลบต้นไม้
+        </a>
+        <a class="nav-link" href="treemounth.html" onclick="switchSection('monthly-highlight', this)">
+          <i class="fa-solid fa-star"></i> เพิ่มไฮไลท์ประจำเดือน
+        </a>
+        <a class="nav-link" href="gameadmin.html" onclick="switchSection('daily-game', this)">
+          <i class="fa-solid fa-gamepad"></i> อัปเดตเกมรายวัน
+        </a>
+        <a class="nav-link" href="premiumpotect.html">
+          <i class="fa-solid fa-user-shield"></i> ข้อมูล Premium user
+        </a>
+        <a class="nav-link" href="userpotect.html">
+          <i class="fa-solid fa-user"></i> ข้อมูล Normal user
+        </a>
+        <a class="nav-link" href="muteluadmin.html">
+          <i class="fa-solid fa-user"></i> Mutelu
+        </a>
+        <a class="nav-link" href="proof.html">
+          <i class="fa-solid fa-user"></i> proof
+        </a>
+        <a class="nav-link" href="gift.html">
+          <i class="fa-solid fa-user"></i> gift
+        </a>
+        <hr style="margin: 20px 16px; border-top: 1px dashed #dee2e6;">
+        <a class="nav-link text-danger" href="index.html">
+          <i class="fa-solid fa-right-from-bracket"></i> ออกจากระบบ
+        </a>
+      </div>
+    </nav>
+
+    <main class="main-content">
+      
+      <div class="top-profile-box">
+        <h4 class="m-0 font-weight-bold" style="color: #2c3e50;">แผงควบคุมระบบจัดการ</h4>
+        <div class="d-flex align-items-center">
+          <span class="mr-3 font-weight-bold text-muted" style="font-size: 14px;">Admin Kao Mai Hub</span>
+          <div style="width: 40px; height: 40px; background: var(--primary-green); color: white; border-radius: 50%; display: flex; align-items: center; justify-content: center;">
+            <i class="fa-solid fa-user-shield"></i>
+          </div>
+        </div>
+      </div>
+
+      <div id="dashboard" class="admin-section active-section">
+        <div class="row mb-4">
+          <div class="col-12">
+            <h2 class="mb-2 font-weight-bold">ยินดีต้อนรับกลับ, ผู้ดูแลระบบ</h2>
+            <p class="text-muted">นี่คือภาพรวมสถิติล่าสุดของระบบแผนที่ชนิดพรรณไม้ Scientry System</p>
+          </div>
+        </div>
+        
+        <div class="row">
+          <div class="col-md-4 mb-4">
+            <div class="stat-card">
+              <div class="text-muted small font-weight-bold text-uppercase">จำนวนต้นไม้ทั้งหมดในระบบ</div>
+              <div class="h2 font-weight-bold my-2" style="color: var(--primary-green);">148 ต้น</div>
+              <div class="text-success small"><i class="fa-solid fa-arrow-up"></i> อัปเดตล่าสุดสัปดาห์นี้</div>
+            </div>
+            
+          <!-- <div class="col-md-4 mb-4">
+            <div class="stat-card" style="border-left-color: #ffc107;">
+              <div class="text-muted small font-weight-bold text-uppercase">ไฮไลท์ประจำเดือนนี้</div>
+              <div class="h2 font-weight-bold my-2" style="color: #2c3e50;">นนทรี / กันเกรา</div>
+              <div class="text-muted small"><i class="fa-solid fa-calendar"></i> ประจำเดือนมิถุนายน</div>
+            </div>
+          </div> -->
+          <!-- <div class="col-md-4 mb-4">
+            <div class="stat-card" style="border-left-color: #17a2b8;">
+              <div class="text-muted small font-weight-bold text-uppercase">สถานะเควสเกมรายวัน</div>
+              <div class="h2 font-weight-bold my-2" style="color: #17a2b8;">เปิดใช้งานอยู่</div>
+              <div class="text-info small"><i class="fa-solid fa-circle-check"></i> รีเซ็ตแล้วเมื่อ 05:00 น.</div>
+            </div>
+          </div> -->
+        </div>
+      </div>
+
+      <!-- <div id="manage-trees" class="admin-section">
+        <div class="card modern-card">
+          <h3 class="font-weight-bold mb-4" style="color: var(--primary-green);"><i class="fa-solid fa-tree mr-2"></i>จัดการฐานข้อมูลต้นไม้</h3>
+          
+          <h5 class="font-weight-bold mb-3">➕ เพิ่มข้อมูลต้นไม้ใหม่</h5>
+          <form class="row">
+            <div class="form-group col-md-6">
+              <label>ชื่อต้นไม้</label>
+              <input type="text" class="form-control" placeholder="เช่น นนทรีป่า" required />
+            </div>
+            <div class="form-group col-md-6">
+              <label>ชื่อวิทยาศาสตร์</label>
+              <input type="text" class="form-control" placeholder="Scientific Name" />
+            </div>
+            <div class="form-group col-md-6">
+              <label>ละติจูด (Latitude)</label>
+              <input type="number" step="any" class="form-control" placeholder="16.745xx" required />
+            </div>
+            <div class="form-group col-md-6">
+              <label>ลองจิจูด (Longitude)</label>
+              <input type="number" step="any" class="form-control" placeholder="100.194xx" required />
+            </div>
+            <div class="col-12 mt-2">
+              <button type="submit" class="btn btn-success px-4" style="background-color: var(--primary-green);"><i class="fa-solid fa-plus mr-2"></i>บันทึกลงแผนที่</button>
+            </div>
+          </form>
+        </div>
+      </div> -->
+
+      <!-- <div id="monthly-highlight" class="admin-section">
+        <div class="card modern-card">
+          <div class="mb-3">
+            <h3 class="font-weight-bold" style="color: var(--primary-green); letter-spacing: -0.5px;">
+              <i class="fa-solid fa-star mr-2"></i>จัดการพรรณไม้ไฮไลท์ประจำเดือน
+            </h3>
+            <p class="text-muted style-sub" style="font-size: 14px;">คัดเลือกพรรณไม้ที่กำลังออกดอกสะพรั่งโดดเด่นประจำฤดูกาลเพื่ออัปเดตลงหน้าแรกของระบบ</p>
+          </div>
+          
+          <form id="highlightForm" class="mt-4">
+            <div class="row">
+              <div class="col-lg-7">
+                <div class="form-group mb-3">
+                  <label><i class="fa-solid fa-calendar-days mr-1 text-muted"></i> เลือกเดือนประจำการไฮไลท์</label>
+                  <select class="form-control">
+                    <option>มกราคม</option><option>กุมภาพันธ์</option><option>มีนาคม</option>
+                    <option>เมษายน</option><option>พฤษภาคม</option><option selected>มิถุนายน</option>
+                    <option>กรกฎาคม</option><option>สิงหาคม</option><option>กันยายน</option>
+                    <option>ตุลาคม</option><option>พฤศจิกายน</option><option>ธันวาคม</option>
+                  </select>
+                </div>
+
+                <div class="form-group mb-3">
+                  <label><i class="fa-solid fa-tags mr-1 text-muted"></i> พรรณไม้เป้าหมายในฐานข้อมูล</label>
+                  <select class="form-control">
+                    <option>ต้นนนทรี</option>
+                    <option>ต้นกันเกรา</option>
+                    <option>ต้นทองกวาว</option>
+                    <option>ต้นอินทนิลน้ำ</option>
+                  </select>
+                </div>
+
+                <div class="form-group mb-4">
+                  <label><i class="fa-solid fa-pen-to-square mr-1 text-muted"></i> คำอธิบายความโดดเด่นประจำเดือน</label>
+                  <textarea class="form-control" rows="4" placeholder="ระบุรายละเอียด เช่น ดอกสีเหลืองสดบานสะพรั่งเต็มพื้นที่ Faculty of Science มหาวิทยาลัยนเรศวร ส่งกลิ่นหอมอ่อนๆ ตลอดทั้งวัน..." style="resize: none;"></textarea>
+                </div>
+              </div>
+
+              <div class="col-lg-5 mb-4">
+                <div class="form-group h-100 d-flex flex-column">
+                  <label><i class="fa-solid fa-image mr-1 text-muted"></i> รูปภาพหน้าปกไฮไลท์ประจำเดือน</label>
+                  <div class="image-upload-container flex-grow-1" onclick="document.getElementById('highlightImage').click()">
+                    <i class="fa-solid fa-cloud-arrow-up"></i>
+                    <h6 class="font-weight-bold mb-1" style="font-size: 14px;">อัปโหลดรูปภาพต้นไม้</h6>
+                    <p>รองรับไฟล์ JPG, PNG (แนะนำอัตราส่วน 16:9)</p>
+                    
+                    <img id="imagePreview" class="preview-image" alt="Preview ของรูปไฮไลท์">
+                    <input type="file" id="highlightImage" style="display: none;" accept="image/*" onchange="previewFile()">
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="row">
+              <div class="col-12 text-right">
+                <button type="submit" class="btn btn-success px-4 py-2 font-weight-bold" style="background-color: var(--primary-green); border: none; border-radius: 8px;">
+                  <i class="fa-solid fa-arrow-up-from-bracket mr-2"></i>อัปเดตระบบไฮไลท์
+                </button>
+              </div>
+            </div>
+          </form>
+        </div>
+      </div> -->
+
+      <!-- <div id="daily-game" class="admin-section">
+        <div class="card modern-card">
+          <h3 class="font-weight-bold mb-4" style="color: var(--primary-green);"><i class="fa-solid fa-gamepad mr-2"></i>ตั้งค่า Daily Quest / คำถามประจำวัน</h3>
+          <p class="text-muted">เปลี่ยนโจทย์คำถามหรือพรรณไม้เป้าหมายประจำวัน เพื่อให้ผู้ใช้งานได้ร่วมสนุกสแกนหาพิกัดต้นไม้จริง</p>
+          
+          <form style="max-width: 600px;">
+            <div class="form-group">
+              <label>โจทย์/คำใบ้พรรณไม้เป้าหมายประจำวัน</label>
+              <input type="text" class="form-control" placeholder="เช่น ตามหาต้นไม้ที่มีเปลือกหนาสีน้ำตาลเข้ม มีสรรพคุณทางยาช่วยแก้ไข้..." required />
+            </div>
+            <div class="form-group">
+              <label>เฉลยคำตอบ (ระบุต้นไม้ในระบบ)</label>
+              <select class="form-control">
+                <option>ต้นกันเกรา</option>
+                <option>ต้นนนทรี</option>
+                <option>ต้นจามจุรี</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label>จำนวนคะแนนสะสมที่จะได้รับ</label>
+              <input type="number" class="form-control" value="50" style="max-width: 150px;" />
+            </div>
+            <button type="submit" class="btn btn-success px-4" style="background-color: var(--primary-green);"><i class="fa-solid fa-arrows-rotate mr-2"></i>รีเซ็ตและส่งเควสใหม่</button>
+          </form>
+        </div>
+      </div> -->
+
+    </main>
+
+    <script src="js/jquery-1.9.1.min.js"></script>     
+    <script src="js/bootstrap.min.js"></script> 
+    
+    <script>
+      // ฟังก์ชันสลับการแสดงผลแต่ละหน้าแท็บเมนู
+      function switchSection(sectionId, element) {
+        const sections = document.querySelectorAll('.admin-section');
+        sections.forEach(section => {
+          section.classList.remove('active-section');
+        });
+
+        const activeSection = document.getElementById(sectionId);
+        if (activeSection) {
+          activeSection.classList.add('active-section');
+        }
+
+        const navLinks = document.querySelectorAll('.sidebar .nav-link');
+        navLinks.forEach(link => {
+          link.classList.remove('active');
+        });
+        element.classList.add('active');
+      }
+
+      // ดักจับและป้องกันการ Refresh หน้าเว็บของฟอร์มทั้งหมดในระบบตอนกดปุ่ม submit
+      document.querySelectorAll('form').forEach(form => {
+        form.addEventListener('submit', function(e) {
+          e.preventDefault();
+          alert('บันทึกข้อมูลสำเร็จ! (จำลองการรับส่งข้อมูลผ่านระบบหลังบ้าน)');
+        });
+      });
+
+      // ฟังก์ชันเปิดแสดงตัวอย่างไฟล์ภาพพรรณไม้ทันทีหลังอัปโหลด (Image Preview)
+      function previewFile() {
+        const preview = document.getElementById('imagePreview');
+        const file = document.getElementById('highlightImage').files[0];
+        const reader = new FileReader();
+
+        reader.addEventListener("load", function () {
+          preview.src = reader.result;
+          preview.style.display = 'block'; // สั่งให้รูปขึ้นมาแสดงทับกล่องข้อความอัปโหลดเดิม
+        }, false);
+
+        if (file) {
+          reader.readAsDataURL(file);
+        }
+      }
+    </script>
+  </body>
+</html>

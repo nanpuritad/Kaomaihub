@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ระบบแลกของรางวัล</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f4f6f9;
+            margin: 0;
+            padding: 20px;
+            color: #333;
+        }
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 12px;
+            background-color: #ffffff;
+            padding: 15px 30px;
+            border-radius: 10px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.05);
+            margin-bottom: 30px;
+        }
+        .header-right {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+        .user-points {
+            font-size: 1.2rem;
+            font-weight: bold;
+            color: #2ecc71;
+            background-color: #e8f8f0;
+            padding: 8px 15px;
+            border-radius: 20px;
+        }
+        .btn-reset-mock {
+            background-color: #eef2f7;
+            color: #334155;
+            border: 1px solid #cbd5e1;
+            padding: 8px 14px;
+            border-radius: 20px;
+            cursor: pointer;
+            font-size: 0.9rem;
+            font-weight: 600;
+            transition: background-color 0.2s;
+        }
+        .btn-reset-mock:hover {
+            background-color: #e2e8f0;
+        }
+        .mock-badge {
+            display: inline-block;
+            font-size: 0.75rem;
+            background-color: #fef3c7;
+            color: #92400e;
+            padding: 2px 8px;
+            border-radius: 999px;
+            margin-bottom: 8px;
+            font-weight: 600;
+        }
+        .rewards-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+            gap: 20px;
+        }
+        .reward-card {
+            background-color: #fff;
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.05);
+            text-align: center;
+            padding: 20px;
+            transition: transform 0.2s;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+        .reward-card:hover {
+            transform: translateY(-5px);
+        }
+        .reward-img {
+            width: 100%;
+            height: 150px;
+            object-fit: cover;
+            background-color: #ddd;
+            border-radius: 8px;
+            margin-bottom: 15px;
+        }
+        .reward-name {
+            font-size: 1.1rem;
+            font-weight: bold;
+            margin: 10px 0 5px 0;
+        }
+        .reward-stock {
+            font-size: 0.9rem;
+            color: #7f8c8d;
+            margin-bottom: 10px;
+        }
+        .reward-points {
+            color: #e74c3c;
+            font-weight: bold;
+            margin-bottom: 15px;
+        }
+        .btn-redeem {
+            background-color: #3498db;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: bold;
+            width: 100%;
+            transition: background-color 0.2s;
+        }
+        .btn-redeem:hover {
+            background-color: #2980b9;
+        }
+        .btn-out-of-stock {
+            background-color: #bdc3c7 !important;
+            cursor: not-allowed !important;
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <h2>🎁 ร้านค้าของรางวัล</h2>
+        <div class="header-right">
+            <div class="user-points">คะแนนของคุณ: <span id="current-points">1,500</span> P</div>
+            <button type="button" class="btn-reset-mock" onclick="resetMockGifts()">รีเซ็ตของรางวัลหลอก</button>
+        </div>
+    </header>
+
+    <main class="rewards-container" id="rewards-grid">
+        <!-- รายการของรางวัลจาก localStorage หรือข้อมูลหลอกจะถูก Render ลงตรงนี้ -->
+    </main>
+
+    <script>
+        // 📌 รายการของรางวัลหลอกๆ (ใช้เมื่อยังไม่มี sharedGiftList ใน localStorage)
+        const MOCK_GIFT_LIST = [
+            {
+                id: 'mock-1',
+                name: 'กระบอกน้ำรักษ์โลก Scientry',
+                points: 450,
+                quantity: 8,
+                isMock: true,
+                image: 'https://images.unsplash.com/photo-1602143407151-7111542de6e8?auto=format&fit=crop&w=600&q=80'
+            },
+            {
+                id: 'mock-2',
+                name: 'สมุดโน้ตปกแข็งลายใบไม้',
+                points: 300,
+                quantity: 12,
+                isMock: true,
+                image: 'https://images.unsplash.com/photo-1544816155-12df9643f363?auto=format&fit=crop&w=600&q=80'
+            },
+            {
+                id: 'mock-3',
+                name: 'ถุงผ้าแคนวาสพับได้',
+                points: 600,
+                quantity: 5,
+                isMock: true,
+                image: 'https://images.unsplash.com/photo-1597484662317-9bd7bdda2907?auto=format&fit=crop&w=600&q=80'
+            },
+            {
+                id: 'mock-4',
+                name: 'คูปองส่วนลดเครื่องดื่ม 40 บาท',
+                points: 250,
+                quantity: 20,
+                isMock: true,
+                image: 'https://images.unsplash.com/photo-1509042239860-f550ce710b93?auto=format&fit=crop&w=600&q=80'
+            },
+            {
+                id: 'mock-5',
+                name: 'พวงกุญแจ 3D ลายต้นไม้',
+                points: 180,
+                quantity: 0,
+                isMock: true,
+                image: 'https://images.unsplash.com/photo-1513519245088-0e12902e5a38?auto=format&fit=crop&w=600&q=80'
+            }
+        ];
+
+        // 📌 1. ดึงคะแนนเดิมจาก localStorage (หากยังไม่มีจะตั้งค่าเริ่มต้นเป็น 1500)
+        let userPoints = parseInt(localStorage.getItem('userPoints'));
+        if (isNaN(userPoints)) {
+            userPoints = 1500;
+            localStorage.setItem('userPoints', userPoints);
+        }
+
+        function getOrInitGiftList() {
+            const savedList = localStorage.getItem('sharedGiftList');
+            if (savedList) {
+                try {
+                    const parsed = JSON.parse(savedList);
+                    if (Array.isArray(parsed) && parsed.length > 0) return parsed;
+                } catch (e) {}
+            }
+            localStorage.setItem('sharedGiftList', JSON.stringify(MOCK_GIFT_LIST));
+            return [...MOCK_GIFT_LIST];
+        }
+
+        function renderRewards(giftList) {
+            const grid = document.getElementById('rewards-grid');
+            grid.innerHTML = '';
+
+            giftList.forEach(function(gift) {
+                const newCard = document.createElement('div');
+                newCard.className = 'reward-card';
+                newCard.id = gift.id;
+
+                const stockNum = parseInt(gift.quantity) || 0;
+                const isOutOfStock = stockNum <= 0;
+                const safeName = String(gift.name || '').replace(/'/g, "\\'");
+
+                newCard.innerHTML = `
+                    <div>
+                        <img class="reward-img" src="${gift.image}" alt="${gift.name}" onerror="this.src='https://images.unsplash.com/photo-1513885535751-8b9238bd345a?auto=format&fit=crop&w=600&q=80'">
+                        ${gift.isMock ? '<div class="mock-badge">ตัวอย่าง / ของรางวัลหลอก</div>' : ''}
+                        <div class="reward-name">${gift.name}</div>
+                        <div class="reward-stock">คงเหลือ: <span class="stock-count">${stockNum}</span> ชิ้น</div>
+                    </div>
+                    <div>
+                        <div class="reward-points">${Number(gift.points).toLocaleString()} คะแนน</div>
+                        <button class="btn-redeem ${isOutOfStock ? 'btn-out-of-stock' : ''}" 
+                                onclick="redeemReward('${gift.id}', '${safeName}', ${gift.points})"
+                                ${isOutOfStock ? 'disabled' : ''}>
+                            ${isOutOfStock ? 'สินค้าหมด' : 'แลกรางวัล'}
+                        </button>
+                    </div>
+                `;
+
+                grid.appendChild(newCard);
+            });
+        }
+
+        function resetMockGifts() {
+            localStorage.setItem('sharedGiftList', JSON.stringify(MOCK_GIFT_LIST));
+            userPoints = 1500;
+            localStorage.setItem('userPoints', userPoints);
+            document.getElementById('current-points').innerText = userPoints.toLocaleString();
+            renderRewards(MOCK_GIFT_LIST);
+        }
+
+        // 📌 2. ฟังก์ชันเมื่อโหลดหน้าเว็บ
+        window.onload = function() {
+            document.getElementById('current-points').innerText = userPoints.toLocaleString();
+            const giftList = getOrInitGiftList();
+            renderRewards(giftList);
+        };
+
+        // 📌 3. ฟังก์ชันการแลกของรางวัล
+        function redeemReward(cardId, rewardName, cost) {
+            let giftList = JSON.parse(localStorage.getItem('sharedGiftList')) || [];
+            const giftIndex = giftList.findIndex(g => String(g.id) === String(cardId));
+
+            const card = document.getElementById(cardId);
+            const stockElement = card.querySelector('.stock-count');
+            let currentStock = giftIndex !== -1 ? parseInt(giftList[giftIndex].quantity) || 0 : parseInt(stockElement.innerText);
+
+            if (currentStock <= 0) {
+                alert(`❌ ขออภัยค่ะ ของรางวัล ${rewardName} หมดแล้ว!`);
+                return;
+            }
+
+            if (userPoints >= cost) {
+                userPoints -= cost;
+                localStorage.setItem('userPoints', userPoints);
+                document.getElementById('current-points').innerText = userPoints.toLocaleString();
+
+                currentStock -= 1;
+                stockElement.innerText = currentStock;
+
+                if (giftIndex !== -1) {
+                    giftList[giftIndex].quantity = currentStock;
+                    localStorage.setItem('sharedGiftList', JSON.stringify(giftList));
+                }
+
+                if (currentStock === 0) {
+                    const btn = card.querySelector('.btn-redeem');
+                    btn.innerText = "สินค้าหมด";
+                    btn.classList.add('btn-out-of-stock');
+                    btn.disabled = true;
+                }
+
+                alert(`🎉 แลกรางวัลสำเร็จ!\nคุณได้รับ: ${rewardName}\nคะแนนคงเหลือ: ${userPoints.toLocaleString()} คะแนน`);
+            } else {
+                alert(`❌ คะแนนของคุณไม่เพียงพอสำหรับแลก ${rewardName}\nต้องการเพิ่มอีก ${(cost - userPoints).toLocaleString()} คะแนน`);
+            }
+        }
+    </script>
+
+</body>
+</html>

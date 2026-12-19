@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tree Post-it - แบ่งปันต้นไม้ที่คุณเจอ</title>
+    <!-- ใช้ Tailwind CSS สำหรับการตกแต่งที่รวดเร็ว -->
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    <!-- นำเข้า Google Fonts อักษรภาษาไทย -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Anuphan:wght@300;400;600&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Anuphan', sans-serif;
+            background-color: #f4f7f5;
+        }
+        /* เอฟเฟกต์ลายตารางจางๆ ให้ฟีลบอร์ดติดโพสอิท */
+        .board-bg {
+            background-color: #faf8f5;
+            background-image: radial-gradient(#e5e1da 1px, transparent 1px);
+            background-size: 20px 20px;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+    <!-- Navigation Bar สำหรับสลับหน้า (จำลอง) -->
+    <nav class="bg-emerald-700 text-white shadow-md sticky top-0 z-50">
+        <div class="max-w-6xl mx-auto px-4 py-3 flex justify-between items-center">
+            <h1 class="text-xl font-bold flex items-center gap-2">
+                🌱 Gaomai Post-it
+            </h1>
+            <div class="flex gap-2">
+                <button id="nav-form" class="bg-emerald-600 px-4 py-2 rounded-lg text-sm font-semibold transition hover:bg-emerald-500">
+                    ✍️ ส่งรีวิวต้นไม้
+                </button>
+                <button id="nav-board" class="bg-emerald-800 px-4 py-2 rounded-lg text-sm font-semibold transition hover:bg-emerald-900 border border-emerald-500/30">
+                    📌 ดูบอร์ดโพสอิท
+                </button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- SECTION 1: หน้าฟอร์มส่งข้อมูล (Form Page) -->
+    <main id="page-form" class="flex-1 max-w-xl w-full mx-auto px-4 py-10">
+        <div class="bg-white rounded-2xl shadow-xl p-6 md:p-8 border border-emerald-100">
+            <h2 class="text-2xl font-bold text-gray-800 mb-2">เจอต้นไม้อะไรมา?</h2>
+            <p class="text-gray-500 text-sm mb-6">ถ่ายรูป เขียนรีวิว และให้คะแนนความประทับใจ แล้วส่งขึ้นบอร์ดได้เลย!</p>
+            
+            <form id="review-form" class="space-y-5">
+                <!-- อัปโหลดรูปภาพ -->
+                <div>
+                    <label class="block text-sm font-semibold text-gray-700 mb-2">📸 รูปถ่ายต้นไม้</label>
+                    <div class="relative border-2 border-dashed border-gray-300 rounded-xl p-4 text-center hover:border-emerald-500 transition group bg-gray-50">
+                        <input type="file" id="tree-image" accept="image/*" class="absolute inset-0 w-full h-full opacity-0 cursor-pointer" required>
+                        <div id="upload-placeholder" class="space-y-1">
+                            <p class="text-gray-600 text-sm font-medium group-hover:text-emerald-600">คลิกเพื่อเลือกรูปภาพ หรือถ่ายรูป</p>
+                            <p class="text-xs text-gray-400">รองรับไฟล์ภาพถ่ายทั่วไป</p>
+                        </div>
+                        <!-- ตัวอย่างรูปภาพที่เลือก -->
+                        <img id="image-preview" class="hidden max-h-48 mx-auto rounded-lg shadow-sm" src="#" alt="Preview">
+                    </div>
+                </div>
+
+                <!-- ชื่อต้นไม้ / สถานที่เจอ -->
+                <div>
+                    <label for="tree-name" class="block text-sm font-semibold text-gray-700 mb-1">🏷️ ชื่อต้นไม้ (หรือสถานที่ๆ เจอ)</label>
+                    <input type="text" id="tree-name" placeholder="เช่น ต้นมอนสเตอร่าข้างตึกเรียน, ดอกไม้ริมทาง" class="w-full px-4 py-2.5 border border-gray-300 rounded-xl focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 outline-none text-sm transition" required>
+                </div>
+
+                <!-- ให้คะแนน (Rating) -->
+                <div>
+                    <label class="block text-sm font-semibold text-gray-700 mb-1">⭐ ให้คะแนนต้นไม้นี้</label>
+                    <div class="flex gap-2 text-2xl text-gray-300" id="star-rating">
+                        <button type="button" data-value="1" class="star hover:scale-110 transition">⭐</button>
+                        <button type="button" data-value="2" class="star hover:scale-110 transition">⭐</button>
+                        <button type="button" data-value="3" class="star hover:scale-110 transition">⭐</button>
+                        <button type="button" data-value="4" class="star hover:scale-110 transition">⭐</button>
+                        <button type="button" data-value="5" class="star hover:scale-110 transition">⭐</button>
+                    </div>
+                    <input type="hidden" id="rating-value" value="5">
+                </div>
+
+                <!-- ข้อความรีวิว -->
+                <div>
+                    <label for="tree-review" class="block text-sm font-semibold text-gray-700 mb-1">📝 ความรู้สึกหรือคำรีวิว</label>
+                    <textarea id="tree-review" rows="3" placeholder="เขียนบอกเล่าเรื่องราว ความประทับใจ หรือข้อมูลของต้นไม้นี้สักนิด..." class="w-full px-4 py-2.5 border border-gray-300 rounded-xl focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 outline-none text-sm transition" required></textarea>
+                </div>
+
+                <!-- ปุ่มส่ง -->
+                <button type="submit" class="w-full bg-emerald-600 hover:bg-emerald-500 text-white font-semibold py-3 rounded-xl shadow-md transition transform active:scale-98">
+                    📌 ปักหมุดขึ้นบอร์ดโพสอิท
+                </button>
+            </form>
+        </div>
+    </main>
+
+    <!-- SECTION 2: หน้าบอร์ดแสดงผลสไตล์โพสอิท (Board Page) -->
+    <main id="page-board" class="flex-1 board-bg px-4 py-8 hidden">
+        <div class="max-w-6xl mx-auto">
+            <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 mb-8">
+                <div>
+                    <h2 class="text-2xl font-bold text-gray-800">📌 บอร์ดนิทรรศการต้นไม้</h2>
+                    <p class="text-gray-500 text-sm">โพสอิทรีวิวต้นไม้จากทุกคนที่ถูกส่งเข้ามา</p>
+                </div>
+                <!-- <button id="clear-board" class="text-xs text-red-500 hover:text-red-700 bg-red-50 hover:bg-red-100 px-3 py-1.5 rounded-lg border border-red-200 transition">
+                    🗑️ ล้างข้อมูลบอร์ดทั้งหมด
+                </button> -->
+            </div>
+
+            <!-- พื้นที่แสดงการ์ดโพสอิท -->
+            <div id="postit-container" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
+                <!-- ข้อความกรณีไม่มีข้อมูล -->
+                <div id="no-data" class="col-span-full text-center py-20 text-gray-400 space-y-2">
+                    <p class="text-5xl">🍃</p>
+                    <p class="text-base">ยังไม่มีโพสอิทบนบอร์ดเลยในตอนนี้</p>
+                    <p class="text-xs">กดปุ่ม "ส่งรีวิวต้นไม้" ด้านบน เพื่อเริ่มสร้างโพสอิทแผ่นแรก!</p>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-gray-800 text-gray-400 text-center py-4 text-xs mt-auto border-t border-gray-700">
+        <p>เตง รัก (Gaomai)</p>
+    </footer>
+
+    <!-- JAVASCRIPT: ควบคุมการทำงานทั้งหมด -->
+    <script>
+        // โทนสีพาสเทลสำหรับสุ่มเป็นสีพื้นหลังของโพสอิทแต่ละใบ
+        const postitColors = [
+            'bg-amber-100 border-amber-200 text-amber-900',
+            'bg-rose-100 border-rose-200 text-rose-900',
+            'bg-sky-100 border-sky-200 text-sky-900',
+            'bg-lime-100 border-lime-200 text-lime-900',
+            'bg-purple-100 border-purple-200 text-purple-900',
+            'bg-orange-100 border-orange-200 text-orange-900'
+        ];
+
+        // อ้างอิง DOM Elements
+        const pageForm = document.getElementById('page-form');
+        const pageBoard = document.getElementById('page-board');
+        const navForm = document.getElementById('nav-form');
+        const navBoard = document.getElementById('nav-board');
+        const reviewForm = document.getElementById('review-form');
+        const treeImageInput = document.getElementById('tree-image');
+        const imagePreview = document.getElementById('image-preview');
+        const uploadPlaceholder = document.getElementById('upload-placeholder');
+        const postitContainer = document.getElementById('postit-container');
+        const noDataText = document.getElementById('no-data');
+        const clearBoardBtn = document.getElementById('clear-board');
+
+        // ข้อมูลหลักในแอปพลิเคชัน
+        let reviewList = JSON.parse(localStorage.getItem('tree_reviews')) || [];
+        let selectedRating = 5;
+        let encodedImageBase64 = '';
+
+        // --- 1. ระบบควบคุมการสลับหน้า (SPA Simulation) ---
+        function switchPage(target) {
+            if (target === 'form') {
+                pageForm.classList.remove('hidden');
+                pageBoard.classList.add('hidden');
+                navForm.className = "bg-emerald-600 px-4 py-2 rounded-lg text-sm font-semibold transition hover:bg-emerald-500";
+                navBoard.className = "bg-emerald-800 px-4 py-2 rounded-lg text-sm font-semibold transition hover:bg-emerald-900 border border-emerald-500/30";
+            } else {
+                pageForm.classList.add('hidden');
+                pageBoard.classList.remove('hidden');
+                navForm.className = "bg-emerald-800 px-4 py-2 rounded-lg text-sm font-semibold transition hover:bg-emerald-900 border border-emerald-500/30";
+                navBoard.className = "bg-emerald-600 px-4 py-2 rounded-lg text-sm font-semibold transition hover:bg-emerald-500";
+                renderBoard(); // อัปเดตข้อมูลบนบอร์ดทุกครั้งที่เปิดดู
+            }
+        }
+
+        navForm.addEventListener('click', () => switchPage('form'));
+        navBoard.addEventListener('click', () => switchPage('board'));
+
+        // --- 2. การจัดการคะแนนดาว (Star Rating Logic) ---
+        const stars = document.querySelectorAll('#star-rating .star');
+        stars.forEach((star, index) => {
+            // ตั้งค่าสีตั้งต้น (5 ดาวเต็ม)
+            star.classList.add('opacity-100');
+            
+            star.addEventListener('click', () => {
+                selectedRating = parseInt(star.getAttribute('data-value'));
+                document.getElementById('rating-value').value = selectedRating;
+                
+                // อัปเดตความทึบของดาวตามคะแนนที่เลือก
+                stars.forEach((s, idx) => {
+                    if (idx < selectedRating) {
+                        s.classList.remove('opacity-30');
+                        s.classList.add('opacity-100');
+                    } else {
+                        s.classList.remove('opacity-100');
+                        s.classList.add('opacity-30');
+                    }
+                });
+            });
+        });
+
+        // --- 3. การพรีวิวและแปลงไฟล์ภาพเป็น Base64 ---
+        treeImageInput.addEventListener('change', function() {
+            const file = this.files[0];
+            if (file) {
+                const reader = new FileReader();
+                reader.addEventListener('load', function() {
+                    imagePreview.setAttribute('src', this.result);
+                    imagePreview.classList.remove('hidden');
+                    uploadPlaceholder.classList.add('hidden');
+                    encodedImageBase64 = this.result; // เก็บสายอักขระ Base64 ไปบันทึกลง Storage
+                });
+                reader.readAsDataURL(file);
+            }
+        });
+
+        // --- 4. การกดส่งฟอร์มเพื่อบันทึกข้อมูล ---
+        reviewForm.addEventListener('submit', function(e) {
+            e.preventDefault();
+
+            const name = document.getElementById('tree-name').value;
+            const review = document.getElementById('tree-review').value;
+            
+            // สุ่มสีโพสอิทและการเอียง (Rotation) เล็กน้อยเพื่อให้เหมือนบอร์ดจริง
+            const randomColor = postitColors[Math.floor(Math.random() * postitColors.length)];
+            const randomRotate = (Math.random() * 4 - 2).toFixed(1); // เอียง -2deg ถึง +2deg
+
+            // สร้าง Object ข้อมูลรีวิว
+            const newReview = {
+                id: Date.now(),
+                name: name,
+                rating: selectedRating,
+                review: review,
+                image: encodedImageBase64,
+                colorClass: randomColor,
+                rotateDeg: randomRotate,
+                date: new Date().toLocaleDateString('th-TH', { hour: '2-digit', minute: '2-digit' })
+            };
+
+            // บันทึกลง Array และเซฟลง LocalStorage
+            reviewList.unshift(newReview); // เอาขึ้นหน้าสุด
+            localStorage.setItem('tree_reviews', JSON.stringify(reviewList));
+
+            // รีเซ็ตฟอร์ม
+            reviewForm.reset();
+            imagePreview.classList.add('hidden');
+            uploadPlaceholder.classList.remove('hidden');
+            encodedImageBase64 = '';
+            
+            // รีเซ็ตดาวกลับเป็น 5 ดวง
+            stars.forEach(s => { s.classList.remove('opacity-30'); s.classList.add('opacity-100'); });
+            selectedRating = 5;
+
+            // วิ่งไปหน้าแสดงผลทันทีหลังส่งเสร็จ
+            switchPage('board');
+        });
+
+        // --- 5. การ Render โพสอิทลงบนบอร์ด ---
+        function renderBoard() {
+            // เคลียร์โพสอิทเก่าออกก่อน (ยกเว้นตัวข้อความแจ้งเตือนว่างเปล่า)
+            const oldCards = postitContainer.querySelectorAll('.postit-card');
+            oldCards.forEach(card => card.remove());
+
+            if (reviewList.length === 0) {
+                noDataText.classList.remove('hidden');
+                return;
+            }
+
+            noDataText.classList.add('hidden');
+
+            reviewList.forEach(data => {
+                const card = document.createElement('div');
+                // ใส่คลาสตกแต่งให้ดูเป็นแผ่นโพสอิทที่พับนิดๆ มีเงาคมๆ แบบกระดาษ
+                card.className = `postit-card ${data.colorClass} p-5 rounded-sm shadow-md border-t-4 flex flex-col justify-between transition hover:shadow-xl hover:scale-102 duration-200`;
+                card.style.transform = `rotate(${data.rotateDeg}deg)`;
+
+                // เจนดาวตามตัวเลขคะแนน
+                const starStars = '⭐'.repeat(data.rating);
+
+                card.innerHTML = `
+                    <div class="space-y-3">
+                        ${data.image ? `<img src="${data.image}" class="w-full h-40 object-cover rounded-md shadow-inner" alt="${data.name}">` : ''}
+                        <div>
+                            <span class="text-xs tracking-wide bg-white/50 px-2 py-0.5 rounded text-gray-700 font-semibold">${starStars}</span>
+                            <h3 class="font-bold text-lg mt-1 break-words">${data.name}</h3>
+                        </div>
+                        <p class="text-sm whitespace-pre-line leading-relaxed italic border-l-2 border-black/10 pl-2">"${data.review}"</p>
+                    </div>
+                    <div class="text-[10px] text-black/40 text-right mt-4 font-mono">
+                        ⏱️ ${data.date}
+                    </div>
+                `;
+
+                postitContainer.appendChild(card);
+            });
+        }
+
+        // ระบบล้างบอร์ดข้อมูล
+        clearBoardBtn.addEventListener('click', () => {
+            if(confirm('คุณแน่ใจใช่ไหมที่จะลบข้อมูลโพสอิททั้งหมดบนบอร์ดนี้?')) {
+                reviewList = [];
+                localStorage.removeItem('tree_reviews');
+                renderBoard();
+            }
+        });
+
+        // โหลดข้อมูลขึ้นหน้าจอครั้งแรก
+        renderBoard();
+    </script>
+</body>
+</html>

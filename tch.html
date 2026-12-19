@@ -1,0 +1,967 @@
+<!DOCTYPE html>
+<html lang="th">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Kaomai Hub - หน้าสำหรับอาจารย์ (มอบหมายและตรวจงาน)</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+    <link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+    <style>
+      :root {
+        --nav-height: 60px;
+        --primary: #1e7e34;
+        --primary-dark: #155d27;
+        --primary-light: #e8f5e9;
+        --bg: #f4f7f6;
+        --card: #ffffff;
+        --text: #1f2937;
+        --muted: #6b7280;
+        --border: #e5e7eb;
+        --warn: #d97706;
+        --warn-bg: #fef3c7;
+        --danger: #dc2626;
+        --danger-bg: #fee2e2;
+        --info: #2563eb;
+        --info-bg: #dbeafe;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        margin: 0;
+        font-family: 'Sarabun', sans-serif;
+        background: var(--bg);
+        color: var(--text);
+        padding-top: calc(var(--nav-height) + 16px);
+        padding-bottom: 40px;
+      }
+
+      /* --- Top Navbar --- */
+      .top-navbar {
+        position: fixed;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: var(--nav-height);
+        background: rgba(255, 255, 255, 0.96);
+        backdrop-filter: blur(10px);
+        border-bottom: 1px solid var(--border);
+        box-shadow: 0 2px 12px rgba(0, 0, 0, 0.06);
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 0 16px;
+        z-index: 2000;
+      }
+      .navbar-left {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+      .menu-btn {
+        width: 38px;
+        height: 38px;
+        border-radius: 10px;
+        border: 1px solid #d1d5db;
+        background: #fff;
+        color: var(--primary);
+        font-size: 17px;
+        cursor: pointer;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+      }
+      .menu-btn:hover {
+        background: var(--primary-light);
+      }
+      .brand-logo {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        font-size: 17px;
+        font-weight: 700;
+        color: var(--primary);
+        text-decoration: none;
+      }
+      .nav-links {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+      }
+      .nav-link {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 7px 12px;
+        border-radius: 10px;
+        font-size: 13.5px;
+        font-weight: 600;
+        color: #374151;
+        text-decoration: none;
+        white-space: nowrap;
+      }
+      .nav-link:hover {
+        background: #f0fdf4;
+        color: var(--primary);
+      }
+      .nav-link.active {
+        background: var(--primary);
+        color: #fff;
+      }
+
+      /* --- Drawer --- */
+      .drawer-backdrop {
+        position: fixed;
+        inset: 0;
+        background: rgba(15, 23, 42, 0.38);
+        z-index: 2990;
+        display: none;
+      }
+      .drawer-backdrop.open {
+        display: block;
+      }
+      .drawer {
+        position: fixed;
+        top: 0;
+        left: 0;
+        bottom: 0;
+        width: min(280px, 84vw);
+        background: #fff;
+        z-index: 3000;
+        transform: translateX(-100%);
+        transition: transform 0.22s ease;
+        box-shadow: 8px 0 28px rgba(0, 0, 0, 0.16);
+        padding: 16px;
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+      }
+      .drawer.open {
+        transform: translateX(0);
+      }
+      .drawer-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding-bottom: 10px;
+        margin-bottom: 4px;
+        border-bottom: 1px solid var(--border);
+        font-weight: 700;
+        color: var(--primary);
+      }
+      .drawer-close {
+        border: none;
+        background: transparent;
+        font-size: 18px;
+        color: var(--muted);
+        cursor: pointer;
+      }
+      .drawer a {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding: 10px 12px;
+        border-radius: 10px;
+        color: #374151;
+        text-decoration: none;
+        font-weight: 600;
+        font-size: 14px;
+      }
+      .drawer a:hover,
+      .drawer a.active {
+        background: #f0fdf4;
+        color: var(--primary);
+      }
+
+      /* --- Layout --- */
+      .container {
+        max-width: 1120px;
+        margin: 0 auto;
+        padding: 0 16px;
+      }
+
+      .page-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-end;
+        flex-wrap: wrap;
+        gap: 12px;
+        margin-bottom: 18px;
+      }
+      .page-header h1 {
+        margin: 0;
+        font-size: 24px;
+        color: var(--primary-dark);
+      }
+      .page-header p {
+        margin: 4px 0 0;
+        color: var(--muted);
+        font-size: 14px;
+      }
+
+      .stats-grid {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 12px;
+        margin-bottom: 18px;
+      }
+      .stat-card {
+        background: var(--card);
+        border: 1px solid var(--border);
+        border-radius: 14px;
+        padding: 14px 16px;
+        box-shadow: 0 2px 10px rgba(0, 0, 0, 0.03);
+      }
+      .stat-label {
+        font-size: 12.5px;
+        color: var(--muted);
+      }
+      .stat-value {
+        font-size: 24px;
+        font-weight: 700;
+        margin-top: 4px;
+        color: var(--text);
+      }
+
+      /* --- Tabs --- */
+      .tabs-bar {
+        display: flex;
+        gap: 8px;
+        margin-bottom: 16px;
+        flex-wrap: wrap;
+      }
+      .tab-btn {
+        border: 1px solid var(--border);
+        background: #fff;
+        color: #374151;
+        padding: 10px 16px;
+        border-radius: 12px;
+        font-family: inherit;
+        font-size: 14px;
+        font-weight: 700;
+        cursor: pointer;
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+      }
+      .tab-btn.active {
+        background: var(--primary);
+        color: #fff;
+        border-color: var(--primary);
+      }
+      .tab-panel {
+        display: none;
+      }
+      .tab-panel.active {
+        display: block;
+      }
+
+      /* --- Cards & Forms --- */
+      .split-grid {
+        display: grid;
+        grid-template-columns: 380px 1fr;
+        gap: 16px;
+        align-items: start;
+      }
+      .card {
+        background: var(--card);
+        border: 1px solid var(--border);
+        border-radius: 16px;
+        padding: 18px;
+        box-shadow: 0 4px 16px rgba(0, 0, 0, 0.04);
+      }
+      .card-title {
+        margin: 0 0 14px;
+        font-size: 17px;
+        font-weight: 700;
+        color: var(--primary-dark);
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+      .form-group {
+        margin-bottom: 12px;
+      }
+      .form-group label {
+        display: block;
+        font-size: 13px;
+        font-weight: 600;
+        margin-bottom: 5px;
+        color: #374151;
+      }
+      .form-control {
+        width: 100%;
+        padding: 9px 12px;
+        border: 1px solid #d1d5db;
+        border-radius: 10px;
+        font-family: inherit;
+        font-size: 14px;
+        outline: none;
+        background: #fff;
+      }
+      .form-control:focus {
+        border-color: var(--primary);
+        box-shadow: 0 0 0 3px rgba(30, 126, 52, 0.12);
+      }
+      textarea.form-control {
+        min-height: 90px;
+        resize: vertical;
+      }
+      .form-row {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 10px;
+      }
+
+      .btn {
+        border: none;
+        border-radius: 10px;
+        padding: 10px 14px;
+        font-family: inherit;
+        font-size: 13.5px;
+        font-weight: 700;
+        cursor: pointer;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+      }
+      .btn-primary {
+        background: var(--primary);
+        color: #fff;
+      }
+      .btn-primary:hover {
+        background: var(--primary-dark);
+      }
+      .btn-outline {
+        background: #fff;
+        color: #374151;
+        border: 1px solid #d1d5db;
+      }
+      .btn-outline:hover {
+        background: #f9fafb;
+      }
+      .btn-danger-soft {
+        background: var(--danger-bg);
+        color: var(--danger);
+      }
+      .btn-sm {
+        padding: 6px 10px;
+        font-size: 12px;
+        border-radius: 8px;
+      }
+
+      /* --- List Items --- */
+      .list-stack {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+      }
+      .item-card {
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        padding: 12px 14px;
+        background: #fff;
+      }
+      .item-top {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        gap: 8px;
+        flex-wrap: wrap;
+      }
+      .item-title {
+        font-weight: 700;
+        font-size: 15px;
+        margin: 0;
+      }
+      .item-meta {
+        font-size: 12.5px;
+        color: var(--muted);
+        margin-top: 4px;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+      }
+      .item-desc {
+        font-size: 13.5px;
+        color: #374151;
+        margin: 8px 0 0;
+        line-height: 1.45;
+      }
+
+      .badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+        padding: 3px 9px;
+        border-radius: 999px;
+        font-size: 11.5px;
+        font-weight: 700;
+      }
+      .badge-green {
+        background: var(--primary-light);
+        color: var(--primary-dark);
+      }
+      .badge-warn {
+        background: var(--warn-bg);
+        color: var(--warn);
+      }
+      .badge-danger {
+        background: var(--danger-bg);
+        color: var(--danger);
+      }
+      .badge-info {
+        background: var(--info-bg);
+        color: var(--info);
+      }
+
+      /* --- Filter Toolbar --- */
+      .filter-bar {
+        display: flex;
+        gap: 10px;
+        flex-wrap: wrap;
+        margin-bottom: 14px;
+      }
+      .filter-bar .form-control {
+        width: auto;
+        min-width: 180px;
+        flex: 1;
+      }
+
+      /* --- Grading Modal --- */
+      .modal-backdrop {
+        position: fixed;
+        inset: 0;
+        background: rgba(15, 23, 42, 0.45);
+        z-index: 3500;
+        display: none;
+        align-items: center;
+        justify-content: center;
+        padding: 16px;
+      }
+      .modal-backdrop.open {
+        display: flex;
+      }
+      .modal-box {
+        background: #fff;
+        width: min(560px, 100%);
+        max-height: 90dvh;
+        overflow-y: auto;
+        border-radius: 16px;
+        padding: 20px;
+        box-shadow: 0 20px 50px rgba(0, 0, 0, 0.25);
+      }
+      .modal-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        border-bottom: 1px solid var(--border);
+        padding-bottom: 10px;
+        margin-bottom: 14px;
+      }
+      .modal-header h3 {
+        margin: 0;
+        font-size: 18px;
+        color: var(--primary-dark);
+      }
+      .submission-preview {
+        background: #f9fafb;
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        padding: 12px;
+        margin-bottom: 14px;
+        font-size: 13.5px;
+      }
+
+      .toast {
+        position: fixed;
+        bottom: 20px;
+        right: 20px;
+        background: #111827;
+        color: #fff;
+        padding: 10px 16px;
+        border-radius: 10px;
+        font-size: 13.5px;
+        z-index: 4000;
+        display: none;
+      }
+
+      @media (max-width: 900px) {
+        .nav-links {
+          display: none;
+        }
+        .split-grid {
+          grid-template-columns: 1fr;
+        }
+        .stats-grid {
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+      }
+      @media (max-width: 480px) {
+        .form-row {
+          grid-template-columns: 1fr;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header class="top-navbar">
+      <div class="navbar-left">
+        <button type="button" class="menu-btn" aria-label="เปิดเมนู" onclick="toggleDrawer()">
+          <i class="fa-solid fa-bars"></i>
+        </button>
+        <a href="index.html" class="brand-logo">
+          <i class="fa-solid fa-leaf"></i>
+          <span>Kaomai Hub</span>
+        </a>
+      </div>
+      <nav class="nav-links" aria-label="เมนูหลัก">
+        <a href="index.html" class="nav-link"><i class="fa-solid fa-house"></i> หน้าแรก</a>
+        <a href="map.html" class="nav-link"><i class="fa-solid fa-map-location-dot"></i> แผนที่พรรณไม้</a>
+        <a href="teacher.html" class="nav-link active"><i class="fa-solid fa-chalkboard-user"></i> สำหรับอาจารย์</a>
+        <a href="login.html" class="nav-link"><i class="fa-solid fa-shield-halved"></i> Admin</a>
+      </nav>
+    </header>
+
+    <div id="drawerBackdrop" class="drawer-backdrop" onclick="toggleDrawer(false)"></div>
+    <aside id="drawer" class="drawer" aria-label="เมนูนำทาง">
+      <div class="drawer-header">
+        <span><i class="fa-solid fa-chalkboard-user"></i> เมนูอาจารย์</span>
+        <button type="button" class="drawer-close" onclick="toggleDrawer(false)">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+      <a href="index.html"><i class="fa-solid fa-house"></i> หน้าแรก</a>
+      <a href="map.html"><i class="fa-solid fa-map-location-dot"></i> แผนที่พรรณไม้</a>
+      <a href="teacher.html" class="active"><i class="fa-solid fa-chalkboard-user"></i> มอบหมาย &amp; ตรวจงาน</a>
+      <a href="login.html"><i class="fa-solid fa-shield-halved"></i> Admin</a>
+    </aside>
+
+    <main class="container">
+      <div class="page-header">
+        <div>
+          <h1><i class="fa-solid fa-clipboard-check"></i> ระบบมอบหมายและตรวจงาน</h1>
+          <p>สำหรับอาจารย์สร้างใบงานสำรวจพรรณไม้ ติดตามการส่งงาน และให้คะแนนนักเรียน</p>
+        </div>
+      </div>
+
+      <section class="stats-grid" aria-label="สรุปภาพรวม">
+        <div class="stat-card">
+          <div class="stat-label">งานที่มอบหมายทั้งหมด</div>
+          <div class="stat-value" id="statAssignments">0</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">งานที่นักเรียนส่งแล้ว</div>
+          <div class="stat-value" id="statSubmissions">0</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">รอตรวจ</div>
+          <div class="stat-value" id="statPending" style="color: var(--warn);">0</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">ตรวจแล้ว</div>
+          <div class="stat-value" id="statGraded" style="color: var(--primary);">0</div>
+        </div>
+      </section>
+
+      <div class="tabs-bar">
+        <button type="button" class="tab-btn active" data-tab="assign" onclick="switchTab('assign')">
+          <i class="fa-solid fa-plus-circle"></i> มอบหมายงาน
+        </button>
+        <button type="button" class="tab-btn" data-tab="review" onclick="switchTab('review')">
+          <i class="fa-solid fa-file-signature"></i> ตรวจงานที่ส่ง
+        </button>
+      </div>
+
+      <!-- TAB 1: มอบหมายงาน -->
+      <section id="tab-assign" class="tab-panel active">
+        <div class="split-grid">
+          <div class="card">
+            <h2 class="card-title"><i class="fa-solid fa-pen-to-square"></i> สร้างงานใหม่</h2>
+            <form id="assignmentForm" onsubmit="createAssignment(event)">
+              <div class="form-group">
+                <label for="taskTitle">หัวข้องาน *</label>
+                <input id="taskTitle" type="text" class="form-control" placeholder="เช่น สำรวจพรรณไม้โซน A1" required />
+              </div>
+              <div class="form-group">
+                <label for="taskDesc">รายละเอียด / คำชี้แจง *</label>
+                <textarea id="taskDesc" class="form-control" placeholder="ระบุสิ่งที่นักเรียนต้องสำรวจ ถ่ายภาพ หรือบันทึกข้อมูล..." required></textarea>
+              </div>
+              <div class="form-row">
+                <div class="form-group">
+                  <label for="taskDue">กำหนดส่ง *</label>
+                  <input id="taskDue" type="date" class="form-control" required />
+                </div>
+                <div class="form-group">
+                  <label for="taskPoints">คะแนนเต็ม *</label>
+                  <input id="taskPoints" type="number" min="1" max="100" value="10" class="form-control" required />
+                </div>
+              </div>
+              <div class="form-group">
+                <label for="taskZone">โซนพรรณไม้ที่เกี่ยวข้อง</label>
+                <select id="taskZone" class="form-control">
+                  <option value="ALL">ทุกโซน</option>
+                  <option value="A1">โซน A1</option>
+                  <option value="A2">โซน A2</option>
+                  <option value="A3">โซน A3</option>
+                  <option value="A4">โซน A4</option>
+                  <option value="A5">โซน A5</option>
+                  <option value="A6">โซน A6</option>
+                  <option value="A7">โซน A7</option>
+                  <option value="A8">โซน A8</option>
+                  <option value="A9">โซน A9</option>
+                  <option value="A10">โซน A10</option>
+                </select>
+              </div>
+              <button type="submit" class="btn btn-primary" style="width: 100%;">
+                <i class="fa-solid fa-paper-plane"></i> บันทึกและมอบหมายงาน
+              </button>
+            </form>
+          </div>
+
+          <div class="card">
+            <h2 class="card-title"><i class="fa-solid fa-list-check"></i> รายการงานที่มอบหมายแล้ว</h2>
+            <div id="assignmentList" class="list-stack"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 2: ตรวจงาน -->
+      <section id="tab-review" class="tab-panel">
+        <div class="card">
+          <h2 class="card-title"><i class="fa-solid fa-inbox"></i> งานที่นักเรียนส่งเข้ามา</h2>
+          <div class="filter-bar">
+            <select id="filterAssignment" class="form-control" onchange="renderSubmissions()">
+              <option value="">ทุกหัวข้องาน</option>
+            </select>
+            <select id="filterStatus" class="form-control" onchange="renderSubmissions()">
+              <option value="">ทุกสถานะ</option>
+              <option value="pending">รอตรวจ</option>
+              <option value="graded">ตรวจแล้ว</option>
+              <option value="revision">ให้แก้ไข</option>
+            </select>
+            <input id="filterSearch" type="text" class="form-control" placeholder="ค้นหาชื่อนักเรียน / รหัส..." oninput="renderSubmissions()" />
+          </div>
+          <div id="submissionList" class="list-stack"></div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Modal ตรวจงาน -->
+    <div id="gradeModal" class="modal-backdrop" onclick="if (event.target === this) closeGradeModal();">
+      <div class="modal-box">
+        <div class="modal-header">
+          <h3><i class="fa-solid fa-award"></i> ตรวจงานและให้คะแนน</h3>
+          <button type="button" class="drawer-close" onclick="closeGradeModal()">
+            <i class="fa-solid fa-xmark"></i>
+          </button>
+        </div>
+        <div id="gradePreview" class="submission-preview"></div>
+        <form id="gradeForm" onsubmit="saveGrade(event)">
+          <input type="hidden" id="gradeSubId" />
+          <div class="form-row">
+            <div class="form-group">
+              <label for="gradeScore">คะแนนที่ได้ *</label>
+              <input id="gradeScore" type="number" min="0" step="0.5" class="form-control" required />
+            </div>
+            <div class="form-group">
+              <label for="gradeStatus">สถานะการตรวจ *</label>
+              <select id="gradeStatus" class="form-control">
+                <option value="graded">ตรวจแล้ว (ผ่าน)</option>
+                <option value="revision">ส่งกลับให้แก้ไข</option>
+              </select>
+            </div>
+          </div>
+          <div class="form-group">
+            <label for="gradeFeedback">ข้อเสนอแนะถึงนักเรียน</label>
+            <textarea id="gradeFeedback" class="form-control" placeholder="พิมพ์คำแนะนำหรือจุดที่ทำได้ดี..."></textarea>
+          </div>
+          <div style="display: flex; gap: 8px; justify-content: flex-end;">
+            <button type="button" class="btn btn-outline" onclick="closeGradeModal()">ยกเลิก</button>
+            <button type="submit" class="btn btn-primary"><i class="fa-solid fa-save"></i> บันทึกผลการตรวจ</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <div id="toast" class="toast"></div>
+
+    <script>
+      const STORE_ASSIGNMENTS = 'kaomai_teacher_assignments_v1';
+      const STORE_SUBMISSIONS = 'kaomai_teacher_submissions_v1';
+
+      const defaultAssignments = [
+        {
+          id: 'ASG-101',
+          title: 'สำรวจพรรณไม้โซน A1',
+          desc: 'ถ่ายภาพลำต้น ใบ และดอก พร้อมระบุชื่อวิทยาศาสตร์อย่างน้อย 3 ชนิดในโซน A1',
+          dueDate: '2026-12-28',
+          maxPoints: 10,
+          zone: 'A1',
+          createdAt: '2026-12-19'
+        },
+        {
+          id: 'ASG-102',
+          title: 'บันทึกช่วงเวลาการออกดอก (Phenology)',
+          desc: 'เลือกต้นไม้ 1 ต้นจากแผนที่ แล้วสรุปช่วงออกดอกและประโยชน์ทางพฤกษศาสตร์',
+          dueDate: '2027-01-05',
+          maxPoints: 20,
+          zone: 'ALL',
+          createdAt: '2026-12-19'
+        }
+      ];
+
+      const defaultSubmissions = [
+        {
+          id: 'SUB-201',
+          assignmentId: 'ASG-101',
+          studentId: '6600101',
+          studentName: 'นายสมชาย ใจดี',
+          submittedAt: '2026-12-19 10:15',
+          note: 'สำรวจต้นชมพู่มะเหมี่ยว (A1001), ประดู่บ้าน (A1002) และปีป (A1005) ครบแล้วครับ',
+          linkUrl: 'https://example.com/report-somchai',
+          status: 'pending',
+          score: null,
+          feedback: ''
+        },
+        {
+          id: 'SUB-202',
+          assignmentId: 'ASG-102',
+          studentId: '6600102',
+          studentName: 'นางสาวณัฐธิดา รักไม้',
+          submittedAt: '2026-12-19 11:40',
+          note: 'สรุปข้อมูลต้นกันเกรา (A1024) พร้อมกราฟช่วงออกดอกเรียบร้อยแล้วค่ะ',
+          linkUrl: 'https://example.com/report-natthida',
+          status: 'graded',
+          score: 18,
+          feedback: 'ข้อมูลครบถ้วนและอ้างอิงพิกัดได้ชัดเจนมากครับ'
+        }
+      ];
+
+      let assignments = JSON.parse(localStorage.getItem(STORE_ASSIGNMENTS) || 'null') || defaultAssignments;
+      let submissions = JSON.parse(localStorage.getItem(STORE_SUBMISSIONS) || 'null') || defaultSubmissions;
+
+      function persistData() {
+        localStorage.setItem(STORE_ASSIGNMENTS, JSON.stringify(assignments));
+        localStorage.setItem(STORE_SUBMISSIONS, JSON.stringify(submissions));
+      }
+
+      function showToast(msg) {
+        const el = document.getElementById('toast');
+        el.textContent = msg;
+        el.style.display = 'block';
+        clearTimeout(showToast._t);
+        showToast._t = setTimeout(() => { el.style.display = 'none'; }, 2400);
+      }
+
+      function toggleDrawer(force) {
+        const drawer = document.getElementById('drawer');
+        const backdrop = document.getElementById('drawerBackdrop');
+        const open = typeof force === 'boolean' ? force : !drawer.classList.contains('open');
+        drawer.classList.toggle('open', open);
+        backdrop.classList.toggle('open', open);
+      }
+
+      function switchTab(name) {
+        document.querySelectorAll('.tab-btn').forEach(btn => {
+          btn.classList.toggle('active', btn.dataset.tab === name);
+        });
+        document.querySelectorAll('.tab-panel').forEach(panel => {
+          panel.classList.toggle('active', panel.id === `tab-${name}`);
+        });
+      }
+
+      function updateStats() {
+        document.getElementById('statAssignments').textContent = assignments.length;
+        document.getElementById('statSubmissions').textContent = submissions.length;
+        document.getElementById('statPending').textContent = submissions.filter(s => s.status === 'pending').length;
+        document.getElementById('statGraded').textContent = submissions.filter(s => s.status === 'graded').length;
+      }
+
+      function renderAssignmentFilter() {
+        const sel = document.getElementById('filterAssignment');
+        const current = sel.value;
+        sel.innerHTML = '<option value="">ทุกหัวข้องาน</option>' +
+          assignments.map(a => `<option value="${a.id}">${a.title}</option>`).join('');
+        sel.value = current;
+      }
+
+      function renderAssignments() {
+        const container = document.getElementById('assignmentList');
+        if (!assignments.length) {
+          container.innerHTML = '<p style="color:#6b7280;font-size:14px;">ยังไม่มีงานที่มอบหมาย</p>';
+          return;
+        }
+        container.innerHTML = assignments.map(a => {
+          const subCount = submissions.filter(s => s.assignmentId === a.id).length;
+          return `
+            <div class="item-card">
+              <div class="item-top">
+                <h3 class="item-title">${a.title}</h3>
+                <button type="button" class="btn btn-danger-soft btn-sm" onclick="deleteAssignment('${a.id}')">
+                  <i class="fa-solid fa-trash"></i> ลบ
+                </button>
+              </div>
+              <div class="item-meta">
+                <span><i class="fa-solid fa-calendar-day"></i> กำหนดส่ง: ${a.dueDate}</span>
+                <span><i class="fa-solid fa-star"></i> ${a.maxPoints} คะแนน</span>
+                <span><i class="fa-solid fa-layer-group"></i> โซน: ${a.zone === 'ALL' ? 'ทุกโซน' : a.zone}</span>
+                <span class="badge badge-info">ส่งแล้ว ${subCount} คน</span>
+              </div>
+              <p class="item-desc">${a.desc}</p>
+            </div>
+          `;
+        }).join('');
+      }
+
+      function createAssignment(e) {
+        e.preventDefault();
+        const title = document.getElementById('taskTitle').value.trim();
+        const desc = document.getElementById('taskDesc').value.trim();
+        const dueDate = document.getElementById('taskDue').value;
+        const maxPoints = Number(document.getElementById('taskPoints').value) || 10;
+        const zone = document.getElementById('taskZone').value;
+
+        assignments.unshift({
+          id: 'ASG-' + Date.now().toString().slice(-4),
+          title,
+          desc,
+          dueDate,
+          maxPoints,
+          zone,
+          createdAt: new Date().toISOString().slice(0, 10)
+        });
+
+        persistData();
+        document.getElementById('assignmentForm').reset();
+        document.getElementById('taskPoints').value = 10;
+        renderAll();
+        showToast('มอบหมายงานเรียบร้อยแล้ว');
+      }
+
+      function deleteAssignment(id) {
+        if (!confirm('ต้องการลบงานนี้ใช่ไหม?')) return;
+        assignments = assignments.filter(a => a.id !== id);
+        persistData();
+        renderAll();
+        showToast('ลบงานแล้ว');
+      }
+
+      function getStatusBadge(status) {
+        if (status === 'graded') return '<span class="badge badge-green">ตรวจแล้ว</span>';
+        if (status === 'revision') return '<span class="badge badge-danger">ให้แก้ไข</span>';
+        return '<span class="badge badge-warn">รอตรวจ</span>';
+      }
+
+      function renderSubmissions() {
+        const container = document.getElementById('submissionList');
+        const filterAsg = document.getElementById('filterAssignment').value;
+        const filterStatus = document.getElementById('filterStatus').value;
+        const q = document.getElementById('filterSearch').value.trim().toLowerCase();
+
+        const filtered = submissions.filter(s => {
+          if (filterAsg && s.assignmentId !== filterAsg) return false;
+          if (filterStatus && s.status !== filterStatus) return false;
+          if (q && !`${s.studentName} ${s.studentId}`.toLowerCase().includes(q)) return false;
+          return true;
+        });
+
+        if (!filtered.length) {
+          container.innerHTML = '<p style="color:#6b7280;font-size:14px;">ไม่พบรายการงานที่ส่งตามเงื่อนไขที่เลือก</p>';
+          return;
+        }
+
+        container.innerHTML = filtered.map(s => {
+          const asg = assignments.find(a => a.id === s.assignmentId);
+          const asgTitle = asg ? asg.title : '(งานถูกลบแล้ว)';
+          const maxPts = asg ? asg.maxPoints : '-';
+          const scoreText = s.score !== null ? `${s.score} / ${maxPts} คะแนน` : 'ยังไม่ให้คะแนน';
+
+          return `
+            <div class="item-card">
+              <div class="item-top">
+                <div>
+                  <h3 class="item-title">${s.studentName} <span style="font-weight:500;color:#6b7280;font-size:13px;">(${s.studentId})</span></h3>
+                  <div class="item-meta">
+                    <span><i class="fa-solid fa-book"></i> ${asgTitle}</span>
+                    <span><i class="fa-solid fa-clock"></i> ${s.submittedAt}</span>
+                    <span><i class="fa-solid fa-award"></i> ${scoreText}</span>
+                  </div>
+                </div>
+                <div style="display:flex;align-items:center;gap:8px;">
+                  ${getStatusBadge(s.status)}
+                  <button type="button" class="btn btn-primary btn-sm" onclick="openGradeModal('${s.id}')">
+                    <i class="fa-solid fa-pen"></i> ตรวจงาน
+                  </button>
+                </div>
+              </div>
+              <p class="item-desc">${s.note || '-'}</p>
+              ${s.linkUrl ? `<div style="margin-top:6px;font-size:12.5px;"><a href="${s.linkUrl}" target="_blank" rel="noopener" style="color:var(--info);text-decoration:none;"><i class="fa-solid fa-arrow-up-right-from-square"></i> เปิดดูไฟล์/ลิงก์งานที่ส่ง</a></div>` : ''}
+              ${s.feedback ? `<div style="margin-top:8px;padding:8px 10px;background:#f0fdf4;border-radius:8px;font-size:12.5px;color:#166534;"><b>ข้อเสนอแนะ:</b> ${s.feedback}</div>` : ''}
+            </div>
+          `;
+        }).join('');
+      }
+
+      function openGradeModal(subId) {
+        const sub = submissions.find(s => s.id === subId);
+        if (!sub) return;
+        const asg = assignments.find(a => a.id === sub.assignmentId);
+        const maxPts = asg ? asg.maxPoints : 100;
+
+        document.getElementById('gradeSubId').value = sub.id;
+        document.getElementById('gradeScore').max = maxPts;
+        document.getElementById('gradeScore').value = sub.score !== null ? sub.score : '';
+        document.getElementById('gradeStatus').value = sub.status === 'revision' ? 'revision' : 'graded';
+        document.getElementById('gradeFeedback').value = sub.feedback || '';
+        document.getElementById('gradePreview').innerHTML = `
+          <div><b>นักเรียน:</b> ${sub.studentName} (${sub.studentId})</div>
+          <div><b>งาน:</b> ${asg ? asg.title : '-'} (เต็ม ${maxPts} คะแนน)</div>
+          <div style="margin-top:6px;"><b>คำอธิบายที่ส่ง:</b> ${sub.note || '-'}</div>
+          ${sub.linkUrl ? `<div style="margin-top:4px;"><a href="${sub.linkUrl}" target="_blank" rel="noopener">เปิดลิงก์งานที่แนบมา</a></div>` : ''}
+        `;
+        document.getElementById('gradeModal').classList.add('open');
+      }
+
+      function closeGradeModal() {
+        document.getElementById('gradeModal').classList.remove('open');
+      }
+
+      function saveGrade(e) {
+        e.preventDefault();
+        const id = document.getElementById('gradeSubId').value;
+        const sub = submissions.find(s => s.id === id);
+        if (!sub) return;
+
+        sub.score = Number(document.getElementById('gradeScore').value);
+        sub.status = document.getElementById('gradeStatus').value;
+        sub.feedback = document.getElementById('gradeFeedback').value.trim();
+
+        persistData();
+        closeGradeModal();
+        renderAll();
+        showToast('บันทึกคะแนนและข้อเสนอแนะแล้ว');
+      }
+
+      function renderAll() {
+        updateStats();
+        renderAssignments();
+        renderAssignmentFilter();
+        renderSubmissions();
+      }
+
+      document.addEventListener('keydown', e => {
+        if (e.key === 'Escape') {
+          toggleDrawer(false);
+          closeGradeModal();
+        }
+      });
+
+      renderAll();
+    </script>
+  </body>
+</html>

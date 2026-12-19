@@ -1,0 +1,396 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ต้นไม้ของฉัน - Minimal Plant Tracker</title>
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <style>
+        :root {
+            --bg-color: #f4f7f3; 
+            --accent-color: #6b8e23; 
+            --text-color: #2e442d;
+            --sidebar-width: 240px;
+            --book-color: #4a6332;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+
+        body {
+            background-color: var(--bg-color);
+            background-image: radial-gradient(#e3ebe1 1px, transparent 1px);
+            background-size: 20px 20px;
+            color: var(--text-color);
+            display: flex;
+            min-height: 100vh;
+        }
+
+        /* SIDEBAR MENU */
+        .sidebar {
+            width: var(--sidebar-width);
+            background: #ffffff;
+            border-right: 1px solid rgba(107, 142, 35, 0.1);
+            padding: 30px 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 40px;
+            position: fixed;
+            height: 100vh;
+            z-index: 1000;
+        }
+        .brand { font-size: 20px; font-weight: 600; color: var(--accent-color); display: flex; align-items: center; gap: 10px; }
+        .menu-list { list-style: none; display: flex; flex-direction: column; gap: 10px; }
+        .menu-link { text-decoration: none; }
+        .menu-item { padding: 12px 18px; border-radius: 12px; cursor: pointer; font-size: 15px; font-weight: 500; transition: all 0.2s ease; color: #617760; }
+        .menu-item:hover, .menu-item.active { background-color: #edf2ec; color: var(--accent-color); }
+
+        /* MAIN CONTENT */
+        .main-content { margin-left: var(--sidebar-width); padding: 40px; width: calc(100% - var(--sidebar-width)); max-width: 1300px; }
+        .page-title { font-weight: 500; margin-bottom: 30px; font-size: 26px; letter-spacing: -0.5px; }
+
+        /* BOOK SHELF GRID */
+        .shelf {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+            gap: 40px;
+            padding-top: 20px;
+        }
+
+        /* 3D BOOK EFFECT */
+        .book-container {
+            perspective: 1000px;
+            cursor: pointer;
+            height: 300px;
+        }
+
+        .book {
+            width: 100%;
+            height: 100%;
+            position: relative;
+            transform-style: preserve-3d;
+            transition: transform 0.6s ease;
+            box-shadow: 5px 5px 20px rgba(0,0,0,0.1);
+            border-radius: 4px 12px 12px 4px;
+        }
+
+        .book-container:hover .book {
+            transform: rotateY(-10deg) translateX(-5px);
+        }
+
+        .book-cover {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            background-color: var(--book-color);
+            border-radius: 4px 12px 12px 4px;
+            padding: 15px;
+            display: flex;
+            flex-direction: column;
+            color: white;
+            overflow: hidden;
+            border-left: 5px solid rgba(0,0,0,0.2);
+            z-index: 2;
+            backface-visibility: hidden;
+        }
+
+        .cover-photo {
+            width: 100%;
+            height: 160px;
+            background: #eee;
+            border-radius: 6px;
+            object-fit: cover;
+            margin-bottom: 15px;
+            border: 3px solid #fff;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+
+        .cover-title {
+            font-size: 18px;
+            font-weight: 600;
+            text-align: center;
+            text-shadow: 1px 1px 2px rgba(0,0,0,0.3);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            margin-top: auto;
+        }
+
+        /* MODAL POPUP */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.4);
+            backdrop-filter: blur(5px);
+            z-index: 2000;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .notebook-open {
+            background: #fffdf9;
+            background-image: linear-gradient(#e8e4da 1px, transparent 1px);
+            background-size: 100% 30px;
+            width: 90%;
+            max-width: 650px;
+            min-height: 480px;
+            border-radius: 4px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.2);
+            padding: 40px;
+            position: relative;
+            border-left: 20px solid #556b2f;
+            line-height: 30px;
+        }
+
+        .close-btn {
+            position: absolute;
+            top: 15px; right: 20px;
+            font-size: 28px; cursor: pointer; color: #888;
+            line-height: 1;
+        }
+
+        .notebook-open h3 {
+            font-size: 26px;
+            color: var(--accent-color);
+            margin-bottom: 20px;
+            line-height: 1.2;
+            border-bottom: 2px solid var(--accent-color);
+            padding-bottom: 5px;
+        }
+
+        .detail-item {
+            margin-bottom: 15px;
+            font-size: 16px;
+        }
+        .detail-label {
+            font-weight: bold;
+            color: #5c755b;
+            display: inline-block;
+            width: 100px;
+        }
+
+        #modalMap {
+            height: 150px;
+            width: 100%;
+            border-radius: 8px;
+            margin-top: 15px;
+            border: 1px solid #ddd;
+        }
+
+        .no-data {
+            grid-column: 1 / -1;
+            text-align: center;
+            padding: 50px;
+            color: #8fa88e;
+            font-style: italic;
+        }
+
+        /* 📦 กล่องควบคุมปุ่มด้านล่างสมุด */
+        .action-buttons-container {
+            display: flex;
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        /* BUTTON FOR ADMIN SUBMISSION */
+        .submit-admin-btn {
+            flex: 3; /* ให้ปุ่มเสนอแอดมินยาวกว่า */
+            display: block;
+            background-color: var(--accent-color);
+            color: white;
+            border: none;
+            padding: 12px;
+            border-radius: 6px;
+            font-size: 15px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.2s;
+            text-align: center;
+            line-height: 1.2;
+        }
+        .submit-admin-btn:hover {
+            background-color: #556b2f;
+        }
+        .submit-admin-btn.submitted {
+            background-color: #8fa88e;
+            cursor: not-allowed;
+        }
+
+        /* 🔴 ปุ่มลบข้อมูลสีแดงเพิ่มเติม */
+        .delete-btn {
+            flex: 1; /* ขนาดกะทัดรัดข้างๆ ปุ่มส่ง */
+            background-color: #e74c3c;
+            color: white;
+            border: none;
+            padding: 12px;
+            border-radius: 6px;
+            font-size: 15px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.2s;
+            text-align: center;
+            line-height: 1.2;
+        }
+        .delete-btn:hover {
+            background-color: #c0392b;
+        }
+
+        @media (max-width: 900px) {
+            body { flex-direction: column; }
+            .sidebar { width: 100%; height: auto; position: relative; padding: 20px; }
+            .main-content { margin-left: 0; width: 100%; padding: 20px; }
+            .action-buttons-container { flex-direction: column; gap: 10px; }
+        }
+    </style>
+</head>
+<body>
+
+    <nav class="sidebar">
+        <div class="brand"><span>PlantTracker</span></div>
+        <ul class="menu-list">
+            <a href="mycokkerction.html" class="menu-link"><li class="menu-item active">ต้นไม้ของฉัน</li></a>
+            <a href="addtreeuser.html" class="menu-link"><li class="menu-item">+ บันทึกเพิ่มเติม</li></a>
+        </ul>
+    </nav>
+
+    <main class="main-content">
+        <h2 class="page-title">สมุดคลังต้นไม้ของฉัน</h2>
+        
+        <div class="shelf" id="plantShelf"></div>
+    </main>
+
+    <div class="modal" id="bookModal" onclick="closeBook(event)">
+        <div class="notebook-open" onclick="event.stopPropagation()">
+            <span class="close-btn" onclick="document.getElementById('bookModal').style.display='none'">&times;</span>
+            <div id="notebookContent"></div>
+            <div id="modalMap"></div>
+        </div>
+    </div>
+
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script>
+        let personalPlants = JSON.parse(localStorage.getItem('myPersonalCollection')) || [];
+        const shelf = document.getElementById('plantShelf');
+        let detailMap;
+
+        // ฟังก์ชันสร้างรายการสมุดโน้ตบนชั้นวาง
+        function displayBooks() {
+            shelf.innerHTML = '';
+            
+            if (personalPlants.length === 0) {
+                shelf.innerHTML = '<p class="no-data">ยังไม่มีบันทึกต้นไม้ในคลังของคุณ กด "+ บันทึกเพิ่มเติม" เพื่อเริ่มจดบันทึก</p>';
+                return;
+            }
+
+            personalPlants.forEach((plant, index) => {
+                const bookDiv = document.createElement('div');
+                bookDiv.className = 'book-container';
+                bookDiv.onclick = () => openBook(index);
+
+                const plantImage = plant.image || plant.photo || `https://images.unsplash.com/photo-1463936575829-25148e1db1b8?w=300&auto=format&fit=crop&q=60`;
+
+                bookDiv.innerHTML = `
+                    <div class="book">
+                        <div class="book-cover">
+                            <img src="${plantImage}" class="cover-photo" alt="Plant Cover">
+                            <div class="cover-title">${plant.name}</div>
+                        </div>
+                    </div>
+                `;
+                shelf.appendChild(bookDiv);
+            });
+        }
+
+        // ฟังก์ชันเมื่อกดเปิดสมุดโน้ต เพื่อดูรายละเอียด
+        function openBook(index) {
+            const plant = personalPlants[index];
+            const content = document.getElementById('notebookContent');
+            
+            const plantImage = plant.image || plant.photo || '';
+            let imageHtml = plantImage ? `<img src="${plantImage}" style="width: 100%; max-height: 200px; object-fit: cover; border-radius: 6px; margin-bottom: 15px; border: 1px solid #ddd; box-shadow: 0 2px 6px rgba(0,0,0,0.1);">` : '';
+            
+            const isSubmitted = plant.status === 'pending' || plant.status === 'approved';
+            const buttonText = isSubmitted ? '✓ อยู่ระหว่างการตรวจสอบ' : '✉ เสนอให้แอดมิน';
+            const buttonClass = isSubmitted ? 'submit-admin-btn submitted' : 'submit-admin-btn';
+            const buttonDisabled = isSubmitted ? 'disabled' : '';
+
+            // 💡 เพิ่มโครงสร้างปุ่มลบ (delete-btn) ประกบอยู่ข้างปุ่มเสนอแอดมิน
+            content.innerHTML = `
+                <h3>${plant.name}</h3>
+                ${imageHtml}
+                <div class="detail-item"><span class="detail-label">ลักษณะใบ:</span> ${plant.leaf || '-'}</div>
+                <div class="detail-item"><span class="detail-label">ลักษณะต้น:</span> ${plant.trunk || '-'}</div>
+                <div class="detail-item"><span class="detail-label">ลักษณะดอก:</span> ${plant.flower || '-'}</div>
+                <div class="detail-item"><span class="detail-label">ลักษณะผล:</span> ${plant.fruit || '-'}</div>
+                <div class="detail-item"><span class="detail-label">พิกัดที่บันทึก:</span> Lat ${plant.lat || '-'}, Lng ${plant.lng || '-'}</div>
+                
+                <div class="action-buttons-container">
+                    <button class="${buttonClass}" ${buttonDisabled} onclick="submitToAdmin(${index})">${buttonText}</button>
+                    <button class="delete-btn" onclick="deletePlant(${index})">🗑️ ลบออก</button>
+                </div>
+            `;
+
+            document.getElementById('bookModal').style.display = 'flex';
+
+            if (plant.lat && plant.lng) {
+                document.getElementById('modalMap').style.display = 'block';
+                setTimeout(() => {
+                    if (detailMap) { detailMap.remove(); } 
+                    detailMap = L.map('modalMap').setView([plant.lat, plant.lng], 14);
+                    L.tileLayer('https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png').addTo(detailMap);
+                    L.marker([plant.lat, plant.lng]).addTo(detailMap);
+                }, 200); 
+            } else {
+                document.getElementById('modalMap').style.display = 'none';
+            }
+        }
+
+        // 🛠️ ฟังก์ชันเพิ่มเติม: ลบข้อมูลพรรณไม้สะสมส่วนตัวออกจากเครื่อง
+        function deletePlant(index) {
+            if (confirm(`คุณแน่ใจหรือไม่ว่าต้องการลบข้อมูลของต้น "${personalPlants[index].name}" ออกจากสมุดสะสมส่วนตัว?`)) {
+                
+                // นำข้อมูลออกจากอาเรย์ส่วนตัวตำแหน่งนั้นๆ
+                personalPlants.splice(index, 1);
+                
+                // บันทึกคลังข้อมูลใหม่กลับลง localStorage
+                localStorage.setItem('myPersonalCollection', JSON.stringify(personalPlants));
+                
+                alert('ลบข้อมูลพรรณไม้เรียบร้อยแล้ว');
+                
+                // ปิดป๊อปอัปและอัปเดตการ์ดหนังสือใหม่ทันที
+                document.getElementById('bookModal').style.display = 'none';
+                displayBooks();
+            }
+        }
+
+        // ฟังก์ชันย้ายข้อมูลส่งเสนอให้แอดมินพิจารณา
+        function submitToAdmin(index) {
+            if (confirm(`คุณต้องการส่งข้อมูลของต้น "${personalPlants[index].name}" ไปให้แอดมินพิจารณาใช่หรือไม่?`)) {
+                let plantToSend = personalPlants[index];
+                plantToSend.status = 'pending';
+                
+                let adminPlants = JSON.parse(localStorage.getItem('myPlants')) || [];
+                adminPlants.push(plantToSend);
+                localStorage.setItem('myPlants', JSON.stringify(adminPlants));
+                
+                personalPlants.splice(index, 1);
+                localStorage.setItem('myPersonalCollection', JSON.stringify(personalPlants));
+                
+                alert('ส่งข้อมูลเสนอแอดมินเรียบร้อยแล้ว! ข้อมูลจะถูกส่งไปที่ระบบรอตรวจสอบ');
+                
+                document.getElementById('bookModal').style.display = 'none';
+                displayBooks();
+            }
+        }
+
+        // ปิดโมดอลเมื่อคลิกพื้นที่ด้านนอกสมุด
+        function closeBook(event) {
+            if(event.target.id === 'bookModal') {
+                document.getElementById('bookModal').style.display = 'none';
+            }
+        }
+
+        window.onload = displayBooks;
+    </script>
+</body>
+</html>
