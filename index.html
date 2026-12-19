@@ -190,6 +190,13 @@
         margin: 0 !important;
         width: 290px !important;
       }
+      .leaflet-popup-close-button {
+        width: 28px !important;
+        height: 28px !important;
+        font-size: 20px !important;
+        line-height: 26px !important;
+        z-index: 20 !important;
+      }
       .tree-popup {
         width: 290px;
         max-width: 290px;
@@ -809,7 +816,8 @@
         updateActiveTab();
 
         const userMap = L.map('userMapContainer', {
-          maxZoom: 21
+          maxZoom: 21,
+          closePopupOnClick: false
         }).setView([16.741911, 100.194251], 18);
 
         L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
@@ -888,7 +896,7 @@
                             </button>
                         </div>
                     </div>
-                `, { autoPan: false })
+                `, { autoPan: false, closeOnClick: false, autoClose: false })
                 .openPopup();
 
             userPinnedMarker.on('dragend', function(ev) {
@@ -997,6 +1005,7 @@
 
         let globalTreesData = [];
         let mapMarkers = {};
+        let activeTreePopup = null;
         let treeRecordsWithPopup = [];
         const treeLayerGroup = L.layerGroup().addTo(userMap);
         const INDIVIDUAL_TREE_ZOOM = 20;
@@ -1093,17 +1102,44 @@
                 .bindPopup(popupContent, {
                   autoPan: false,
                   closeOnClick: false,
+                  autoClose: false,
                   maxWidth: 300
                 });
               bindPopupSwiperAndChart(marker, treeId);
 
               marker.on('click', function() {
+                const popup = this.getPopup();
+                if (activeTreePopup && activeTreePopup !== popup) {
+                  userMap.closePopup(activeTreePopup);
+                }
                 this.openPopup();
+                activeTreePopup = popup;
+              });
+
+              marker.on('popupclose', function() {
+                if (activeTreePopup === this.getPopup()) {
+                  activeTreePopup = null;
+                }
               });
 
               const cleanMarkerKey = tree.name.trim().toLowerCase();
               if (!mapMarkers[cleanMarkerKey]) mapMarkers[cleanMarkerKey] = marker;
             });
+
+            if (activeTreePopup && activeTreePopup._source) {
+              const activeKey = activeTreePopup._source.options && activeTreePopup._source._latlng
+                ? `${activeTreePopup._source._latlng.lat.toFixed(6)},${activeTreePopup._source._latlng.lng.toFixed(6)}`
+                : '';
+              const matchedMarker = treeLayerGroup.getLayers().find(layer => {
+                if (!layer.getPopup || !layer.getPopup()) return false;
+                const ll = layer.getLatLng();
+                return `${ll.lat.toFixed(6)},${ll.lng.toFixed(6)}` === activeKey;
+              });
+              if (matchedMarker) {
+                matchedMarker.openPopup();
+                activeTreePopup = matchedMarker.getPopup();
+              }
+            }
             return;
           }
 
@@ -1527,8 +1563,13 @@
           userMap.setView([lat, lng], INDIVIDUAL_TREE_ZOOM);
           setTimeout(() => {
             const targetKey = name.trim().toLowerCase();
-            if (mapMarkers[targetKey] && mapMarkers[targetKey].getPopup()) {
-                mapMarkers[targetKey].openPopup();
+            const m = mapMarkers[targetKey];
+            if (m && m.getPopup()) {
+              if (activeTreePopup && activeTreePopup !== m.getPopup()) {
+                userMap.closePopup(activeTreePopup);
+              }
+              m.openPopup();
+              activeTreePopup = m.getPopup();
             }
           }, 250);
         }
